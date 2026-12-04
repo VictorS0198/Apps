@@ -5,79 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fábrica en Vivo</title>
 <style>
-  :root{--bg:#0e1116;--panel:#171c24;--panel2:#1e2530;--line:#2a3340;--txt:#e8ecf2;--mut:#8b97a8;--acc:#ffb020;--ok:#3ddc97;--mid:#ffb020;--low:#ff6b6b;--th:#1b222c;--hover:#1c2430;--mio:#15261f;--mioh:#1a2f26;--lnk:#7fb4ff;color-scheme:dark}
-  :root[data-mode="light"]{--bg:#eef1f5;--panel:#ffffff;--panel2:#f1f4f8;--line:#d5dbe3;--txt:#1a2230;--mut:#5d6b7e;--ok:#12835a;--mid:#a86a00;--low:#c93636;--th:#e7ecf3;--hover:#f4f7fb;--mio:#e6f6ee;--mioh:#d9f0e5;--lnk:#2457c5;color-scheme:light}
+  :root{
+    --bg:#0b0f14;--bg2:#0f1520;--panel:#141a23;--panel2:#1b2330;--line:#27313f;--txt:#e9edf3;--mut:#8f9bad;
+    --acc:#ffb020;--ok:#3ddc97;--mid:#ffb020;--low:#ff6b6b;--th:#18202b;--hover:#19212d;--mio:#13271f;--mioh:#183226;--lnk:#7fb4ff;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+  :root[data-mode="light"]{
+    --bg:#eef1f6;--bg2:#e6ebf2;--panel:#ffffff;--panel2:#f3f5f9;--line:#dbe1ea;--txt:#18202d;--mut:#5f6c80;
+    --ok:#12835a;--mid:#a86a00;--low:#c93636;--th:#f0f3f8;--hover:#f6f8fc;--mio:#e7f6ee;--mioh:#dcf1e6;--lnk:#2457c5;
+    --shadow:0 1px 2px rgba(20,30,50,.06),0 10px 28px rgba(20,30,50,.08);color-scheme:light}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-  header,.bar,h2,.wrap,footer{max-width:1400px;margin-left:auto;margin-right:auto;padding-left:18px;padding-right:18px}
-  header{padding-top:14px}
-  h2{scroll-margin-top:62px}
-  .ribbon{position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
-  .ribbon .rt{font-weight:700;font-size:16px} .ribbon .rt span{color:var(--acc)}
-  .ribbon nav{display:flex;gap:4px}
-  .ribbon nav a{color:var(--txt);padding:5px 10px;border-radius:6px;font-size:13px} .ribbon nav a:hover{background:var(--panel2);text-decoration:none}
-  .ribbon .fl{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
-  .ribbon .sp{flex:1}
-  .ribbon .clock{margin:0}
-  .backapp{color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:13px;font-weight:600}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,var(--bg2),transparent),var(--bg);color:var(--txt);
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--lnk);text-decoration:none} a:hover{text-decoration:underline}
+  .c{max-width:1440px;margin:0 auto;padding:0 22px}
+
+  /* cinta superior */
+  .ribbon{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .ribbon .in{max-width:1440px;margin:0 auto;padding:8px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .backapp{color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
   .backapp:hover{border-color:var(--acc);text-decoration:none}
-  .ib{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;width:34px;height:30px;font-size:15px;cursor:pointer}
+  .rt{font-weight:700;font-size:16px;letter-spacing:.2px} .rt span{color:var(--acc)}
+  .ribbon nav{display:flex;gap:2px}
+  .ribbon nav a{color:var(--txt);padding:6px 12px;border-radius:8px;font-size:13px}
+  .ribbon nav a:hover{background:var(--panel2);text-decoration:none}
+  .fl{font-size:13px;color:var(--mut);display:flex;gap:7px;align-items:center;cursor:pointer;user-select:none}
+  .sp{flex:1}
+  .clock{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12.5px}
+  .ib{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;width:34px;height:32px;font-size:15px;cursor:pointer}
   .ib:hover{border-color:var(--acc)}
-  .pop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:12px;display:none;font-size:13px}
-  .pop.on{display:block}
-  #setp{top:52px;right:14px;width:270px}
-  #setp h3,#notp h3{margin:0 0 8px;font-size:13px}
-  .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}
-  .sw button.on{border-color:var(--txt)}
-  .row2{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--mut)}
-  .row2 button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px}
-  #notf{position:fixed;right:16px;bottom:16px;z-index:61;width:46px;height:46px;border-radius:50%;border:none;background:var(--acc);color:#111;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-  #notp{right:16px;bottom:72px;width:300px}
-  #notp textarea{width:100%;height:170px;resize:vertical;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:13px}
-  #notp .h{color:var(--mut);font-size:11px;margin-top:5px}
-  .sub{color:var(--mut);font-size:13px;margin-top:4px}
-  .bar{margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-  .bar label{font-size:13px;color:var(--mut);display:flex;gap:7px;align-items:center;cursor:pointer;user-select:none}
-  .bar select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12.5px}
-  .clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
-  h2{margin-top:20px;margin-bottom:8px;font-size:16px;color:var(--acc);font-weight:600}
+
+  /* portada */
+  .hero{padding:34px 0 8px}
+  .eyebrow{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+  .hero h1{margin:6px 0 8px;font-size:40px;line-height:1.1;letter-spacing:-.5px;font-weight:800}
+  .hero p{margin:0;max-width:760px;color:var(--mut);font-size:15px;line-height:1.6}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+  .kpi small{display:block;color:var(--mut);font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+  .kpi b{display:block;margin-top:6px;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .kpi i{display:block;margin-top:2px;font-style:normal;color:var(--mut);font-size:12px}
+
+  /* secciones */
+  .sec{margin-top:34px}
+  .sh{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  .sh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;scroll-margin-top:70px}
+  .sh p{margin:3px 0 0;color:var(--mut);font-size:13px}
+  .tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{background:var(--panel);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+  .chip:hover{color:var(--txt)} .chip.on{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+  .tools select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px}
+  .tools label{color:var(--mut);font-size:12.5px}
+
+  /* tablas */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
   .wrap{overflow-x:auto}
-  table{width:100%;min-width:1300px;border-collapse:collapse;table-layout:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px}
-  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  th:first-child,td:first-child{text-align:left}
-  th{background:var(--th);color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;user-select:none;position:sticky;top:0}
-  th:hover{color:var(--txt)}
-  th.on{color:var(--acc)}
-  th.on::after{content:attr(data-dir)}
-  tr:last-child td{border-bottom:none}
+  table{width:100%;min-width:1320px;border-collapse:collapse;table-layout:fixed;font-size:13px}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  th:first-child,td:first-child{text-align:left;padding-left:18px}
+  th:last-child,td:last-child{padding-right:18px}
+  th{background:var(--th);color:var(--mut);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;cursor:pointer;user-select:none;position:sticky;top:0}
+  th:hover{color:var(--txt)} th.on{color:var(--acc)} th.on::after{content:attr(data-dir)}
+  tbody tr:last-child td{border-bottom:none}
   tbody tr:hover td{background:var(--hover)}
-  td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,"SF Mono",monospace;font-size:12.5px}
-  td.live{color:var(--acc);font-weight:600}
+  td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12.5px}
+  td.live{font-weight:700;color:var(--acc)}
   .money td.live{color:var(--ok)}
   tr.mio td{background:var(--mio)} tr.mio:hover td{background:var(--mioh)}
-  .nm{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
-  .nm i{font-style:normal;font-size:17px}
-  .nm small{display:block;color:var(--mut);font-weight:400;font-size:10.5px}
-  .badge{font-size:10.5px;border-radius:99px;padding:2px 8px;border:1px solid;display:inline-block}
+  .nm{display:flex;align-items:center;gap:11px}
+  .nm i{font-style:normal;font-size:20px;width:30px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;flex:none}
+  .nm .t{min-width:0;flex:1}
+  .nm b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nm small{display:block;color:var(--mut);font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:3px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+  .bar u{display:block;height:100%;background:var(--acc);border-radius:3px;text-decoration:none}
+  .money .bar u{background:var(--ok)}
+  .badge{font-size:10.5px;font-weight:600;border-radius:99px;padding:2px 9px;border:1px solid;display:inline-block}
   .b-alta{color:var(--ok);border-color:var(--ok)} .b-media{color:var(--mid);border-color:var(--mid)} .b-baja{color:var(--low);border-color:var(--low)}
-  a{color:var(--lnk);text-decoration:none} a:hover{text-decoration:underline}
-  .st{color:var(--mut);font-size:11px}
-  footer{margin-top:20px;margin-bottom:30px;color:var(--mut);font-size:12px;line-height:1.6}
-  footer li{margin-bottom:3px}
+  .cap{color:var(--mut);font-size:12px;margin:8px 2px 0}
+  .src{color:var(--lnk)}
+
+  /* notas finales */
+  .notes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:34px 0 44px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:12.8px;line-height:1.65;color:var(--mut)}
+  .note h3{margin:0 0 6px;font-size:13px;color:var(--txt)}
+  .note b{color:var(--txt)}
+  footer{text-align:center;color:var(--mut);font-size:12px;padding:0 0 30px}
+
+  /* ventanas flotantes */
+  .pop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:14px;display:none;font-size:13px}
+  .pop.on{display:block}
+  #setp{top:56px;right:16px;width:270px}
+  #setp h3,#notp h3{margin:0 0 10px;font-size:13px}
+  .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}
+  .sw button.on{border-color:var(--txt)}
+  .row2{display:flex;gap:8px;align-items:center;margin-bottom:9px;color:var(--mut)}
+  .row2 button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+  #notf{position:fixed;right:18px;bottom:18px;z-index:61;width:48px;height:48px;border-radius:50%;border:none;background:var(--acc);color:#111;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #notp{right:18px;bottom:78px;width:310px}
+  #notp textarea{width:100%;height:170px;resize:vertical;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:13px}
+  #notp .h{color:var(--mut);font-size:11px;margin-top:6px}
+
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.notes{grid-template-columns:1fr}.hero h1{font-size:30px}}
+  @media print{.ribbon,#notf,.pop,.tools{display:none!important}body{background:#fff;color:#000}.card,.kpi,.note{box-shadow:none}}
 </style>
 </head>
 <body>
-<div class="ribbon">
+
+<div class="ribbon"><div class="in">
   <a class="backapp" href="../" title="Volver al repositorio de apps">‹ Apps</a>
   <div class="rt">Fábrica <span>en Vivo</span></div>
-  <nav><a href="#prod">Producción</a><a href="#sueldos">Sueldos</a></nav>
+  <nav><a href="#prod">Producción</a><a href="#sueldos">Sueldos</a><a href="#notas-met">Metodología</a></nav>
   <label class="fl"><input type="checkbox" id="soloAlta"> Solo alta confianza</label>
   <div class="sp"></div>
   <div class="clock" id="clock"></div>
   <button class="ib" id="bSet" title="Configuración">⚙</button>
   <button class="ib" id="bTheme" title="Cambiar entre tema claro y oscuro">☀</button>
-</div>
+</div></div>
+
 <div class="pop" id="setp">
   <h3>Configuración</h3>
   <div class="row2">Color de acento</div>
@@ -91,52 +138,76 @@
   <textarea id="notas" placeholder="Escribe aquí tus notas sobre esta app…"></textarea>
   <div class="h">Se guardan solas en este navegador.</div>
 </div>
-<header><div class="sub">Producción mundial anual repartida por mes, día, hora y segundo, y sueldos como contadores. Haz clic en un encabezado para ordenar.</div></header>
 
-<h2 id="prod">🏭 Producción mundial en tiempo real</h2>
-<div class="wrap">
-<table id="tp">
-  <colgroup><col style="width:270px"><col style="width:84px"><col style="width:130px"><col style="width:92px"><col style="width:92px"><col style="width:78px"><col style="width:68px"><col style="width:76px"><col style="width:128px"><col style="width:112px"><col style="width:140px"><col style="width:58px"></colgroup>
-  <thead><tr>
-    <th data-k="nombre">Producto</th><th data-k="conf">Confianza</th><th data-k="rps">Total al año</th>
-    <th data-k="rps">Por mes</th><th data-k="rps">Por día</th><th data-k="rps">Por hora</th><th data-k="rps">Por min</th><th data-k="rps">Por seg</th>
-    <th data-k="rps">Desde que abriste</th><th data-k="rps">Hoy</th><th data-k="rps">En el año</th><th>Fuente</th>
-  </tr></thead>
-  <tbody></tbody>
-</table>
-</div>
+<main class="c">
+  <section class="hero">
+    <div class="eyebrow">Producción mundial en tiempo real</div>
+    <h1>Así se ve el mundo fabricando</h1>
+    <p>Los totales anuales de la industria, repartidos por mes, día, hora y segundo, como si vieras salir cada unidad de la línea de producción. Junto a ellos, sueldos como contadores en tiempo real.</p>
+    <div class="kpis">
+      <div class="kpi"><small>Celulares fabricados hoy</small><b id="k1">0</b><i>desde las 00:00</i></div>
+      <div class="kpi"><small>Vehículos fabricados hoy</small><b id="k2">0</b><i>en todo el mundo</i></div>
+      <div class="kpi"><small>Toneladas de acero hoy</small><b id="k3">0</b><i>producción mundial</i></div>
+      <div class="kpi"><small>Tiempo en esta página</small><b id="k4">00:00</b><i>los contadores de abajo parten de cero</i></div>
+    </div>
+  </section>
 
-<h2 id="sueldos">💰 Sueldos (MXN)</h2>
-<div class="bar" style="margin-top:0;margin-bottom:8px">
-  <label>Cómo se acumula:
-    <select id="modo">
-      <option value="24">Todo el tiempo (24/7)</option>
-      <option value="lab">Solo horario laboral (L–V 9:00–18:00)</option>
-    </select>
-  </label>
-</div>
-<div class="wrap">
-<table id="ts" class="money">
-  <colgroup><col style="width:270px"><col style="width:84px"><col style="width:92px"><col style="width:78px"><col style="width:68px"><col style="width:78px"><col style="width:128px"><col style="width:112px"><col style="width:112px"><col style="width:128px"><col style="width:58px"></colgroup>
-  <thead><tr>
-    <th data-k="mensual">Puesto</th><th data-k="mensual">Al mes</th><th data-k="mensual" id="thdia">Por día</th><th data-k="mensual">Por hora</th><th data-k="mensual">Por min</th><th data-k="mensual">Por seg</th>
-    <th data-k="mensual">Desde que abriste</th><th data-k="mensual">Hoy</th><th data-k="mensual">En el mes</th><th data-k="mensual">1 centavo cada</th><th>Fuente</th>
-  </tr></thead>
-  <tbody></tbody>
-</table>
-</div>
-<div class="st" style="max-width:1400px;margin:6px auto 0;padding:0 18px" id="estado"></div>
+  <section class="sec">
+    <div class="sh">
+      <div><h2 id="prod">Producción mundial</h2><p>Cifras anuales más recientes disponibles, con su nivel de confianza y fuente.</p></div>
+      <div class="tools" id="chips"></div>
+    </div>
+    <div class="card"><div class="wrap">
+    <table id="tp">
+      <colgroup><col style="width:270px"><col style="width:100px"><col style="width:140px"><col style="width:84px"><col style="width:88px"><col style="width:86px"><col style="width:84px"><col style="width:112px"><col style="width:150px"><col style="width:156px"><col style="width:176px"><col style="width:70px"></colgroup>
+      <thead><tr>
+        <th data-k="nombre">Producto</th><th data-k="conf">Confianza</th><th data-k="rps">Total al año</th>
+        <th data-k="rps">Por mes</th><th data-k="rps">Por día</th><th data-k="rps">Por hora</th><th data-k="rps">Por seg</th><th data-k="rps">1 cada</th>
+        <th data-k="rps">Desde que abriste</th><th data-k="rps">Hoy</th><th data-k="rps">En el año</th><th>Fuente</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div></div>
+    <div class="cap">La barra bajo cada producto compara su ritmo de producción en escala logarítmica. Haz clic en un encabezado para ordenar.</div>
+  </section>
 
-<footer>
-  <ul>
-    <li><b>Abreviaturas:</b> M = millones, MM = miles de millones.</li>
-    <li><b>Cálculo:</b> total anual ÷ segundos del año en curso, suponiendo producción pareja las 24 horas. En la vida real hay turnos, paros y temporadas.</li>
-    <li><b>Contadores:</b> usan el reloj de tu equipo. "Desde que abriste" arranca en cero al cargar; "Hoy" desde las 00:00; "En el año" desde el 1 de enero.</li>
-    <li><b>Confianza:</b> <span class="b-alta">Alta</span> = cifra oficial o de firma de referencia (IDC, OICA, INEGI, worldsteel). <span class="b-media">Media</span> = estimación antigua, pronóstico o derivada. <span class="b-baja">Baja</span> = estimaciones comerciales muy dispares.</li>
-    <li><b>No incluido:</b> tupperware ni pantalones y camisas por separado (sin cifra pública confiable); se usa el total mundial de prendas.</li>
-    <li><b>Sueldos:</b> los ⭐ son los tuyos; el resto son promedios o ofertas de Indeed México (base mensual, sin distinguir bruto o neto), solo como referencia.</li>
-  </ul>
-</footer>
+  <section class="sec">
+    <div class="sh">
+      <div><h2 id="sueldos">Sueldos en tiempo real</h2><p>Tus sueldos (⭐) junto a referencias de Indeed México, en pesos.</p></div>
+      <div class="tools"><label for="modo">Cómo se acumula</label>
+        <select id="modo"><option value="24">Todo el tiempo (24/7)</option><option value="lab">Solo horario laboral (L–V 9:00–18:00)</option></select>
+      </div>
+    </div>
+    <div class="card"><div class="wrap">
+    <table id="ts" class="money">
+      <colgroup><col style="width:290px"><col style="width:96px"><col style="width:100px"><col style="width:86px"><col style="width:76px"><col style="width:88px"><col style="width:150px"><col style="width:120px"><col style="width:120px"><col style="width:134px"><col style="width:70px"></colgroup>
+      <thead><tr>
+        <th data-k="nombre">Puesto</th><th data-k="mensual">Al mes</th><th data-k="mensual" id="thdia">Por día</th><th data-k="mensual">Por hora</th><th data-k="mensual">Por min</th><th data-k="mensual">Por seg</th>
+        <th data-k="mensual">Desde que abriste</th><th data-k="mensual">Hoy</th><th data-k="mensual">En el mes</th><th data-k="mensual">1 centavo cada</th><th>Fuente</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div></div>
+    <div class="cap" id="estado"></div>
+  </section>
+
+  <section class="notes" id="notas-met">
+    <div class="note"><h3>Metodología</h3>
+      <b>Cálculo:</b> total anual ÷ segundos del año en curso, suponiendo producción pareja las 24 horas; en la vida real hay turnos, paros y temporadas.<br>
+      <b>Contadores:</b> usan el reloj de tu equipo. "Desde que abriste" arranca en cero al cargar; "Hoy" desde las 00:00; "En el año" desde el 1 de enero.<br>
+      <b>Abreviaturas:</b> M = millones, MM = miles de millones.</div>
+    <div class="note"><h3>Confianza de los datos</h3>
+      <span class="badge b-alta">Alta</span> cifra oficial o de firma de referencia (IDC, OICA, INEGI, worldsteel).<br>
+      <span class="badge b-media">Media</span> estimación antigua, pronóstico o derivada.<br>
+      <span class="badge b-baja">Baja</span> estimaciones comerciales muy dispares entre sí.<br>
+      <b>No incluido:</b> tupperware ni pantalones y camisas por separado (sin cifra pública confiable); se usa el total mundial de prendas.</div>
+    <div class="note"><h3>Sueldos</h3>
+      Los marcados con ⭐ son los tuyos. El resto son promedios u ofertas de Indeed México (sueldo base mensual, sin distinguir bruto o neto) y sirven solo como referencia, no como cifras oficiales.</div>
+    <div class="note"><h3>Fuentes</h3>
+      Cada fila enlaza a su fuente (↗). Pasa el cursor sobre el nombre de un producto o puesto para ver el detalle de la cifra utilizada.</div>
+  </section>
+</main>
+<footer>Fábrica en Vivo · datos de IDC, OICA, INEGI, worldsteel, TrendForce, Euromonitor, FAO e Indeed México</footer>
 
 <script>
 /* ============ DATOS (edítalos aquí) ============ */
@@ -180,7 +251,9 @@ const SUELDOS = [
   { id:'s3',  nombre:'Sueldo $150,000 al mes (tuyo)', mensual:150000, ico:'🤑', mio:true }
 ];
 
+
 const CONF = { alta:'Alta', media:'Media', baja:'Baja' };
+const CAT = {cel:'Electrónica',pc:'Electrónica',tv:'Electrónica',mouse:'Electrónica',auto:'Transporte',automx:'Transporte',acero:'Industria',ropa:'Consumo',botella:'Consumo',silla:'Consumo',huevo:'Alimentos'};
 
 /* ============ TEMA, AJUSTES Y NOTAS ============ */
 const LS='fabrica.';
@@ -235,26 +308,36 @@ function fmtBig(n){
   if(n>=1e6)  return (n/1e6).toLocaleString('es-MX',{maximumFractionDigits:2})+' millones';
   return nf0.format(n);
 }
+function cada(rps){
+  const s=1/rps;
+  if(s<1e-3) return (s*1e6).toLocaleString('es-MX',{maximumFractionDigits:0})+' µs';
+  if(s<1) return (s*1e3).toLocaleString('es-MX',{maximumFractionDigits:1})+' ms';
+  return s.toLocaleString('es-MX',{maximumFractionDigits:1})+' s';
+}
 const startOfDay = d => new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
 const startOfYear = y => new Date(y,0,1).getTime();
 const secInYear = y => (startOfYear(y+1)-startOfYear(y))/1000;
 const money = (n,dec=2)=>'$'+(dec===4?nf4:nf2).format(n);
 const moneyS = n=> n>=1e5 ? '$'+nf0.format(n) : money(n);
 const cell = (tr,cls,html)=>{const td=document.createElement('td'); if(cls)td.className=cls; if(html!=null)td.innerHTML=html; tr.appendChild(td); return td;};
+const esc = t=>String(t).replace(/"/g,'&quot;');
+const logPct=(v,lo,hi)=>Math.max(5,Math.min(100,(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*100));
 
 /* ============ TABLA PRODUCCIÓN ============ */
 const tpBody = document.querySelector('#tp tbody');
 const sy0 = secInYear(new Date().getFullYear());
+DATOS.forEach(d=>{d.rps=d.total/sy0; d.cat=CAT[d.id]||'Otros';});
+const rMin=Math.min(...DATOS.map(d=>d.rps))/1.5, rMax=Math.max(...DATOS.map(d=>d.rps));
 const rows = DATOS.map(d=>{
   const tr=document.createElement('tr');
-  d.rps = d.total/sy0;
-  cell(tr,'',`<div class="nm"><i>${d.ico}</i><div>${d.nombre}<small>dato ${d.anio} · ${d.unidad}${d.id==='ropa'?' (pantalones, camisas…)':''}</small></div></div>`).title=d.fuente;
+  const first=cell(tr,'',`<div class="nm"><i>${d.ico}</i><div class="t"><b>${d.nombre}</b><small>${d.cat} · dato ${d.anio} · ${d.unidad}${d.id==='ropa'?' (pantalones, camisas…)':''}</small><div class="bar"><u style="width:${logPct(d.rps,rMin,rMax).toFixed(1)}%"></u></div></div></div>`);
+  first.title=d.fuente;
   cell(tr,'',`<span class="badge b-${d.conf}">${CONF[d.conf]}</span>`);
   cell(tr,'n',fmtBig(d.total));
   const r={d,tr};
-  r.mes=cell(tr,'n'); r.dia=cell(tr,'n'); r.hora=cell(tr,'n'); r.min=cell(tr,'n'); r.seg=cell(tr,'n');
+  r.mes=cell(tr,'n'); r.dia=cell(tr,'n'); r.hora=cell(tr,'n'); r.seg=cell(tr,'n'); r.cada=cell(tr,'n');
   r.p=cell(tr,'n live'); r.h=cell(tr,'n live'); r.a=cell(tr,'n live');
-  cell(tr,'',`<a href="${d.url}" target="_blank" rel="noopener" title="${d.fuente.replace(/"/g,'&quot;')}">↗</a>`);
+  cell(tr,'',`<a class="src" href="${d.url}" target="_blank" rel="noopener" title="${esc(d.fuente)}">↗</a>`);
   tpBody.appendChild(tr);
   return r;
 });
@@ -263,21 +346,37 @@ function refreshRates(){
   rows.forEach(r=>{
     const x=r.d.total/sy; r.d.rps=x;
     r.mes.textContent=fmt(x*sy/12); r.dia.textContent=fmt(x*86400); r.hora.textContent=fmt(x*3600);
-    r.min.textContent=fmt(x*60); r.seg.textContent=fmt(x);
+    r.seg.textContent=fmt(x); r.cada.textContent=cada(x);
   });
 }
 
+/* ============ FILTROS ============ */
+let catSel='Todas';
+const cats=['Todas',...new Set(DATOS.map(d=>d.cat))];
+const chipBox=document.getElementById('chips');
+cats.forEach(c=>{
+  const b=document.createElement('button'); b.className='chip'+(c===catSel?' on':''); b.textContent=c;
+  b.onclick=()=>{catSel=c;[...chipBox.children].forEach(x=>x.classList.toggle('on',x===b));aplicarFiltro();};
+  chipBox.appendChild(b);
+});
+function aplicarFiltro(){
+  const alta=document.getElementById('soloAlta').checked;
+  rows.forEach(r=>{ r.tr.style.display=((catSel==='Todas'||r.d.cat===catSel)&&(!alta||r.d.conf==='alta'))?'':'none'; });
+}
+document.getElementById('soloAlta').addEventListener('change',aplicarFiltro);
+
 /* ============ TABLA SUELDOS ============ */
 const tsBody=document.querySelector('#ts tbody');
+const sMin=Math.min(...SUELDOS.map(s=>s.mensual))/1.5, sMax=Math.max(...SUELDOS.map(s=>s.mensual));
 const sRows=SUELDOS.map(s=>{
   const tr=document.createElement('tr'); if(s.mio) tr.className='mio';
-  cell(tr,'',`<div class="nm"><i>${s.ico}</i><div>${s.nombre}${s.mio?' ⭐':''}</div></div>`);
+  const first=cell(tr,'',`<div class="nm"><i>${s.ico}</i><div class="t"><b>${s.nombre}${s.mio?' ⭐':''}</b><div class="bar"><u style="width:${logPct(s.mensual,sMin,sMax).toFixed(1)}%"></u></div></div></div>`);
+  if(s.ref) first.title=s.ref;
   const r={s,tr};
   cell(tr,'n',money(s.mensual,2).replace('.00',''));
   r.dia=cell(tr,'n'); r.hora=cell(tr,'n'); r.min=cell(tr,'n'); r.seg=cell(tr,'n');
   r.p=cell(tr,'n live'); r.h=cell(tr,'n live'); r.m=cell(tr,'n live'); r.cent=cell(tr,'n');
-  cell(tr,'', s.url?`<a href="${s.url}" target="_blank" rel="noopener" title="${s.ref}">↗</a>`:'');
-  if(s.ref) tr.firstChild.title=s.ref;
+  cell(tr,'', s.url?`<a class="src" href="${s.url}" target="_blank" rel="noopener" title="${esc(s.ref)}">↗</a>`:'');
   tsBody.appendChild(tr);
   return r;
 });
@@ -340,16 +439,16 @@ function setupSort(tableId, getRows, keyOf){
       rs.forEach(r=>r.tr.parentNode.appendChild(r.tr));
     });
   });
-  return ths;
 }
 const confOrd={alta:0,media:1,baja:2};
 setupSort('tp',()=>rows,(r,k)=> k==='nombre'?r.d.nombre : k==='conf'?confOrd[r.d.conf] : r.d.rps);
 setupSort('ts',()=>sRows,(r,k)=> k==='nombre'?r.s.nombre : r.s.mensual);
-// orden inicial: mayor velocidad primero / menor sueldo primero ya viene en datos
 rows.slice().sort((a,b)=>b.d.rps-a.d.rps).forEach(r=>tpBody.appendChild(r.tr));
 
 /* ============ BUCLE ============ */
 const clock=document.getElementById('clock');
+const byId=id=>DATOS.find(d=>d.id===id);
+const K=['k1','k2','k3','k4'].map(i=>document.getElementById(i));
 function tick(){
   const now=Date.now(), nd=new Date(now), y=nd.getFullYear();
   const eDay=(now-startOfDay(nd))/1000, eYear=(now-startOfYear(y))/1000, ePage=(now-T0)/1000;
@@ -360,13 +459,14 @@ function tick(){
     r.h.textContent=nf0.format(Math.floor(x*eDay));
     r.a.textContent=nf0.format(Math.floor(x*eYear));
   });
+  K[0].textContent=nf0.format(Math.floor(byId('cel').rps*eDay));
+  K[1].textContent=nf0.format(Math.floor(byId('auto').rps*eDay));
+  K[2].textContent=nf0.format(Math.floor(byId('acero').rps*eDay));
+  const sp=Math.floor(ePage); K[3].textContent=String(Math.floor(sp/60)).padStart(2,'0')+':'+String(sp%60).padStart(2,'0');
   updateSalaries(now);
-  clock.textContent=nd.toLocaleString('es-MX',{dateStyle:'full',timeStyle:'medium'});
+  clock.textContent=nd.toLocaleString('es-MX',{dateStyle:'long',timeStyle:'medium'});
   requestAnimationFrame(tick);
 }
-document.getElementById('soloAlta').addEventListener('change',e=>{
-  rows.forEach(r=>{ r.tr.style.display=(e.target.checked && r.d.conf!=='alta')?'none':''; });
-});
 modoSel.addEventListener('change',()=>{monthCache.key='';});
 refreshRates();
 setInterval(refreshRates,3600000);
