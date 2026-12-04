@@ -131,6 +131,8 @@ var APPS=[
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 9h3"/><path d="M15.5 9h3"/><path d="M5.5 13h3"/><path d="M15.5 13h3"/></svg>'},
  {dir:'carta-cromatica',data:{ls:['cartaCromatica.']},name:'Carta Cromática',desc:'Color para arquitectura: selector y conversiones, armonías, generador, Comex, RAL y Pantone, luz y metamerismo, recolorear fotos, cuadro de acabados y pantalla completa',color:'#B8613F',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1 .2-2.3 1.4-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>'},
+ {dir:'fabrica',data:{ls:['fabrica.']},name:'Fábrica en Vivo',desc:'Producción mundial anual (celulares, PC, autos, acero, ropa y más) y sueldos como contadores en tiempo real, en tablas comparativas ordenables',color:'#E08A00',
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l6 4V10l6 4V6h3v15"/><path d="M3 21h18"/><path d="M8 17h1"/><path d="M13 17h1"/></svg>'},
 ];
 document.getElementById('apps').innerHTML=APPS.map(function(a){
  return '<a class="app" href="./'+a.dir+'/"><span class="ic" style="background:'+a.color+'">'+a.icon+'</span><span class="tx"><b>'+a.name+'</b><span>'+a.desc+'</span></span><span class="go" aria-hidden="true">›</span></a>';

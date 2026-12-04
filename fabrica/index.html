@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica en Vivo</title>
+<style>
+  :root{--bg:#0e1116;--panel:#171c24;--panel2:#1e2530;--line:#2a3340;--txt:#e8ecf2;--mut:#8b97a8;--acc:#ffb020;--ok:#3ddc97;--mid:#ffb020;--low:#ff6b6b;--th:#1b222c;--hover:#1c2430;--mio:#15261f;--mioh:#1a2f26;--lnk:#7fb4ff;color-scheme:dark}
+  :root[data-mode="light"]{--bg:#eef1f5;--panel:#ffffff;--panel2:#f1f4f8;--line:#d5dbe3;--txt:#1a2230;--mut:#5d6b7e;--ok:#12835a;--mid:#a86a00;--low:#c93636;--th:#e7ecf3;--hover:#f4f7fb;--mio:#e6f6ee;--mioh:#d9f0e5;--lnk:#2457c5;color-scheme:light}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  header,.bar,h2,.wrap,footer{max-width:1400px;margin-left:auto;margin-right:auto;padding-left:18px;padding-right:18px}
+  header{padding-top:14px}
+  h2{scroll-margin-top:62px}
+  .ribbon{position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+  .ribbon .rt{font-weight:700;font-size:16px} .ribbon .rt span{color:var(--acc)}
+  .ribbon nav{display:flex;gap:4px}
+  .ribbon nav a{color:var(--txt);padding:5px 10px;border-radius:6px;font-size:13px} .ribbon nav a:hover{background:var(--panel2);text-decoration:none}
+  .ribbon .fl{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+  .ribbon .sp{flex:1}
+  .ribbon .clock{margin:0}
+  .backapp{color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:13px;font-weight:600}
+  .backapp:hover{border-color:var(--acc);text-decoration:none}
+  .ib{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;width:34px;height:30px;font-size:15px;cursor:pointer}
+  .ib:hover{border-color:var(--acc)}
+  .pop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:12px;display:none;font-size:13px}
+  .pop.on{display:block}
+  #setp{top:52px;right:14px;width:270px}
+  #setp h3,#notp h3{margin:0 0 8px;font-size:13px}
+  .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}
+  .sw button.on{border-color:var(--txt)}
+  .row2{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--mut)}
+  .row2 button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+  #notf{position:fixed;right:16px;bottom:16px;z-index:61;width:46px;height:46px;border-radius:50%;border:none;background:var(--acc);color:#111;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  #notp{right:16px;bottom:72px;width:300px}
+  #notp textarea{width:100%;height:170px;resize:vertical;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:13px}
+  #notp .h{color:var(--mut);font-size:11px;margin-top:5px}
+  .sub{color:var(--mut);font-size:13px;margin-top:4px}
+  .bar{margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .bar label{font-size:13px;color:var(--mut);display:flex;gap:7px;align-items:center;cursor:pointer;user-select:none}
+  .bar select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12.5px}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+  h2{margin-top:20px;margin-bottom:8px;font-size:16px;color:var(--acc);font-weight:600}
+  .wrap{overflow-x:auto}
+  table{width:100%;min-width:1300px;border-collapse:collapse;table-layout:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  th:first-child,td:first-child{text-align:left}
+  th{background:var(--th);color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;user-select:none;position:sticky;top:0}
+  th:hover{color:var(--txt)}
+  th.on{color:var(--acc)}
+  th.on::after{content:attr(data-dir)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:var(--hover)}
+  td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,"SF Mono",monospace;font-size:12.5px}
+  td.live{color:var(--acc);font-weight:600}
+  .money td.live{color:var(--ok)}
+  tr.mio td{background:var(--mio)} tr.mio:hover td{background:var(--mioh)}
+  .nm{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+  .nm i{font-style:normal;font-size:17px}
+  .nm small{display:block;color:var(--mut);font-weight:400;font-size:10.5px}
+  .badge{font-size:10.5px;border-radius:99px;padding:2px 8px;border:1px solid;display:inline-block}
+  .b-alta{color:var(--ok);border-color:var(--ok)} .b-media{color:var(--mid);border-color:var(--mid)} .b-baja{color:var(--low);border-color:var(--low)}
+  a{color:var(--lnk);text-decoration:none} a:hover{text-decoration:underline}
+  .st{color:var(--mut);font-size:11px}
+  footer{margin-top:20px;margin-bottom:30px;color:var(--mut);font-size:12px;line-height:1.6}
+  footer li{margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="ribbon">
+  <a class="backapp" href="../" title="Volver al repositorio de apps">‹ Apps</a>
+  <div class="rt">Fábrica <span>en Vivo</span></div>
+  <nav><a href="#prod">Producción</a><a href="#sueldos">Sueldos</a></nav>
+  <label class="fl"><input type="checkbox" id="soloAlta"> Solo alta confianza</label>
+  <div class="sp"></div>
+  <div class="clock" id="clock"></div>
+  <button class="ib" id="bSet" title="Configuración">⚙</button>
+  <button class="ib" id="bTheme" title="Cambiar entre tema claro y oscuro">☀</button>
+</div>
+<div class="pop" id="setp">
+  <h3>Configuración</h3>
+  <div class="row2">Color de acento</div>
+  <div class="sw" id="sw"></div>
+  <div class="row2">Tema: <button id="bTheme2">Claro / oscuro</button></div>
+  <div class="row2"><button id="bReset">Restablecer</button></div>
+</div>
+<button id="notf" title="Notas de la aplicación">📝</button>
+<div class="pop" id="notp">
+  <h3>Notas de la aplicación</h3>
+  <textarea id="notas" placeholder="Escribe aquí tus notas sobre esta app…"></textarea>
+  <div class="h">Se guardan solas en este navegador.</div>
+</div>
+<header><div class="sub">Producción mundial anual repartida por mes, día, hora y segundo, y sueldos como contadores. Haz clic en un encabezado para ordenar.</div></header>
+
+<h2 id="prod">🏭 Producción mundial en tiempo real</h2>
+<div class="wrap">
+<table id="tp">
+  <colgroup><col style="width:270px"><col style="width:84px"><col style="width:130px"><col style="width:92px"><col style="width:92px"><col style="width:78px"><col style="width:68px"><col style="width:76px"><col style="width:128px"><col style="width:112px"><col style="width:140px"><col style="width:58px"></colgroup>
+  <thead><tr>
+    <th data-k="nombre">Producto</th><th data-k="conf">Confianza</th><th data-k="rps">Total al año</th>
+    <th data-k="rps">Por mes</th><th data-k="rps">Por día</th><th data-k="rps">Por hora</th><th data-k="rps">Por min</th><th data-k="rps">Por seg</th>
+    <th data-k="rps">Desde que abriste</th><th data-k="rps">Hoy</th><th data-k="rps">En el año</th><th>Fuente</th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+
+<h2 id="sueldos">💰 Sueldos (MXN)</h2>
+<div class="bar" style="margin-top:0;margin-bottom:8px">
+  <label>Cómo se acumula:
+    <select id="modo">
+      <option value="24">Todo el tiempo (24/7)</option>
+      <option value="lab">Solo horario laboral (L–V 9:00–18:00)</option>
+    </select>
+  </label>
+</div>
+<div class="wrap">
+<table id="ts" class="money">
+  <colgroup><col style="width:270px"><col style="width:84px"><col style="width:92px"><col style="width:78px"><col style="width:68px"><col style="width:78px"><col style="width:128px"><col style="width:112px"><col style="width:112px"><col style="width:128px"><col style="width:58px"></colgroup>
+  <thead><tr>
+    <th data-k="mensual">Puesto</th><th data-k="mensual">Al mes</th><th data-k="mensual" id="thdia">Por día</th><th data-k="mensual">Por hora</th><th data-k="mensual">Por min</th><th data-k="mensual">Por seg</th>
+    <th data-k="mensual">Desde que abriste</th><th data-k="mensual">Hoy</th><th data-k="mensual">En el mes</th><th data-k="mensual">1 centavo cada</th><th>Fuente</th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+<div class="st" style="max-width:1400px;margin:6px auto 0;padding:0 18px" id="estado"></div>
+
+<footer>
+  <ul>
+    <li><b>Abreviaturas:</b> M = millones, MM = miles de millones.</li>
+    <li><b>Cálculo:</b> total anual ÷ segundos del año en curso, suponiendo producción pareja las 24 horas. En la vida real hay turnos, paros y temporadas.</li>
+    <li><b>Contadores:</b> usan el reloj de tu equipo. "Desde que abriste" arranca en cero al cargar; "Hoy" desde las 00:00; "En el año" desde el 1 de enero.</li>
+    <li><b>Confianza:</b> <span class="b-alta">Alta</span> = cifra oficial o de firma de referencia (IDC, OICA, INEGI, worldsteel). <span class="b-media">Media</span> = estimación antigua, pronóstico o derivada. <span class="b-baja">Baja</span> = estimaciones comerciales muy dispares.</li>
+    <li><b>No incluido:</b> tupperware ni pantalones y camisas por separado (sin cifra pública confiable); se usa el total mundial de prendas.</li>
+    <li><b>Sueldos:</b> los ⭐ son los tuyos; el resto son promedios o ofertas de Indeed México (base mensual, sin distinguir bruto o neto), solo como referencia.</li>
+  </ul>
+</footer>
+
+<script>
+/* ============ DATOS (edítalos aquí) ============ */
+const DATOS = [
+  { id:'cel', ico:'📱', nombre:'Celulares (smartphones)', total:1260000000, unidad:'unidades', anio:2025, conf:'alta',
+    fuente:'IDC, envíos mundiales 2025: 1,260 millones', url:'https://www.idc.com/resource-center/press-releases/q425mobilephonetop5/' },
+  { id:'pc', ico:'💻', nombre:'Computadoras (PC y laptops)', total:284700000, unidad:'unidades', anio:2025, conf:'alta',
+    fuente:'IDC, envíos 2025: 284.7 millones (Gartner reporta 270 millones)', url:'https://www.idc.com/resource-center/press-releases/4q25-pc-top-5-pr/' },
+  { id:'tv', ico:'📺', nombre:'Televisores', total:195600000, unidad:'unidades', anio:2025, conf:'media',
+    fuente:'TrendForce, pronóstico 2025: 195.6 millones', url:'https://www.trendforce.com/presscenter/news/20251103-12765.html' },
+  { id:'auto', ico:'🚗', nombre:'Vehículos (todo el mundo)', total:96380000, unidad:'unidades', anio:2025, conf:'alta',
+    fuente:'OICA, producción mundial 2025: 96.38 millones', url:'https://oica.net/auto-industry-growth-shifted-east-in-2025-amid-global-repositioning/' },
+  { id:'automx', ico:'🚙', nombre:'Vehículos ligeros hechos en México', total:3953494, unidad:'unidades', anio:2025, conf:'alta',
+    fuente:'INEGI RAIAVL 2025: 3,709,533 (ene–nov) + 243,961 (dic)', url:'https://www.inegi.org.mx/datosprimarios/iavl/' },
+  { id:'acero', ico:'🔩', nombre:'Acero crudo', total:1849400000, unidad:'toneladas', anio:2025, conf:'alta',
+    fuente:'worldsteel, 2025: 1,849.4 millones de toneladas', url:'https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/' },
+  { id:'ropa', ico:'👕', nombre:'Prendas de ropa', total:100000000000, unidad:'prendas', anio:2014, conf:'media',
+    fuente:'McKinsey: más de 100 mil millones al año (otras estimaciones: 80–150 mil millones)', url:'https://goodonyou.eco/?p=36539' },
+  { id:'botella', ico:'🧴', nombre:'Botellas de plástico PET (bebidas)', total:485000000000, unidad:'botellas', anio:2016, conf:'media',
+    fuente:'Euromonitor vía Statista, 2016: 485 mil millones (hoy es mayor)', url:'https://statista.com/statistics/723191/production-of-polyethylene-terephthalate-bottles-worldwide' },
+  { id:'huevo', ico:'🥚', nombre:'Huevos de gallina', total:1452000000000, unidad:'huevos', anio:2021, conf:'media',
+    fuente:'FAO vía Statista: 87.12 millones de toneladas (2021) ÷ ~60 g por huevo (cálculo propio)', url:'https://statista.com/statistics/263972/egg-production-worldwide-since-1990' },
+  { id:'mouse', ico:'🖱️', nombre:'Mouse de computadora', total:350000000, unidad:'unidades', anio:2024, conf:'baja',
+    fuente:'Estimación de firma de mercado, 2024: ~350 millones (otras hablan de 420 millones)', url:'https://www.industryresearch.biz/market-reports/computer-mice-market-100472' },
+  { id:'silla', ico:'🪑', nombre:'Sillas de oficina', total:93000000, unidad:'unidades', anio:2024, conf:'baja',
+    fuente:'QYResearch, 2024: ~93 millones (otras firmas dan entre 93 y 240 millones)', url:'https://pdf.marketpublishers.com/globalinfo/global-office-chairs-gir.pdf' }
+];
+const SUELDOS = [
+  { id:'op',  nombre:'Operario/a de producción', mensual:7834,  ico:'🏭', ref:'Indeed México: promedio $7,834 al mes', url:'https://mx.indeed.com/orientacion-profesional/cv-cartas-presentacion/como-ser-operario-produccion' },
+  { id:'prof',nombre:'Profesor/a', mensual:9891,  ico:'🧑‍🏫', ref:'Indeed México: promedio $9,891 al mes', url:'https://mx.indeed.com/career/profesor/salaries' },
+  { id:'prim',nombre:'Maestro/a de primaria', mensual:10240, ico:'🍎', ref:'Indeed México: promedio $10,240 al mes', url:'https://mx.indeed.com/career/maestro-de-primaria/salaries' },
+  { id:'arq', nombre:'Arquitecto/a', mensual:13805, ico:'📐', ref:'Indeed México: promedio $13,805 al mes', url:'https://mx.indeed.com/career/arquitecta/salaries' },
+  { id:'s1',  nombre:'Sueldo $14,500 al mes (tuyo)',  mensual:14500,  ico:'💵', mio:true },
+  { id:'med', nombre:'Médico/a general', mensual:14910, ico:'🩺', ref:'Indeed México: promedio $14,910 al mes', url:'https://mx.indeed.com/career/m%C3%A9dico-general/salaries' },
+  { id:'dev', nombre:'Desarrollador/a de software', mensual:16385, ico:'🧑‍💻', ref:'Indeed México: promedio $16,385 al mes', url:'https://mx.indeed.com/career/desarrollador-de-software/salaries' },
+  { id:'gg',  nombre:'Gerente general', mensual:18280, ico:'👔', ref:'Indeed México: promedio $18,280 al mes', url:'https://mx.indeed.com/career/gerente-general/salaries' },
+  { id:'dop', nombre:'Director/a de operaciones', mensual:19746, ico:'📊', ref:'Indeed México: promedio $19,746 al mes', url:'https://mx.indeed.com/career/director-de-operaciones/salaries' },
+  { id:'dco', nombre:'Director/a comercial', mensual:20316, ico:'📈', ref:'Indeed México: promedio $20,316 al mes', url:'https://mx.indeed.com/career/director-comercial/salaries' },
+  { id:'s2',  nombre:'Sueldo $50,000 al mes (tuyo)',  mensual:50000,  ico:'💰', mio:true },
+  { id:'dir125', nombre:'Dirección de operaciones (oferta alta)', mensual:125000, ico:'🏢', ref:'Oferta en Indeed: $100,000 a $150,000 al mes (punto medio)', url:'https://mx.indeed.com/q-director-of-operations-empleos.html?vjk=89ccc6195a561552' },
+  { id:'s3',  nombre:'Sueldo $150,000 al mes (tuyo)', mensual:150000, ico:'🤑', mio:true }
+];
+
+const CONF = { alta:'Alta', media:'Media', baja:'Baja' };
+
+/* ============ TEMA, AJUSTES Y NOTAS ============ */
+const LS='fabrica.';
+const lsGet=k=>{try{return localStorage.getItem(LS+k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,v)}catch(e){}};
+const ACENTOS={ambar:['#ffb020','#a86a00'],azul:['#6aa3ff','#2457c5'],verde:['#3ddc97','#12835a'],violeta:['#b08cff','#6b3fd1'],rosa:['#ff7aa8','#c2255c']};
+let modo=lsGet('modo')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+let acento=lsGet('acento')||'ambar';
+function aplicarTema(){
+  const R=document.documentElement;
+  R.dataset.mode=modo;
+  R.style.setProperty('--acc',ACENTOS[acento][modo==='light'?1:0]);
+  document.getElementById('bTheme').textContent = modo==='light'?'🌙':'☀';
+  document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.a===acento));
+}
+const swBox=document.getElementById('sw');
+Object.keys(ACENTOS).forEach(k=>{
+  const b=document.createElement('button'); b.dataset.a=k; b.title=k[0].toUpperCase()+k.slice(1);
+  b.style.background=ACENTOS[k][0];
+  b.onclick=()=>{acento=k;lsSet('acento',k);aplicarTema();};
+  swBox.appendChild(b);
+});
+const toggleModo=()=>{modo=modo==='light'?'dark':'light';lsSet('modo',modo);aplicarTema();};
+document.getElementById('bTheme').onclick=toggleModo;
+document.getElementById('bTheme2').onclick=toggleModo;
+document.getElementById('bReset').onclick=()=>{acento='ambar';modo='dark';lsSet('acento',acento);lsSet('modo',modo);aplicarTema();};
+document.getElementById('bSet').onclick=e=>{e.stopPropagation();document.getElementById('setp').classList.toggle('on');};
+document.getElementById('notf').onclick=e=>{e.stopPropagation();document.getElementById('notp').classList.toggle('on');};
+['setp','notp'].forEach(id=>document.getElementById(id).addEventListener('click',e=>e.stopPropagation()));
+document.addEventListener('click',()=>document.getElementById('setp').classList.remove('on'));
+const notasEl=document.getElementById('notas');
+notasEl.value=lsGet('notas')||'';
+notasEl.addEventListener('input',()=>lsSet('notas',notasEl.value));
+aplicarTema();
+
+/* ============ UTILIDADES ============ */
+const T0 = Date.now();
+const nf0 = new Intl.NumberFormat('es-MX',{maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf4 = new Intl.NumberFormat('es-MX',{minimumFractionDigits:4,maximumFractionDigits:4});
+const cmp = {format:n=> n>=1e9 ? (n/1e9).toLocaleString('es-MX',{maximumFractionDigits:1})+' MM' : (n/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' M'};
+function fmt(n){
+  if(n>=1e6) return cmp.format(n);
+  if(n>=100) return nf0.format(n);
+  if(n>=10)  return new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(n);
+  if(n>=1)   return nf2.format(n);
+  return new Intl.NumberFormat('es-MX',{maximumFractionDigits:3}).format(n);
+}
+function fmtBig(n){
+  if(n>=1e12) return (n/1e12).toLocaleString('es-MX',{maximumFractionDigits:2})+' billones';
+  if(n>=1e9)  return (n/1e9).toLocaleString('es-MX',{maximumFractionDigits:2})+' mil mill.';
+  if(n>=1e6)  return (n/1e6).toLocaleString('es-MX',{maximumFractionDigits:2})+' millones';
+  return nf0.format(n);
+}
+const startOfDay = d => new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const startOfYear = y => new Date(y,0,1).getTime();
+const secInYear = y => (startOfYear(y+1)-startOfYear(y))/1000;
+const money = (n,dec=2)=>'$'+(dec===4?nf4:nf2).format(n);
+const moneyS = n=> n>=1e5 ? '$'+nf0.format(n) : money(n);
+const cell = (tr,cls,html)=>{const td=document.createElement('td'); if(cls)td.className=cls; if(html!=null)td.innerHTML=html; tr.appendChild(td); return td;};
+
+/* ============ TABLA PRODUCCIÓN ============ */
+const tpBody = document.querySelector('#tp tbody');
+const sy0 = secInYear(new Date().getFullYear());
+const rows = DATOS.map(d=>{
+  const tr=document.createElement('tr');
+  d.rps = d.total/sy0;
+  cell(tr,'',`<div class="nm"><i>${d.ico}</i><div>${d.nombre}<small>dato ${d.anio} · ${d.unidad}${d.id==='ropa'?' (pantalones, camisas…)':''}</small></div></div>`).title=d.fuente;
+  cell(tr,'',`<span class="badge b-${d.conf}">${CONF[d.conf]}</span>`);
+  cell(tr,'n',fmtBig(d.total));
+  const r={d,tr};
+  r.mes=cell(tr,'n'); r.dia=cell(tr,'n'); r.hora=cell(tr,'n'); r.min=cell(tr,'n'); r.seg=cell(tr,'n');
+  r.p=cell(tr,'n live'); r.h=cell(tr,'n live'); r.a=cell(tr,'n live');
+  cell(tr,'',`<a href="${d.url}" target="_blank" rel="noopener" title="${d.fuente.replace(/"/g,'&quot;')}">↗</a>`);
+  tpBody.appendChild(tr);
+  return r;
+});
+function refreshRates(){
+  const sy=secInYear(new Date().getFullYear());
+  rows.forEach(r=>{
+    const x=r.d.total/sy; r.d.rps=x;
+    r.mes.textContent=fmt(x*sy/12); r.dia.textContent=fmt(x*86400); r.hora.textContent=fmt(x*3600);
+    r.min.textContent=fmt(x*60); r.seg.textContent=fmt(x);
+  });
+}
+
+/* ============ TABLA SUELDOS ============ */
+const tsBody=document.querySelector('#ts tbody');
+const sRows=SUELDOS.map(s=>{
+  const tr=document.createElement('tr'); if(s.mio) tr.className='mio';
+  cell(tr,'',`<div class="nm"><i>${s.ico}</i><div>${s.nombre}${s.mio?' ⭐':''}</div></div>`);
+  const r={s,tr};
+  cell(tr,'n',money(s.mensual,2).replace('.00',''));
+  r.dia=cell(tr,'n'); r.hora=cell(tr,'n'); r.min=cell(tr,'n'); r.seg=cell(tr,'n');
+  r.p=cell(tr,'n live'); r.h=cell(tr,'n live'); r.m=cell(tr,'n live'); r.cent=cell(tr,'n');
+  cell(tr,'', s.url?`<a href="${s.url}" target="_blank" rel="noopener" title="${s.ref}">↗</a>`:'');
+  if(s.ref) tr.firstChild.title=s.ref;
+  tsBody.appendChild(tr);
+  return r;
+});
+
+const WS=9, WE=18;
+function workSeconds(a,b){
+  if(b<=a) return 0;
+  let tot=0, d=new Date(a); d.setHours(0,0,0,0);
+  while(d.getTime()<b){
+    const dow=d.getDay();
+    if(dow>=1&&dow<=5){
+      const s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),WS).getTime();
+      const e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),WE).getTime();
+      const lo=Math.max(a,s), hi=Math.min(b,e);
+      if(hi>lo) tot+=(hi-lo)/1000;
+    }
+    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  }
+  return tot;
+}
+const modoSel=document.getElementById('modo');
+const elapsed=(a,b)=> modoSel.value==='24' ? (b-a)/1000 : workSeconds(a,b);
+let monthCache={key:'',tot:1};
+function updateSalaries(now){
+  const nd=new Date(now);
+  const ms=new Date(nd.getFullYear(),nd.getMonth(),1).getTime();
+  const me=new Date(nd.getFullYear(),nd.getMonth()+1,1).getTime();
+  const key=ms+'|'+modoSel.value;
+  if(monthCache.key!==key) monthCache={key,tot:elapsed(ms,me)};
+  const eMonth=elapsed(ms,now), eDay=elapsed(startOfDay(nd),now), ePage=elapsed(T0,now);
+  const lab=modoSel.value==='lab';
+  sRows.forEach(c=>{
+    const r=c.s.mensual/monthCache.tot;
+    c.dia.textContent=moneyS(lab? r*(WE-WS)*3600 : r*86400);
+    c.hora.textContent=money(r*3600); c.min.textContent=money(r*60); c.seg.textContent=money(r,4);
+    c.p.textContent=money(r*ePage,4); c.h.textContent=money(r*eDay); c.m.textContent=money(r*eMonth);
+    const cs=0.01/r; c.cent.textContent=(cs<10?cs.toFixed(2):cs.toFixed(1))+' s';
+  });
+  const working = lab ? (()=>{const d=nd.getDay(),h=nd.getHours();return d>=1&&d<=5&&h>=WS&&h<WE;})() : true;
+  document.getElementById('estado').textContent = lab ? (working?'▶ Sueldos corriendo (en horario laboral)':'⏸ Sueldos en pausa (fuera de horario laboral)') : '▶ Sueldos corriendo las 24 horas';
+  document.getElementById('thdia').textContent = lab ? 'Por día lab.' : 'Por día';
+}
+
+/* ============ ORDENAR ============ */
+function setupSort(tableId, getRows, keyOf){
+  const ths=[...document.querySelectorAll('#'+tableId+' th')];
+  let cur={k:null,dir:1};
+  ths.forEach((th,i)=>{
+    if(!th.dataset.k) return;
+    th.addEventListener('click',()=>{
+      const k=th.dataset.k;
+      cur.dir = (cur.k===k && cur.col===i) ? -cur.dir : (k==='nombre'||k==='conf'?1:-1);
+      cur.k=k; cur.col=i;
+      ths.forEach(t=>{t.classList.remove('on');t.removeAttribute('data-dir');});
+      th.classList.add('on'); th.dataset.dir = cur.dir>0?' ▲':' ▼';
+      const rs=getRows().slice().sort((a,b)=>{
+        const x=keyOf(a,k), y=keyOf(b,k);
+        return (typeof x==='string'? x.localeCompare(y,'es') : x-y)*cur.dir;
+      });
+      rs.forEach(r=>r.tr.parentNode.appendChild(r.tr));
+    });
+  });
+  return ths;
+}
+const confOrd={alta:0,media:1,baja:2};
+setupSort('tp',()=>rows,(r,k)=> k==='nombre'?r.d.nombre : k==='conf'?confOrd[r.d.conf] : r.d.rps);
+setupSort('ts',()=>sRows,(r,k)=> k==='nombre'?r.s.nombre : r.s.mensual);
+// orden inicial: mayor velocidad primero / menor sueldo primero ya viene en datos
+rows.slice().sort((a,b)=>b.d.rps-a.d.rps).forEach(r=>tpBody.appendChild(r.tr));
+
+/* ============ BUCLE ============ */
+const clock=document.getElementById('clock');
+function tick(){
+  const now=Date.now(), nd=new Date(now), y=nd.getFullYear();
+  const eDay=(now-startOfDay(nd))/1000, eYear=(now-startOfYear(y))/1000, ePage=(now-T0)/1000;
+  rows.forEach(r=>{
+    if(r.tr.style.display==='none') return;
+    const x=r.d.rps;
+    r.p.textContent=nf0.format(Math.floor(x*ePage));
+    r.h.textContent=nf0.format(Math.floor(x*eDay));
+    r.a.textContent=nf0.format(Math.floor(x*eYear));
+  });
+  updateSalaries(now);
+  clock.textContent=nd.toLocaleString('es-MX',{dateStyle:'full',timeStyle:'medium'});
+  requestAnimationFrame(tick);
+}
+document.getElementById('soloAlta').addEventListener('change',e=>{
+  rows.forEach(r=>{ r.tr.style.display=(e.target.checked && r.d.conf!=='alta')?'none':''; });
+});
+modoSel.addEventListener('change',()=>{monthCache.key='';});
+refreshRates();
+setInterval(refreshRates,3600000);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
