@@ -6,82 +6,220 @@
 <title>Tickets Personales</title>
 <style>
 :root{
-  --bg:#f3f4f6;--panel:#ffffff;--panel2:#f9fafb;--text:#111827;--muted:#6b7280;--line:#e5e7eb;
-  --accent:#2563eb;--accent2:#dbeafe;--danger:#dc2626;--ok:#16a34a;--paper:#ffffff;--ink:#111;
+  --accent:#2563eb;--accent-d:#1e3a8a;--accent2:#dbeafe;--accent3:#eff6ff;
+  --bg:#e9edf3;--panel:#ffffff;--panel2:#f5f7fb;--text:#0f172a;--muted:#64748b;--line:#d9dee7;--line2:#e9edf3;
+  --field:#f8fafc;--field-b:#cbd5e1;--sel:#eef4ff;--calc:#f1f5f9;--zebra:#fafbfd;--thbg:#eef2f8;
+  --danger:#dc2626;--ok:#16a34a;--warn-bg:#fef2f2;
+  --sh1:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);
+  --sh2:0 4px 14px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.06);
+  --sh3:0 12px 32px rgba(15,23,42,.18);
+  --fmtA:#2563eb;--fmtB:#d97706;
 }
-body.dark{--bg:#0f1115;--panel:#181b22;--panel2:#1f232c;--text:#e5e7eb;--muted:#9ca3af;--line:#2c313c;--accent2:#1e293b}
-body.t-verde{--accent:#059669;--accent2:#d1fae5}
-body.t-vino{--accent:#9f1239;--accent2:#ffe4e6}
-body.t-ambar{--accent:#b45309;--accent2:#fef3c7}
-body.t-grafito{--accent:#374151;--accent2:#e5e7eb}
-body.dark.t-verde{--accent2:#064e3b}body.dark.t-vino{--accent2:#4c0519}body.dark.t-ambar{--accent2:#451a03}body.dark.t-grafito{--accent:#9ca3af;--accent2:#1f2937}
+body.dark{--bg:#0b0e14;--panel:#161a22;--panel2:#11141b;--text:#e5e9f0;--muted:#8b95a7;--line:#2a303c;--line2:#1d222c;
+  --field:#0f1218;--field-b:#353c4a;--sel:#172036;--calc:#1b2029;--zebra:#141820;--thbg:#1c2230;--accent2:#1e2a44;--accent3:#141b2b;--warn-bg:#2a1215;
+  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 4px 14px rgba(0,0,0,.45);--sh3:0 12px 32px rgba(0,0,0,.6)}
+body.t-verde{--accent:#059669;--accent-d:#064e3b;--accent2:#d1fae5;--accent3:#ecfdf5;--sel:#ecfdf5}
+body.t-vino{--accent:#be123c;--accent-d:#4c0519;--accent2:#ffe4e6;--accent3:#fff1f2;--sel:#fff1f2}
+body.t-ambar{--accent:#c2410c;--accent-d:#7c2d12;--accent2:#ffedd5;--accent3:#fff7ed;--sel:#fff7ed}
+body.t-grafito{--accent:#334155;--accent-d:#0f172a;--accent2:#e2e8f0;--accent3:#f1f5f9;--sel:#f1f5f9}
+body.dark.t-verde{--accent:#10b981;--accent2:#063b2c;--accent3:#082a20;--sel:#082a20}
+body.dark.t-vino{--accent:#f43f5e;--accent2:#45101d;--accent3:#2c0b14;--sel:#2c0b14}
+body.dark.t-ambar{--accent:#f97316;--accent2:#43200b;--accent3:#2b1608;--sel:#2b1608}
+body.dark.t-grafito{--accent:#94a3b8;--accent-d:#0f172a;--accent2:#232b38;--accent3:#1a202a;--sel:#1a202a}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:Segoe UI,system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;flex-direction:column}
-button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
-/* Barra superior */
-header.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Encabezado ---------- */
+header.top{display:flex;align-items:center;gap:12px;padding:10px 14px 8px;color:#fff;
+  background:linear-gradient(120deg,var(--accent-d) 0%,var(--accent) 70%,color-mix(in srgb,var(--accent) 70%,#fff) 100%)}
+.hbtn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:.15s}
+.hbtn:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.logo{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.logo svg{width:22px;height:22px}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.01em;line-height:1.15}
+h1 small{display:block;font-weight:400;opacity:.8;font-size:11.5px;letter-spacing:.02em}
+.spacer{flex:1}
+.hstat{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+/* ---------- Cinta de opciones ---------- */
+.ribbon{position:relative;z-index:5;box-shadow:var(--sh2)}
+.rtabs{display:flex;gap:4px;padding:0 12px;background:linear-gradient(120deg,var(--accent-d) 0%,var(--accent) 70%,color-mix(in srgb,var(--accent) 70%,#fff) 100%)}
+.rtab{border:none;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);padding:7px 16px;border-radius:9px 9px 0 0;font-size:13px;margin-top:2px;transition:.15s}
+.rtab:hover{background:rgba(255,255,255,.2);color:#fff}
+.rtab.on{background:var(--panel);color:var(--accent);font-weight:650}
+.rbody{display:flex;gap:0;padding:8px 10px 4px;background:var(--panel);border-bottom:1px solid var(--line);align-items:stretch;overflow-x:auto}
+.rbody[hidden]{display:none}
+.rgroup{display:flex;flex-direction:column;align-items:center;padding:0 10px;border-right:1px solid var(--line2);position:relative}
+.rgroup:last-child{border-right:none}
+.rgroup .rbtns{display:flex;gap:4px;align-items:stretch;flex:1}
+.rgroup .rlabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 0 2px;white-space:nowrap}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:64px;padding:6px 9px;border-radius:9px;border:1px solid transparent;background:none;font-size:11.5px;line-height:1.15;text-align:center;transition:.12s}
+.rb svg.i{width:22px;height:22px;color:var(--accent)}
+.rb:hover{background:var(--accent3);border-color:var(--accent2);box-shadow:var(--sh1)}
+.rb:active{transform:translateY(1px)}
+.rb.big{min-width:84px}
+.rb.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));color:#fff;border-color:var(--accent-d);box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.rb.pri svg.i{color:#fff}
+.rb.pri:hover{filter:brightness(1.08)}
+.rb.dan svg.i{color:var(--danger)}
+.rb.dan:hover{background:var(--warn-bg);border-color:#fecaca}
+.rstack{display:flex;flex-direction:column;gap:3px;justify-content:center}
+.rs{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:7px;border:1px solid transparent;background:none;font-size:12.5px;text-align:left;white-space:nowrap}
+.rs svg.i{width:16px;height:16px;color:var(--accent)}
+.rs:hover{background:var(--accent3);border-color:var(--accent2)}
+.seg{display:inline-flex;border:1px solid var(--field-b);border-radius:9px;overflow:hidden;box-shadow:var(--sh1);align-self:center}
+.seg button{border:none;background:var(--panel);padding:7px 12px;font-size:12.5px;border-right:1px solid var(--field-b)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--accent);color:#fff}
+.zoomv{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px;align-self:center}
+
+/* ---------- Controles base ---------- */
+input,select,textarea{font:inherit;color:var(--text)}
+.fld{width:100%;background:var(--field);border:1px solid var(--field-b);border-radius:8px;padding:7px 9px;box-shadow:inset 0 1px 2px rgba(15,23,42,.06);transition:.12s}
+.fld:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--field-b))}
+.fld:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* Desplegables: se distinguen por su fondo de color y la flecha */
+select.fld,select.dd{appearance:none;-webkit-appearance:none;background-color:var(--sel);border-color:color-mix(in srgb,var(--accent) 35%,var(--field-b));font-weight:550;color:var(--accent-d);padding-right:30px;cursor:pointer;box-shadow:var(--sh1);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:14px}
+body.dark select.fld,body.dark select.dd{color:var(--text)}
+select.dd{border:1px solid;border-radius:8px;padding:6px 30px 6px 10px;font-size:13px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;cursor:pointer}
+.btn{border:1px solid var(--field-b);background:var(--panel);border-radius:8px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:var(--sh1);transition:.12s}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn.add{background:var(--accent3);border-color:var(--accent2);color:var(--accent);font-weight:600}
+.btn.add:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.pri:hover{filter:brightness(1.1);color:#fff}
-.btn.dan:hover{border-color:var(--danger);color:var(--danger)}
-.btn.sm{padding:3px 8px;font-size:12px}
-.icon{width:34px;height:34px;justify-content:center;padding:0}
-h1{font-size:17px;margin:0;font-weight:650}
-h1 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
-.spacer{flex:1}
-/* Cinta */
-.ribbon{background:var(--panel);border-bottom:1px solid var(--line)}
-.rtabs{display:flex;gap:2px;padding:0 10px}
-.rtab{border:none;background:none;color:var(--muted);padding:7px 14px;border-bottom:2px solid transparent}
-.rtab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-.rbody{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel2);flex-wrap:wrap;align-items:center}
-.rbody[hidden]{display:none}
-.rgroup{display:flex;gap:6px;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid var(--line)}
-.rgroup:last-child{border-right:none}
-/* Layout */
-main{flex:1;display:grid;grid-template-columns:270px 1fr 360px;min-height:0}
-aside.list{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-.list-head{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.list-items{overflow:auto;flex:1}
-.titem{padding:9px 11px;border-bottom:1px solid var(--line);cursor:pointer}
-.titem:hover{background:var(--panel2)}
-.titem.on{background:var(--accent2);border-left:3px solid var(--accent)}
-.titem .r1{display:flex;justify-content:space-between;font-weight:600}
-.titem .r2{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:2px}
-.badge{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--muted)}
-.list-foot{padding:9px 11px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-section.editor{overflow:auto;padding:14px 16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
-.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;align-items:center;gap:8px}
-.card h3 .spacer{flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-label.f input,label.f select{color:var(--text)}
-label.chk{display:flex;align-items:center;gap:6px;font-size:13px}
-table.t{width:100%;border-collapse:collapse}
-table.t th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:4px 3px;border-bottom:1px solid var(--line)}
-table.t td{padding:3px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.t input,table.t select{width:100%;padding:4px 5px}
-table.t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.x{border:none;background:none;color:var(--muted);font-size:16px;padding:2px 6px}
-.x:hover{color:var(--danger)}
-.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.sum div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-.sum b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
-.sum span{font-size:11px;color:var(--muted)}
-.warn{color:var(--danger);font-size:12px;margin-top:6px}
-.empty{color:var(--muted);text-align:center;padding:40px 10px}
-/* Vista previa */
-aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.pv-head{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
-.ticket{background:var(--paper);color:var(--ink);width:80mm;padding:5mm 4mm 7mm;box-shadow:0 2px 10px rgba(0,0,0,.18);transform-origin:top center}
+.btn.dan{color:var(--danger)}
+.btn.dan:hover{background:var(--warn-bg);border-color:var(--danger)}
+
+/* ---------- Distribución ---------- */
+main{flex:1;display:grid;grid-template-columns:285px 1fr 380px;min-height:0}
+aside.list{background:var(--panel2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.list-head{padding:12px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line);background:var(--panel)}
+.search{position:relative}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+.search input{padding-left:32px;border-radius:999px}
+.list-items{overflow:auto;flex:1;padding:8px}
+.titem{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--fmtA);border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer;box-shadow:var(--sh1);transition:.12s}
+.titem.B{border-left-color:var(--fmtB)}
+.titem:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.titem.on{border-color:var(--accent);border-left-width:4px;background:var(--accent3);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent),var(--sh2)}
+.titem .r1{display:flex;justify-content:space-between;font-weight:650;gap:6px}
+.titem .r1 .amt{font-variant-numeric:tabular-nums}
+.titem .r2{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:3px}
+.badge{font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:5px;vertical-align:1px;color:#fff;background:var(--fmtA)}
+.badge.B{background:var(--fmtB)}
+.list-foot{padding:10px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.list-foot b{color:var(--text);font-variant-numeric:tabular-nums}
+.mgroup{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 4px 6px;display:flex;justify-content:space-between}
+
+section.editor{overflow:auto;padding:16px 18px 80px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;box-shadow:var(--sh2);overflow:hidden}
+.card>h3{margin:0;padding:10px 14px;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border-bottom:1px solid var(--line)}
+.card>h3 .chip{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--accent2);color:var(--accent)}
+.card>h3 .chip svg{width:16px;height:16px}
+.card>h3 .spacer{flex:1}
+.card .cb{padding:12px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+label.f .fld{text-transform:none;letter-spacing:0;font-weight:400;font-size:14px}
+
+/* Tabla tipo hoja: celdas de datos */
+.sheetwrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 0 var(--line2)}
+table.sheet{width:100%;border-collapse:collapse;font-size:13.5px}
+table.sheet th{background:var(--thbg);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;text-align:left;padding:7px 8px;border-bottom:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-right:1px solid var(--line)}
+table.sheet th:last-child{border-right:none}
+table.sheet td{border-bottom:1px solid var(--line);border-right:1px solid var(--line2);padding:0;height:36px;vertical-align:middle;background:var(--panel)}
+table.sheet tr:nth-child(even) td{background:var(--zebra)}
+table.sheet td:last-child{border-right:none}
+table.sheet tbody tr:last-child td{border-bottom:none}
+table.sheet tbody tr:hover td{background:var(--accent3)}
+table.sheet td.n{width:34px;text-align:center;color:var(--muted);font-size:11px;background:var(--thbg)!important;border-right:1px solid var(--line)}
+table.sheet input.cell{width:100%;height:36px;border:none;background:transparent;padding:0 8px;border-radius:0}
+table.sheet input.cell:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--panel)}
+table.sheet input.cell.r{text-align:right;font-variant-numeric:tabular-nums}
+table.sheet input.cell::placeholder{color:color-mix(in srgb,var(--muted) 55%,transparent)}
+table.sheet select.dd{width:calc(100% - 8px);margin:0 4px;padding:4px 26px 4px 8px;font-size:12.5px;background-position:right 7px center}
+table.sheet td.c{text-align:center}
+table.sheet td.calc{background:var(--calc)!important;text-align:right;font-weight:650;padding:0 10px;font-variant-numeric:tabular-nums;color:var(--accent-d);border-left:2px solid color-mix(in srgb,var(--accent) 25%,var(--line))}
+body.dark table.sheet td.calc{color:var(--accent)}
+table.sheet td.calc small{display:block;font-weight:400;color:var(--ok);font-size:10.5px;line-height:1}
+.x{border:none;background:none;color:var(--muted);width:100%;height:36px;display:flex;align-items:center;justify-content:center}
+.x:hover{color:var(--danger);background:var(--warn-bg)}
+.x svg{width:15px;height:15px}
+.hint{color:var(--muted);font-size:13px;padding:6px 2px}
+.warn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--warn-bg);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);border-radius:9px;padding:8px 10px;font-size:12.5px;margin-top:10px}
+/* Resumen */
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:var(--sh1);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--accent2)}
+.tile span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tile b{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:3px}
+.tile.main{background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;border-color:transparent}
+.tile.main span{color:rgba(255,255,255,.8)}
+.tile.main::before{display:none}
+.tile.save b{color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:50px 20px;line-height:1.6}
+.empty .big{width:70px;height:70px;border-radius:20px;margin:0 auto 14px;background:var(--accent2);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.empty .big svg{width:36px;height:36px}
+.empty h2{color:var(--text);margin:0 0 6px}
+
+/* ---------- Vista previa ---------- */
+aside.preview{border-left:1px solid var(--line);overflow:auto;padding:0 18px 30px;display:flex;flex-direction:column;align-items:center;
+  background-color:var(--panel2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 28%,transparent) 1px,transparent 1px);background-size:16px 16px}
+.pv-head{position:sticky;top:0;z-index:2;width:calc(100% + 36px);margin:0 -18px 18px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--sh1)}
+.pv-head .ttl{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:6px}
+.paper{filter:drop-shadow(0 10px 18px rgba(15,23,42,.22)) drop-shadow(0 2px 3px rgba(15,23,42,.12));transform-origin:top center;margin-bottom:24px}
+.paper .tear{height:7px;width:80mm;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 0h14L7 7z' fill='white'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x}
+
+/* ---------- Modales, notas, toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,94vw);max-height:90vh;overflow:auto;box-shadow:var(--sh3)}
+.mhead{padding:14px 18px;color:#fff;background:linear-gradient(120deg,var(--accent-d),var(--accent));display:flex;align-items:center;gap:10px}
+.mhead h2{margin:0;font-size:16px}
+.mbody{padding:16px 18px}
+.mbody h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+.themes{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line),var(--sh1);cursor:pointer;position:relative}
+.sw.on{box-shadow:0 0 0 3px var(--text)}
+#notesBtn{position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;border:none;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 45%,transparent);z-index:40;display:flex;align-items:center;justify-content:center;transition:.15s}
+#notesBtn:hover{transform:translateY(-2px) rotate(-3deg)}
+#notesBtn svg{width:24px;height:24px}
+#notesPop{position:fixed;right:18px;bottom:80px;width:320px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh3);display:none;z-index:41;overflow:hidden}
+#notesPop.on{display:block}
+#notesPop .nh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:650;background:#fef3c7;color:#78350f}
+#notesPop textarea{width:100%;height:190px;resize:vertical;border:none;padding:10px 12px;background:#fffbeb;color:#422006;line-height:1.5;outline:none}
+#notesPop .x{width:28px;height:28px;color:#78350f}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:#0f172a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none;box-shadow:var(--sh3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.busy{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:70;color:#fff;font-weight:600}
+.busy.on{display:flex}
+
+@media (max-width:1150px){main{grid-template-columns:240px 1fr}aside.preview{display:none}main.showpv aside.preview{display:flex;position:fixed;inset:0;z-index:30}}
+@media (max-width:720px){main{grid-template-columns:1fr}aside.list{max-height:34vh;border-right:none;border-bottom:1px solid var(--line)}.hstat{display:none}}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{background:#fff;display:block}
+  header.top,.ribbon,aside.list,section.editor,.pv-head,#notesBtn,#notesPop,.modal,.toast,.busy,.tear{display:none!important}
+  main{display:block}
+  aside.preview{display:block!important;position:static;padding:0;background:#fff;border:none;overflow:visible}
+  .paper{filter:none;transform:none!important;margin:0;page-break-after:always}
+}
+</style>
+<!-- Estilos del ticket (también se usan para generar el PDF) -->
+<style id="ticketCss">
+.ticket{background:#fff;color:#111;width:80mm;padding:5mm 4mm 6mm;box-sizing:border-box}
+.ticket *{box-sizing:border-box}
 .ticket.A{font-family:"Courier New",Consolas,monospace;font-size:9.5px;line-height:1.3}
-.ticket.A td,.ticket.A th{padding:1px 4px 1px 0}.ticket.A td:last-child,.ticket.A th:last-child{padding-right:0}
-.ticket.B{font-family:Segoe UI,Arial,sans-serif;font-size:11px;line-height:1.35}
+.ticket.B{font-family:"Segoe UI",Arial,sans-serif;font-size:11px;line-height:1.35}
 .ticket .c{text-align:center}
 .ticket .r{text-align:right}
 .ticket .b{font-weight:700}
@@ -90,108 +228,106 @@ aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflo
 .ticket .hr2{border-top:1px solid #333;margin:5px 0}
 .ticket table{width:100%;border-collapse:collapse}
 .ticket td,.ticket th{padding:1px 0;vertical-align:top}
+.ticket.A td,.ticket.A th{padding:1px 4px 1px 0}
+.ticket.A td:last-child,.ticket.A th:last-child{padding-right:0}
 .ticket th{font-weight:700;text-align:left}
 .ticket .row{display:flex;justify-content:space-between;gap:8px}
 .ticket .box{border:1px solid #333;padding:4px 6px;margin:6px 0}
 .ticket .stamp{border:1.5px solid #333;padding:3px;text-align:center;font-weight:700;letter-spacing:.05em;margin-bottom:6px}
 .ticket .legal{font-size:9px;text-align:center;margin-top:8px;border-top:1px dashed #333;padding-top:5px}
-/* Modales */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
-.modal.on{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(520px,94vw);max-height:90vh;overflow:auto;padding:16px 18px}
-.mbox h2{margin:0 0 12px;font-size:16px}
-.mbox .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.themes{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
-.sw.on{border-color:var(--text)}
-/* Notas */
-#notesBtn{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:40}
-#notesPop{position:fixed;right:16px;bottom:74px;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px;display:none;z-index:41}
-#notesPop.on{display:block}
-#notesPop textarea{width:100%;height:180px;resize:vertical}
-#notesPop .nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
-.toast.on{opacity:1}
-@media (max-width:1100px){main{grid-template-columns:230px 1fr}aside.preview{display:none}main.showpv aside.preview{display:flex;position:fixed;inset:0;z-index:30}}
-@media (max-width:720px){main{grid-template-columns:1fr}aside.list{max-height:34vh;border-right:none;border-bottom:1px solid var(--line)}}
-/* Impresión: solo el ticket */
-@media print{
-  @page{size:80mm auto;margin:0}
-  body{background:#fff;display:block}
-  header.top,.ribbon,aside.list,section.editor,.pv-head,#notesBtn,#notesPop,.modal,.toast{display:none!important}
-  main{display:block}
-  aside.preview{display:block!important;position:static;padding:0;background:#fff;border:none;overflow:visible}
-  .ticket{box-shadow:none;transform:none!important;margin:0;page-break-after:always}
-}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <a class="btn icon" href="https://victors0198.github.io/Apps/" title="Volver al repositorio de apps">⟵</a>
-  <h1>Tickets Personales <small>registro de compras · v1.0</small></h1>
+  <a class="hbtn" href="https://victors0198.github.io/Apps/" title="Volver al repositorio de apps"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h3"/></svg></div>
+  <h1>Tickets Personales<small>Registro de compras · v1.1</small></h1>
   <div class="spacer"></div>
-  <button class="btn icon" id="themeBtn" title="Tema claro / oscuro">🌙</button>
+  <span class="hstat" id="hstat"></span>
+  <button class="hbtn" id="themeBtn" title="Tema claro / oscuro"></button>
 </header>
 
 <nav class="ribbon">
   <div class="rtabs">
     <button class="rtab on" data-tab="inicio">Inicio</button>
+    <button class="rtab" data-tab="exportar">Exportar</button>
     <button class="rtab" data-tab="datos">Datos</button>
     <button class="rtab" data-tab="vista">Vista</button>
     <button class="rtab" data-tab="config">Configuración</button>
   </div>
   <div class="rbody" data-body="inicio">
-    <div class="rgroup">
-      <button class="btn pri" onclick="nuevo('A')">＋ Ticket detallado</button>
-      <button class="btn pri" onclick="nuevo('B')">＋ Ticket compacto</button>
-    </div>
-    <div class="rgroup">
-      <button class="btn" onclick="duplicar()">⧉ Duplicar</button>
-      <button class="btn dan" onclick="eliminar()">🗑 Eliminar</button>
-    </div>
-    <div class="rgroup">
-      <button class="btn" onclick="imprimir()">🖨 Imprimir / PDF</button>
-      <button class="btn" onclick="imprimirFiltro()">🖨 Imprimir lista filtrada</button>
-    </div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb big pri" onclick="nuevo('A')">${I.recA}Ticket<br>detallado</button>
+      <button class="rb big pri" onclick="nuevo('B')">${I.recB}Ticket<br>compacto</button>
+    </div><div class="rlabel">Nuevo</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="duplicar()">${I.copy}Duplicar</button>
+      <button class="rb dan" onclick="eliminar()">${I.trash}Eliminar</button>
+    </div><div class="rlabel">Ticket</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb big" onclick="exportPDF()">${I.pdf}Exportar<br>PDF</button>
+      <button class="rb" onclick="imprimir()">${I.print}Imprimir</button>
+    </div><div class="rlabel">Salida</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <div class="seg" id="segFmt"><button data-f="A" onclick="setFormato('A')">A · Detallado</button><button data-f="B" onclick="setFormato('B')">B · Compacto</button></div>
+    </div><div class="rlabel">Formato del ticket</div></div>
+  </div>
+  <div class="rbody" data-body="exportar" hidden>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb big pri" onclick="exportPDF()">${I.pdf}PDF del<br>ticket</button>
+      <button class="rb big" onclick="exportPDF(true)">${I.pdfs}PDF de la<br>lista filtrada</button>
+    </div><div class="rlabel">PDF</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <div class="rstack">
+        <label class="rs" style="cursor:default">Tamaño de página</label>
+        <select class="dd" id="pdfSize" onchange="cfg.pdfSize=this.value;ls.set(KCFG,cfg)"><option value="ticket">Ticket 80 mm</option><option value="carta">Carta (centrado)</option></select>
+      </div>
+    </div><div class="rlabel">Opciones PDF</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="imprimir()">${I.print}Imprimir<br>ticket</button>
+      <button class="rb" onclick="imprimirFiltro()">${I.prints}Imprimir<br>lista</button>
+    </div><div class="rlabel">Impresora</div></div>
   </div>
   <div class="rbody" data-body="datos" hidden>
-    <div class="rgroup">
-      <button class="btn" onclick="exportJSON()">⬇ Respaldo JSON</button>
-      <label class="btn">⬆ Importar JSON<input type="file" accept=".json" hidden onchange="importJSON(this)"></label>
-    </div>
-    <div class="rgroup">
-      <button class="btn" onclick="exportCSV('tickets')">⬇ CSV de tickets</button>
-      <button class="btn" onclick="exportCSV('items')">⬇ CSV de artículos</button>
-    </div>
-    <div class="rgroup">
-      <button class="btn" onclick="cargarEjemplos()">Cargar ejemplos (EC-0002)</button>
-    </div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="exportJSON()">${I.down}Respaldo<br>JSON</button>
+      <label class="rb" style="cursor:pointer">${I.up}Importar<br>JSON<input type="file" accept=".json" hidden onchange="importJSON(this)"></label>
+    </div><div class="rlabel">Respaldo</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <div class="rstack">
+        <button class="rs" onclick="exportCSV('tickets')">${I.table}CSV de tickets</button>
+        <button class="rs" onclick="exportCSV('items')">${I.table}CSV de artículos</button>
+      </div>
+    </div><div class="rlabel">Hojas de cálculo</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="cargarEjemplos()">${I.spark}Cargar<br>ejemplos</button>
+    </div><div class="rlabel">EC-0002</div></div>
   </div>
   <div class="rbody" data-body="vista" hidden>
-    <div class="rgroup">
-      <span style="color:var(--muted)">Formato del ticket:</span>
-      <button class="btn" onclick="setFormato('A')">A · Detallado</button>
-      <button class="btn" onclick="setFormato('B')">B · Compacto</button>
-    </div>
-    <div class="rgroup">
-      <span style="color:var(--muted)">Zoom vista previa:</span>
-      <button class="btn sm" onclick="zoom(-.1)">−</button><span id="zoomLbl">100%</span><button class="btn sm" onclick="zoom(.1)">＋</button>
-    </div>
-    <div class="rgroup"><button class="btn" onclick="document.querySelector('main').classList.toggle('showpv')">Mostrar/ocultar vista previa (pantallas chicas)</button></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="zoom(-.1)">${I.zout}Alejar</button>
+      <span class="zoomv" id="zoomLbl">100%</span>
+      <button class="rb" onclick="zoom(.1)">${I.zin}Acercar</button>
+    </div><div class="rlabel">Zoom de la vista previa</div></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb" onclick="document.querySelector('main').classList.toggle('showpv')">${I.eye}Vista<br>previa</button>
+    </div><div class="rlabel">Pantallas chicas</div></div>
   </div>
   <div class="rbody" data-body="config" hidden>
-    <div class="rgroup"><button class="btn" onclick="abrirConfig()">⚙ Abrir configuración</button></div>
+    <div class="rgroup"><div class="rbtns">
+      <button class="rb big" onclick="abrirConfig()">${I.gear}Abrir<br>configuración</button>
+    </div><div class="rlabel">Ajustes y temas</div></div>
   </div>
 </nav>
 
 <main>
   <aside class="list">
     <div class="list-head">
-      <input id="q" placeholder="Buscar comercio, artículo, folio…" oninput="renderList()">
+      <div class="search">${I.search}<input class="fld" id="q" placeholder="Buscar comercio, artículo, folio…" oninput="renderList()"></div>
       <div style="display:flex;gap:6px">
-        <input type="month" id="fMes" style="flex:1" onchange="renderList()" title="Filtrar por mes">
-        <select id="fForm" onchange="renderList()" title="Formato"><option value="">Todos</option><option value="A">A</option><option value="B">B</option></select>
+        <input class="fld" type="month" id="fMes" style="flex:1" onchange="renderList()" title="Filtrar por mes">
+        <select class="fld" id="fForm" style="width:92px" onchange="renderList()" title="Formato"><option value="">Todos</option><option value="A">A</option><option value="B">B</option></select>
       </div>
     </div>
     <div class="list-items" id="list"></div>
@@ -199,7 +335,8 @@ aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflo
   </aside>
   <section class="editor" id="editor"></section>
   <aside class="preview">
-    <div class="pv-head"><span>Vista previa · 80 mm</span><button class="btn sm" onclick="imprimir()">🖨 Imprimir</button></div>
+    <div class="pv-head"><span class="ttl">${I.eye}Vista previa</span>
+      <span style="display:flex;gap:6px"><button class="btn sm pri" onclick="exportPDF()">${I.pdf}PDF</button><button class="btn sm" onclick="imprimir()">${I.print}Imprimir</button></span></div>
     <div id="pv"></div>
   </aside>
 </main>
@@ -207,21 +344,24 @@ aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflo
 <!-- Configuración -->
 <div class="modal" id="cfgModal">
   <div class="mbox">
-    <h2>⚙ Configuración</h2>
-    <div class="grid" style="grid-template-columns:1fr 1fr">
-      <label class="f">Titular (aparece en el ticket)<input id="cfgTitular"></label>
-      <label class="f">Ciudad por defecto<input id="cfgCiudad"></label>
-      <label class="f">Formato por defecto<select id="cfgFormato"><option value="A">A · Detallado</option><option value="B">B · Compacto</option></select></label>
-      <label class="f">Tasa de IVA (%)<input id="cfgIva" type="number" step="0.01"></label>
-      <label class="f">Forma de pago por defecto<input id="cfgPago" list="formasPago"></label>
-      <label class="f">Últimos 4 dígitos por defecto<input id="cfgTarjeta" maxlength="4" inputmode="numeric"></label>
-      <label class="f" style="grid-column:1/-1">Mensaje al pie del ticket<input id="cfgPie"></label>
+    <div class="mhead">${I.gear}<h2>Configuración</h2></div>
+    <div class="mbody">
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <label class="f">Titular (aparece en el ticket)<input class="fld" id="cfgTitular"></label>
+        <label class="f">Ciudad por defecto<input class="fld" id="cfgCiudad"></label>
+        <label class="f">Formato por defecto<select class="fld" id="cfgFormato"><option value="A">A · Detallado</option><option value="B">B · Compacto</option></select></label>
+        <label class="f">Tasa de IVA (%)<input class="fld" id="cfgIva" type="number" step="0.01"></label>
+        <label class="f">Forma de pago por defecto<input class="fld" id="cfgPago" list="formasPago"></label>
+        <label class="f">Últimos 4 dígitos por defecto<input class="fld" id="cfgTarjeta" maxlength="4" inputmode="numeric"></label>
+        <label class="f">Tamaño del PDF<select class="fld" id="cfgPdf"><option value="ticket">Ticket 80 mm</option><option value="carta">Carta (centrado)</option></select></label>
+        <label class="f">Mensaje al pie del ticket<input class="fld" id="cfgPie"></label>
+      </div>
+      <h4>Tema de color</h4>
+      <div class="themes" id="themes"></div>
+      <h4>Datos</h4>
+      <button class="btn dan" onclick="borrarTodo()">${I.trash}Borrar todos los tickets</button>
     </div>
-    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 8px">Tema de color</h3>
-    <div class="themes" id="themes"></div>
-    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 8px">Datos</h3>
-    <button class="btn dan" onclick="borrarTodo()">Borrar todos los tickets</button>
-    <div class="foot"><button class="btn" onclick="cerrarConfig()">Cancelar</button><button class="btn pri" onclick="guardarConfig()">Guardar</button></div>
+    <div class="mfoot"><button class="btn" onclick="cerrarConfig()">Cancelar</button><button class="btn pri" onclick="guardarConfig()">Guardar</button></div>
   </div>
 </div>
 
@@ -230,20 +370,55 @@ aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflo
   <option>Transferencia</option><option>Vales</option><option>Monedero / recompensa</option><option>Pago con puntos</option>
 </datalist>
 
-<!-- Notas -->
-<button id="notesBtn" title="Notas de la app">📝</button>
+<button id="notesBtn" title="Notas de la app">${I.note}</button>
 <div id="notesPop">
-  <div class="nh"><span>Notas de la app</span><button class="x" onclick="toggleNotes()">×</button></div>
+  <div class="nh"><span>Notas de la app</span><button class="x" onclick="toggleNotes()">${I.x}</button></div>
   <textarea id="notesTxt" placeholder="Escribe notas sobre la app mientras la usas… (se guardan solas)"></textarea>
 </div>
-
 <div class="toast" id="toast"></div>
+<div class="busy" id="busy">Generando PDF…</div>
 
+<script>
+/* ===== Íconos ===== */
+const P=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const I={
+ recA:P('<path d="M6 2h12v20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h3"/>'),
+ recB:P('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M12 15v4"/><path d="M10 17h4"/>'),
+ copy:P('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'),
+ trash:P('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/><path d="M10 11v6"/><path d="M14 11v6"/>'),
+ pdf:P('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h1.5a1.5 1.5 0 0 1 0 3H9v-3z"/><path d="M9 16v2"/><path d="M14 13v5"/><path d="M14 13h2"/><path d="M14 15.5h1.5"/>'),
+ pdfs:P('<path d="M8 3h7l4 4v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/><path d="M3 7v12a3 3 0 0 0 3 3h9"/><path d="M10 12h5"/><path d="M10 15h5"/>'),
+ print:P('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>'),
+ prints:P('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><path d="M9 17h6"/>'),
+ down:P('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>'),
+ up:P('<path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 3h16"/>'),
+ table:P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/>'),
+ spark:P('<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'),
+ zin:P('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>'),
+ zout:P('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/>'),
+ eye:P('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+ gear:P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ search:P('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+ note:P('<path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/><path d="M8 9h8"/><path d="M8 13h5"/>'),
+ x:P('<path d="M18 6L6 18"/><path d="M6 6l12 12"/>'),
+ plus:P('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+ info:P('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/>'),
+ cart:P('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>'),
+ tag:P('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+ card:P('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
+ star:P('<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'),
+ chart:P('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>'),
+ sun:P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+ moon:P('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')
+};
+/* Inserta los íconos marcados como ${I.x} en el HTML estático */
+document.body.innerHTML=document.body.innerHTML.replace(/\$\{I\.(\w+)\}/g,(m,k)=>I[k]||'');
+</script>
 <script>
 /* ===== Almacenamiento ===== */
 const KEY='tickets_personales_v1', KCFG='tickets_personales_cfg', KNOTES='tickets_personales_notas';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('No se pudo guardar en el navegador')}}};
-let cfg=Object.assign({titular:'VICTOR MANUEL SALAZAR CASTRO',ciudad:'Aguascalientes',formato:'A',iva:16,pago:'Tarjeta de crédito',tarjeta:'',pie:'Registro personal de compra',tema:'azul',oscuro:false,zoom:1},ls.get(KCFG,{}));
+let cfg=Object.assign({titular:'VICTOR MANUEL SALAZAR CASTRO',ciudad:'Aguascalientes',formato:'A',iva:16,pago:'Tarjeta de crédito',tarjeta:'',pie:'Registro personal de compra',tema:'azul',oscuro:false,zoom:1,pdfSize:'ticket'},ls.get(KCFG,{}));
 let tickets=ls.get(KEY,[]);
 let selId=null;
 const save=()=>ls.set(KEY,tickets);
@@ -290,7 +465,6 @@ function autoPago(t){ // si hay un solo pago marcado como automático, iguala el
 }
 const cur=()=>tickets.find(t=>t.id===selId);
 
-/* ===== Lista ===== */
 function filtrados(){
   const q=$('#q').value.trim().toLowerCase(),mes=$('#fMes').value,fo=$('#fForm').value;
   return tickets.filter(t=>{
@@ -300,85 +474,95 @@ function filtrados(){
     return[t.comercio,t.folio,t.sucursal,t.notas,...t.items.map(i=>i.desc+' '+i.cod)].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
 }
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function renderList(){
-  const L=filtrados();let tot=0;
-  $('#list').innerHTML=L.length?L.map(t=>{const c=calc(t);tot+=c.total;
-    return`<div class="titem ${t.id===selId?'on':''}" onclick="sel('${t.id}')">
-      <div class="r1"><span>${esc(t.comercio||'(sin comercio)')}<span class="badge">${t.formato}</span></span><span>${money(c.total)}</span></div>
-      <div class="r2"><span>${fechaMX(t.fecha)} ${esc(t.hora||'')}</span><span>${esc(t.folio)} · ${c.unidades} art.</span></div></div>`}).join(''):'<div class="empty">Sin tickets.<br>Usa “＋ Ticket” en la cinta.</div>';
-  $('#listFoot').textContent=`${L.length} ticket(s) · Total ${money(tot)}`;
+  const L=filtrados();let tot=0,html='',mesAct='';
+  const porMes={};L.forEach(t=>{const k=String(t.fecha).slice(0,7);porMes[k]=(porMes[k]||0)+calc(t).total});
+  L.forEach(t=>{const c=calc(t);tot+=c.total;const k=String(t.fecha).slice(0,7);
+    if(k!==mesAct){mesAct=k;const[y,m]=k.split('-');html+=`<div class="mgroup"><span>${MESES[+m-1]||''} ${y||''}</span><span>${money(porMes[k])}</span></div>`}
+    html+=`<div class="titem ${t.formato} ${t.id===selId?'on':''}" onclick="sel('${t.id}')">
+      <div class="r1"><span>${esc(t.comercio||'(sin lugar)')}<span class="badge ${t.formato}">${t.formato}</span></span><span class="amt">${money(c.total)}</span></div>
+      <div class="r2"><span>${fechaMX(t.fecha)} · ${esc(t.hora||'')}</span><span>${esc(t.folio)} · ${c.unidades} art.</span></div></div>`});
+  $('#list').innerHTML=L.length?html:'<div class="empty">Sin tickets.<br>Usa “Ticket detallado” o “Ticket compacto” en la cinta.</div>';
+  $('#listFoot').innerHTML=`<span>${L.length} ticket(s)</span><b>${money(tot)}</b>`;
+  $('#hstat').textContent=`${tickets.length} tickets · ${money(tickets.reduce((s,t)=>s+calc(t).total,0))}`;
+  document.querySelectorAll('#segFmt button').forEach(b=>b.classList.toggle('on',!!cur()&&cur().formato===b.dataset.f));
 }
 function sel(id){selId=id;renderList();renderEditor();renderPreview()}
 
 /* ===== Editor ===== */
+const head=(ic,txt,extra='')=>`<h3><span class="chip">${I[ic]}</span>${txt}<span class="spacer"></span>${extra}</h3>`;
+const delBtn=fn=>`<button class="x" onclick="${fn}" title="Quitar">${I.x}</button>`;
 function renderEditor(){
   const t=cur();const E=$('#editor');
-  if(!t){E.innerHTML='<div class="empty"><h2 style="margin:0 0 8px">Tickets Personales</h2>Crea un ticket con <b>＋ Ticket detallado</b> (estilo supermercado: precio normal y de promoción, ahorro, puntos) o <b>＋ Ticket compacto</b> (estilo club de precios: código, descripción, precio con marca de IVA, varios pagos).<br><br>Puedes cargar tus compras de ejemplo del estado de cuenta EC-0002 desde <b>Datos → Cargar ejemplos</b>.</div>';return}
+  if(!t){E.innerHTML=`<div class="empty"><div class="big">${I.recA}</div><h2>Tickets Personales</h2>Crea un ticket con <b>Ticket detallado</b> (estilo supermercado: precio normal y de promoción, ahorro, puntos) o <b>Ticket compacto</b> (estilo club de precios: código, descripción, precio con marca de IVA, varios pagos).<br><br>Para probar, ve a <b>Datos → Cargar ejemplos</b>.</div>`;return}
   const c=calc(t);
   E.innerHTML=`
-  <div class="card"><h3>Datos generales<span class="spacer"></span>
-    <select onchange="upd('formato',this.value)"><option value="A" ${t.formato==='A'?'selected':''}>Formato A · Detallado</option><option value="B" ${t.formato==='B'?'selected':''}>Formato B · Compacto</option></select></h3>
-    <div class="grid">
-      <label class="f">Folio<input value="${esc(t.folio)}" onchange="upd('folio',this.value)"></label>
-      <label class="f">Fecha<input type="date" value="${t.fecha}" onchange="upd('fecha',this.value)"></label>
-      <label class="f">Hora<input type="time" value="${t.hora}" onchange="upd('hora',this.value)"></label>
-      <label class="f">Lugar de compra<input value="${esc(t.comercio)}" list="dlComercios" onchange="upd('comercio',this.value)" placeholder="Dónde compraste"></label>
-      <label class="f">Sucursal / ciudad<input value="${esc(t.sucursal)}" onchange="upd('sucursal',this.value)"></label>
-      <label class="f">Precios<select onchange="upd('ivaIncluido',this.value==='1')"><option value="1" ${t.ivaIncluido?'selected':''}>IVA incluido</option><option value="0" ${!t.ivaIncluido?'selected':''}>IVA se suma aparte</option></select></label>
-    </div>
-    <datalist id="dlComercios">${[...new Set(tickets.map(x=>x.comercio).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+  <div class="card">${head('info','Datos generales',`<select class="dd" onchange="upd('formato',this.value)"><option value="A" ${t.formato==='A'?'selected':''}>Formato A · Detallado</option><option value="B" ${t.formato==='B'?'selected':''}>Formato B · Compacto</option></select>`)}
+   <div class="cb"><div class="grid">
+      <label class="f">Folio<input class="fld" value="${esc(t.folio)}" onchange="upd('folio',this.value)"></label>
+      <label class="f">Fecha<input class="fld" type="date" value="${t.fecha}" onchange="upd('fecha',this.value)"></label>
+      <label class="f">Hora<input class="fld" type="time" value="${t.hora}" onchange="upd('hora',this.value)"></label>
+      <label class="f">Lugar de compra<input class="fld" value="${esc(t.comercio)}" list="dlComercios" onchange="upd('comercio',this.value)" placeholder="Dónde compraste"></label>
+      <label class="f">Sucursal / ciudad<input class="fld" value="${esc(t.sucursal)}" onchange="upd('sucursal',this.value)"></label>
+      <label class="f">Precios<select class="fld" onchange="upd('ivaIncluido',this.value==='1')"><option value="1" ${t.ivaIncluido?'selected':''}>IVA incluido</option><option value="0" ${!t.ivaIncluido?'selected':''}>IVA se suma aparte</option></select></label>
+   </div></div>
+   <datalist id="dlComercios">${[...new Set(tickets.map(x=>x.comercio).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
   </div>
 
-  <div class="card"><h3>Artículos<span class="spacer"></span><button class="btn sm" onclick="addItem()">＋ Artículo</button></h3>
-    <table class="t"><thead><tr><th style="width:70px">Cant.</th><th style="width:38px" title="Venta por kilo">Kg</th><th style="width:80px">Código</th><th>Descripción</th><th style="width:85px">P. normal</th><th style="width:85px">P. promo</th><th style="width:38px" title="Grava IVA">IVA</th><th style="width:85px;text-align:right">Importe</th><th style="width:28px"></th></tr></thead>
+  <div class="card">${head('cart',`Artículos <span style="color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0">(${c.lines.length})</span>`,`<button class="btn sm add" onclick="addItem()">${I.plus}Artículo</button>`)}
+   <div class="cb"><div class="sheetwrap"><table class="sheet"><thead><tr><th style="width:34px">#</th><th style="width:78px">Cant.</th><th style="width:44px" title="Venta por kilo">Kg</th><th style="width:96px">Código</th><th>Descripción</th><th style="width:92px">P. normal</th><th style="width:92px">P. promo</th><th style="width:46px" title="Grava IVA">IVA</th><th style="width:104px;text-align:right">Importe</th><th style="width:38px"></th></tr></thead>
     <tbody>${c.lines.map((i,k)=>`<tr>
-      <td><input type="number" step="${i.kg?'0.001':'1'}" value="${i.cant}" onchange="updItem(${k},'cant',+this.value)"></td>
-      <td style="text-align:center"><input type="checkbox" ${i.kg?'checked':''} onchange="updItem(${k},'kg',this.checked)" style="width:auto"></td>
-      <td><input value="${esc(i.cod)}" onchange="updItem(${k},'cod',this.value)"></td>
-      <td><input value="${esc(i.desc)}" onchange="updItem(${k},'desc',this.value.toUpperCase())"></td>
-      <td><input type="number" step="0.01" value="${i.pn}" onchange="updItem(${k},'pn',+this.value)"></td>
-      <td><input type="number" step="0.01" value="${i.pp}" placeholder="—" onchange="updItem(${k},'pp',this.value===''?'':+this.value)"></td>
-      <td style="text-align:center"><input type="checkbox" ${i.iva?'checked':''} onchange="updItem(${k},'iva',this.checked)" style="width:auto"></td>
-      <td class="num">${money(i.imp)}</td>
-      <td><button class="x" onclick="delItem(${k})" title="Quitar">×</button></td></tr>`).join('')}</tbody></table>
+      <td class="n">${k+1}</td>
+      <td><input class="cell r" type="number" step="${i.kg?'0.001':'1'}" value="${i.cant}" onchange="updItem(${k},'cant',+this.value)"></td>
+      <td class="c"><input type="checkbox" ${i.kg?'checked':''} onchange="updItem(${k},'kg',this.checked)"></td>
+      <td><input class="cell" value="${esc(i.cod)}" onchange="updItem(${k},'cod',this.value)" placeholder="—"></td>
+      <td><input class="cell" value="${esc(i.desc)}" onchange="updItem(${k},'desc',this.value.toUpperCase())" placeholder="Descripción del artículo"></td>
+      <td><input class="cell r" type="number" step="0.01" value="${i.pn}" onchange="updItem(${k},'pn',+this.value)"></td>
+      <td><input class="cell r" type="number" step="0.01" value="${i.pp}" placeholder="—" onchange="updItem(${k},'pp',this.value===''?'':+this.value)"></td>
+      <td class="c"><input type="checkbox" ${i.iva?'checked':''} onchange="updItem(${k},'iva',this.checked)"></td>
+      <td class="calc">${money(i.imp)}${i.reb?`<small>ahorro ${money(i.reb)}</small>`:''}</td>
+      <td>${delBtn(`delItem(${k})`)}</td></tr>`).join('')}</tbody></table></div></div>
   </div>
 
-  <div class="card"><h3>Promociones, cupones y canje de puntos<span class="spacer"></span><button class="btn sm" onclick="addDesc()">＋ Descuento</button></h3>
-    ${t.descuentos.length?`<table class="t"><thead><tr><th style="width:150px">Tipo</th><th>Descripción</th><th style="width:110px">Monto</th><th style="width:28px"></th></tr></thead><tbody>
+  <div class="card">${head('tag','Promociones, cupones y canje de puntos',`<button class="btn sm add" onclick="addDesc()">${I.plus}Descuento</button>`)}
+   <div class="cb">${t.descuentos.length?`<div class="sheetwrap"><table class="sheet"><thead><tr><th style="width:34px">#</th><th style="width:190px">Tipo</th><th>Descripción</th><th style="width:120px">Monto</th><th style="width:38px"></th></tr></thead><tbody>
     ${t.descuentos.map((d,k)=>`<tr>
-      <td><select onchange="updDesc(${k},'tipo',this.value)"><option value="promo" ${d.tipo==='promo'?'selected':''}>Promoción / combo</option><option value="cupon" ${d.tipo==='cupon'?'selected':''}>Cupón</option><option value="puntos" ${d.tipo==='puntos'?'selected':''}>Pago con puntos</option></select></td>
-      <td><input value="${esc(d.desc)}" onchange="updDesc(${k},'desc',this.value.toUpperCase())" placeholder="Ej. 2DO AL 50%"></td>
-      <td><input type="number" step="0.01" value="${Math.abs(d.monto)}" onchange="updDesc(${k},'monto',Math.abs(+this.value))"></td>
-      <td><button class="x" onclick="delDesc(${k})">×</button></td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted);font-size:13px">Sin descuentos. Las rebajas por precio de promoción se calculan solas desde los artículos.</div>'}
+      <td class="n">${k+1}</td>
+      <td><select class="dd" onchange="updDesc(${k},'tipo',this.value)"><option value="promo" ${d.tipo==='promo'?'selected':''}>Promoción / combo</option><option value="cupon" ${d.tipo==='cupon'?'selected':''}>Cupón</option><option value="puntos" ${d.tipo==='puntos'?'selected':''}>Pago con puntos</option></select></td>
+      <td><input class="cell" value="${esc(d.desc)}" onchange="updDesc(${k},'desc',this.value.toUpperCase())" placeholder="Ej. 2DO AL 50%"></td>
+      <td><input class="cell r" type="number" step="0.01" value="${Math.abs(d.monto)}" onchange="updDesc(${k},'monto',Math.abs(+this.value))"></td>
+      <td>${delBtn(`delDesc(${k})`)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="hint">Sin descuentos. Las rebajas por precio de promoción se calculan solas desde los artículos.</div>'}</div>
   </div>
 
-  <div class="card"><h3>Pagos<span class="spacer"></span><button class="btn sm" onclick="addPago()">＋ Pago</button></h3>
-    <table class="t"><thead><tr><th>Forma de pago</th><th style="width:110px">Últimos 4</th><th style="width:120px">Monto</th><th style="width:28px"></th></tr></thead><tbody>
+  <div class="card">${head('card','Pagos',`<button class="btn sm add" onclick="addPago()">${I.plus}Pago</button>`)}
+   <div class="cb"><div class="sheetwrap"><table class="sheet"><thead><tr><th style="width:34px">#</th><th>Forma de pago</th><th style="width:120px">Últimos 4</th><th style="width:130px">Monto</th><th style="width:38px"></th></tr></thead><tbody>
     ${t.pagos.map((p,k)=>`<tr>
-      <td><input value="${esc(p.forma)}" list="formasPago" onchange="updPago(${k},'forma',this.value)"></td>
-      <td><input value="${esc(p.tarjeta)}" maxlength="4" inputmode="numeric" placeholder="—" onchange="updPago(${k},'tarjeta',this.value.replace(/\\D/g,'').slice(0,4))"></td>
-      <td><input type="number" step="0.01" value="${p.monto}" onchange="updPago(${k},'monto',+this.value,true)"></td>
-      <td><button class="x" onclick="delPago(${k})">×</button></td></tr>`).join('')}</tbody></table>
-    ${Math.abs(c.pagado-c.total)>0.009?`<div class="warn">Los pagos suman ${money(c.pagado)} y el total es ${money(c.total)} (diferencia ${money(c.pagado-c.total)}). <button class="btn sm" onclick="cuadrar()">Cuadrar con el total</button></div>`:''}
+      <td class="n">${k+1}</td>
+      <td><input class="cell" value="${esc(p.forma)}" list="formasPago" onchange="updPago(${k},'forma',this.value)"></td>
+      <td><input class="cell" value="${esc(p.tarjeta)}" maxlength="4" inputmode="numeric" placeholder="—" onchange="updPago(${k},'tarjeta',this.value.replace(/\\D/g,'').slice(0,4))"></td>
+      <td><input class="cell r" type="number" step="0.01" value="${p.monto}" onchange="updPago(${k},'monto',+this.value,true)"></td>
+      <td>${delBtn(`delPago(${k})`)}</td></tr>`).join('')}</tbody></table></div>
+    ${Math.abs(c.pagado-c.total)>0.009?`<div class="warn">Los pagos suman <b>${money(c.pagado)}</b> y el total es <b>${money(c.total)}</b> (diferencia ${money(c.pagado-c.total)}). <button class="btn sm" onclick="cuadrar()">Cuadrar con el total</button></div>`:''}</div>
   </div>
 
-  <div class="card"><h3>Puntos y notas</h3>
-    <div class="grid">
-      <label class="f">Puntos ganados<input type="number" value="${t.puntos||0}" onchange="upd('puntos',+this.value)"></label>
-      <label class="f">Saldo de puntos (opcional)<input value="${esc(t.saldoPuntos)}" onchange="upd('saldoPuntos',this.value)"></label>
-      <label class="f" style="grid-column:1/-1">Notas (no se imprimen)<input value="${esc(t.notas)}" onchange="upd('notas',this.value)" placeholder="Ej. reembolso Jaime EC-0002"></label>
-    </div>
+  <div class="card">${head('star','Puntos y notas')}
+   <div class="cb"><div class="grid">
+      <label class="f">Puntos ganados<input class="fld" type="number" value="${t.puntos||0}" onchange="upd('puntos',+this.value)"></label>
+      <label class="f">Saldo de puntos (opcional)<input class="fld" value="${esc(t.saldoPuntos)}" onchange="upd('saldoPuntos',this.value)"></label>
+      <label class="f" style="grid-column:1/-1">Notas (no se imprimen)<input class="fld" value="${esc(t.notas)}" onchange="upd('notas',this.value)" placeholder="Ej. reembolso EC-0002"></label>
+   </div></div>
   </div>
 
-  <div class="card"><h3>Resumen</h3>
-    <div class="sum">
-      <div><span>Subtotal</span><b>${money(c.sub)}</b></div>
-      <div><span>Descuentos</span><b>${money(-c.desc)}</b></div>
-      <div><span>IVA ${t.ivaIncluido?'(incluido)':'(sumado)'}</span><b>${money(c.iva)}</b></div>
-      <div><span>Total</span><b style="color:var(--accent)">${money(c.total)}</b></div>
-      <div><span>Ahorro</span><b>${money(c.ahorro)} · ${c.pct}%</b></div>
-      <div><span>Artículos</span><b>${c.unidades}</b></div>
-    </div>
+  <div class="card">${head('chart','Resumen')}
+   <div class="cb"><div class="sum">
+      <div class="tile"><span>Subtotal</span><b>${money(c.sub)}</b></div>
+      <div class="tile"><span>Descuentos</span><b>${money(-c.desc)}</b></div>
+      <div class="tile"><span>IVA ${t.ivaIncluido?'(incluido)':'(sumado)'}</span><b>${money(c.iva)}</b></div>
+      <div class="tile save"><span>Ahorro</span><b>${money(c.ahorro)} · ${c.pct}%</b></div>
+      <div class="tile"><span>Artículos</span><b>${c.unidades}</b></div>
+      <div class="tile main"><span>Total</span><b>${money(c.total)}</b></div>
+   </div></div>
   </div>`;
 }
 function commit(){const t=cur();if(t){autoPago(t);save()}renderEditor();renderPreview();renderList()}
@@ -400,8 +584,6 @@ function duplicar(){const t=cur();if(!t)return toast('Selecciona un ticket');con
 function eliminar(){const t=cur();if(!t)return;if(!confirm('¿Eliminar el ticket '+t.folio+'?'))return;tickets=tickets.filter(x=>x.id!==t.id);save();selId=null;renderList();renderEditor();renderPreview()}
 function setFormato(f){if(!cur())return toast('Selecciona un ticket');upd('formato',f)}
 function zoom(d){cfg.zoom=Math.min(1.6,Math.max(.6,r2(cfg.zoom+d)));ls.set(KCFG,cfg);renderPreview()}
-
-/* ===== Vista previa del ticket ===== */
 function htmlTicket(t){
   const c=calc(t);
   const cab=`<div class="stamp">REGISTRO PERSONAL DE COMPRA</div>
@@ -457,15 +639,71 @@ function htmlTicket(t){
 }
 function renderPreview(){
   const t=cur();$('#zoomLbl').textContent=Math.round(cfg.zoom*100)+'%';
-  $('#pv').innerHTML=t?htmlTicket(t):'<div class="empty">Sin ticket seleccionado</div>';
-  const tk=$('#pv .ticket');if(tk)tk.style.transform=`scale(${cfg.zoom})`;
+  $('#pv').innerHTML=t?`<div class="paper" style="transform:scale(${cfg.zoom})">${htmlTicket(t)}<div class="tear"></div></div>`:'<div class="empty">Sin ticket seleccionado</div>';
 }
 function imprimir(){if(!cur())return toast('Selecciona un ticket');window.print()}
 function imprimirFiltro(){
   const L=filtrados();if(!L.length)return toast('No hay tickets en la lista');
-  $('#pv').innerHTML=L.map(htmlTicket).join('');window.print();setTimeout(renderPreview,300);
+  $('#pv').innerHTML=L.map(t=>`<div class="paper">${htmlTicket(t)}</div>`).join('');window.print();setTimeout(renderPreview,300);
 }
 
+/* ===== PDF (sin internet ni librerías) =====
+   1) El ticket se dibuja en un lienzo a 3x de resolución (SVG foreignObject).
+   2) Se arma un PDF con una página por ticket, a 80 mm de ancho o tamaño carta. */
+async function ticketCanvas(t,escala=3){
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;';
+  host.innerHTML=htmlTicket(t);document.body.appendChild(host);
+  const el=host.firstElementChild;
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const w=Math.ceil(el.getBoundingClientRect().width),h=Math.ceil(el.getBoundingClientRect().height);
+  const xhtml=new XMLSerializer().serializeToString(el);host.remove();
+  const css=$('#ticketCss').textContent.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();
+  const cv=document.createElement('canvas');cv.width=w*escala;cv.height=h*escala;
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+  return cv;
+}
+function jpegBytes(cv){const b=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function armarPDF(paginas){ // paginas: [{jpg,iw,ih,pw,ph,x,y,w,h}]
+  const enc=new TextEncoder(),partes=[],offs=[];let len=0;
+  const put=x=>{const u=typeof x==='string'?enc.encode(x):x;partes.push(u);len+=u.length};
+  const obj=(n,cuerpo)=>{offs[n]=len;put(`${n} 0 obj\n`);cuerpo();put('\nendobj\n')};
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  const n=paginas.length,kids=paginas.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  paginas.forEach((p,i)=>{
+    const pg=3+i*3,ct=pg+1,im=pg+2,f=v=>(+v).toFixed(2);
+    const stream=`q ${f(p.w)} 0 0 ${f(p.h)} ${f(p.x)} ${f(p.y)} cm /Im0 Do Q`;
+    obj(pg,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(p.pw)} ${f(p.ph)}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(ct,()=>put(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`));
+    obj(im,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${p.iw} /Height ${p.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);put(p.jpg);put('\nendstream')});
+  });
+  const total=3+n*3,xref=len;
+  let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes,{type:'application/pdf'});
+}
+async function exportPDF(lista){
+  const L=lista?filtrados():(cur()?[cur()]:[]);
+  if(!L.length)return toast(lista?'No hay tickets en la lista':'Selecciona un ticket');
+  $('#busy').classList.add('on');
+  try{
+    const pags=[],ANCHO=226.77; // 80 mm en puntos
+    for(const t of L){
+      const cv=await ticketCanvas(t);const altoT=cv.height*ANCHO/cv.width;const jpg=jpegBytes(cv);
+      if(cfg.pdfSize==='carta'){
+        const PW=612,PH=792,M=36;let w=ANCHO,h=altoT;if(h>PH-2*M){h=PH-2*M;w=h*cv.width/cv.height}
+        pags.push({jpg,iw:cv.width,ih:cv.height,pw:PW,ph:PH,x:(PW-w)/2,y:PH-M-h,w,h});
+      }else pags.push({jpg,iw:cv.width,ih:cv.height,pw:ANCHO,ph:altoT,x:0,y:0,w:ANCHO,h:altoT});
+    }
+    const nombre=lista?`Tickets_${L.length}_${hoyStr()}.pdf`:`Ticket_${L[0].folio}_${L[0].fecha}.pdf`;
+    descargar(nombre,armarPDF(pags),'application/pdf');toast('PDF listo: '+nombre);
+  }catch(e){console.error(e);toast('No se pudo generar el PDF; usa Imprimir → Guardar como PDF')}
+  finally{$('#busy').classList.remove('on')}
+}
 /* ===== Datos ===== */
 function descargar(nombre,contenido,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([contenido],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const hoyStr=()=>new Date().toISOString().slice(0,10);
@@ -514,23 +752,24 @@ function cargarEjemplos(){
   ej.forEach(t=>{t.folio=sigFolio();tickets.push(t)});save();sel(ej[0].id);toast(ej.length+' ejemplos cargados');
 }
 
+
 /* ===== Configuración y tema ===== */
-const TEMAS={azul:'#2563eb',verde:'#059669',vino:'#9f1239',ambar:'#b45309',grafito:'#374151'};
+const TEMAS={azul:['#1e3a8a','#2563eb'],verde:['#064e3b','#059669'],vino:['#4c0519','#be123c'],ambar:['#7c2d12','#c2410c'],grafito:['#0f172a','#334155']};
 function aplicarTema(){
   document.body.className='';if(cfg.oscuro)document.body.classList.add('dark');if(cfg.tema!=='azul')document.body.classList.add('t-'+cfg.tema);
-  $('#themeBtn').textContent=cfg.oscuro?'☀️':'🌙';
+  $('#themeBtn').innerHTML=cfg.oscuro?I.sun:I.moon;$('#pdfSize').value=cfg.pdfSize||'ticket';
 }
 $('#themeBtn').onclick=()=>{cfg.oscuro=!cfg.oscuro;ls.set(KCFG,cfg);aplicarTema()};
 let temaTmp;
 function abrirConfig(){
   temaTmp=cfg.tema;
-  $('#cfgTitular').value=cfg.titular;$('#cfgCiudad').value=cfg.ciudad;$('#cfgFormato').value=cfg.formato;$('#cfgIva').value=cfg.iva;$('#cfgPago').value=cfg.pago;$('#cfgTarjeta').value=cfg.tarjeta;$('#cfgPie').value=cfg.pie;
-  $('#themes').innerHTML=Object.entries(TEMAS).map(([k,v])=>`<div class="sw ${k===temaTmp?'on':''}" style="background:${v}" title="${k}" onclick="temaTmp='${k}';document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.title==='${k}'))"></div>`).join('');
+  $('#cfgTitular').value=cfg.titular;$('#cfgCiudad').value=cfg.ciudad;$('#cfgFormato').value=cfg.formato;$('#cfgIva').value=cfg.iva;$('#cfgPago').value=cfg.pago;$('#cfgTarjeta').value=cfg.tarjeta;$('#cfgPie').value=cfg.pie;$('#cfgPdf').value=cfg.pdfSize||'ticket';
+  $('#themes').innerHTML=Object.entries(TEMAS).map(([k,v])=>`<div class="sw ${k===temaTmp?'on':''}" style="background:linear-gradient(135deg,${v[1]},${v[0]})" title="${k}" onclick="temaTmp='${k}';document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.title==='${k}'))"></div>`).join('');
   $('#cfgModal').classList.add('on');
 }
 function cerrarConfig(){$('#cfgModal').classList.remove('on')}
 function guardarConfig(){
-  Object.assign(cfg,{titular:$('#cfgTitular').value.trim().toUpperCase(),ciudad:$('#cfgCiudad').value.trim(),formato:$('#cfgFormato').value,iva:+$('#cfgIva').value||0,pago:$('#cfgPago').value,tarjeta:$('#cfgTarjeta').value.replace(/\D/g,'').slice(0,4),pie:$('#cfgPie').value,tema:temaTmp});
+  Object.assign(cfg,{titular:$('#cfgTitular').value.trim().toUpperCase(),ciudad:$('#cfgCiudad').value.trim(),formato:$('#cfgFormato').value,iva:+$('#cfgIva').value||0,pago:$('#cfgPago').value,tarjeta:$('#cfgTarjeta').value.replace(/\D/g,'').slice(0,4),pie:$('#cfgPie').value,tema:temaTmp,pdfSize:$('#cfgPdf').value});
   ls.set(KCFG,cfg);aplicarTema();cerrarConfig();renderAll();toast('Configuración guardada');
 }
 $('#cfgModal').addEventListener('click',e=>{if(e.target.id==='cfgModal')cerrarConfig()});
@@ -539,7 +778,6 @@ $('#cfgModal').addEventListener('click',e=>{if(e.target.id==='cfgModal')cerrarCo
 document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.rtab').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.rbody').forEach(x=>x.hidden=x.dataset.body!==b.dataset.tab);
-  if(b.dataset.tab==='config')abrirConfig();
 });
 
 /* ===== Notas ===== */
