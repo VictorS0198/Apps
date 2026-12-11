@@ -14,19 +14,59 @@
 :root[data-theme="dark"]{--bg:#0E131A;--sf:#161D27;--ink:#E8EDF3;--mu:#94A0B0;--ln:#253040;--acc:#F5B82E;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px 16px 48px}
-header{margin-bottom:24px}
-h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
-header p{margin:0;color:var(--mu)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-a.app{display:flex;gap:14px;align-items:center;padding:18px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:transform .12s ease,border-color .12s ease}
-a.app:hover{transform:translateY(-2px);border-color:var(--acc)}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+/* ----- Encabezado ----- */
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{flex:none;width:46px;height:46px;border-radius:13px;background:#121821;display:grid;place-items:center;box-shadow:var(--shadow)}
+.logo svg{width:28px;height:28px}
+.ttl{flex:1;min-width:0}
+h1{font-size:26px;margin:0;letter-spacing:-.02em;line-height:1.1}
+.ttl p{margin:3px 0 0;color:var(--mu);font-size:14px}
+.ibtn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.ibtn:hover{border-color:var(--acc)}.ibtn svg{width:20px;height:20px}
+.ibtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* ----- Barra de búsqueda y filtros (fija al hacer scroll) ----- */
+.bar{position:sticky;top:0;z-index:5;margin:0 -20px 8px;padding:12px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.stuck{border-bottom-color:var(--ln)}
+.srch{position:relative;margin-bottom:10px}
+.srch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mu);pointer-events:none}
+.srch input{width:100%;font:inherit;font-size:15px;padding:11px 44px 11px 42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);box-shadow:var(--shadow)}
+.srch input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.srch input:not(:placeholder-shown)+kbd{display:none}
+.srch kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:12px system-ui;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:1px 7px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;font:inherit;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--c,var(--acc))}
+.chip .d{width:8px;height:8px;border-radius:50%;background:var(--c,var(--acc))}
+.chip .n{color:var(--mu);font-size:12px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* ----- Secciones por categoría ----- */
+.cat{margin-top:22px}
+.cat-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.cat-h .bar2{width:4px;height:22px;border-radius:2px;background:var(--c)}
+.cat-h h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.cat-h small{color:var(--mu);font-size:13px}
+.cat-h .ln{flex:1;height:1px;background:var(--ln)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+a.app{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:inherit;text-decoration:none;box-shadow:var(--shadow);overflow:hidden;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+a.app::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c);opacity:0;transition:opacity .15s}
+a.app:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,var(--ln))}
+a.app:hover::before{opacity:1}
 a.app:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff}
-.ic svg{width:28px;height:28px}
-.tx b{display:block;font-size:17px}
-.tx span{display:block;color:var(--mu);font-size:14px;margin-top:2px}
-.go{margin-left:auto;color:var(--acc);font-size:22px;font-weight:700}
+.hd{display:flex;align-items:center;gap:12px}
+.ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));box-shadow:0 4px 12px color-mix(in srgb,var(--c) 30%,transparent)}
+.ic svg{width:24px;height:24px}
+.hd b{flex:1;font-size:16px;line-height:1.25}
+.go{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mu);font-size:18px;transition:background .15s,color .15s,transform .15s}
+a.app:hover .go{background:var(--c);color:#fff;transform:translateX(2px)}
+.ds{color:var(--mu);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.empty-r{display:none;text-align:center;color:var(--mu);padding:40px 16px;border:1px dashed var(--ln);border-radius:16px;margin-top:22px}
+.empty-r.on{display:block}
+@media (max-width:560px){h1{font-size:22px}.srch kbd{display:none}.grid{grid-template-columns:1fr}.ds{-webkit-line-clamp:3}}
 .bk{margin-top:28px}
 .bk details{border:1px solid var(--ln);border-radius:16px;background:var(--sf);box-shadow:var(--shadow)}
 .bk summary{display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none}
@@ -62,11 +102,18 @@ footer{margin-top:28px;color:var(--mu);font-size:13px}
 </head>
 <body>
 <main>
-<header>
-<h1>Mis apps</h1>
-<p>Toca una para abrirla. Guarda esta página en favoritos o en la pantalla de inicio.</p>
+<header class="top">
+<span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="#F5B82E"><rect x="10" y="10" width="19" height="19" rx="5"/><rect x="35" y="10" width="19" height="19" rx="5"/><rect x="10" y="35" width="19" height="19" rx="5"/><rect x="35" y="35" width="19" height="19" rx="5" opacity=".55"/></g></svg></span>
+<div class="ttl"><h1>Mis apps</h1><p id="sub">Toca una para abrirla.</p></div>
+<button type="button" class="ibtn" id="themeBtn" title="Tema claro / oscuro" aria-label="Cambiar tema claro u oscuro"></button>
 </header>
-<div class="grid" id="apps"></div>
+<div class="bar" id="bar">
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input type="search" id="q" placeholder="Buscar app…" autocomplete="off" aria-label="Buscar app"><kbd>/</kbd></div>
+<div class="chips" id="chips" role="toolbar" aria-label="Filtrar por categoría"></div>
+</div>
+<div id="apps"></div>
+<p class="empty-r" id="emptyR">No hay apps que coincidan con la búsqueda.</p>
 <section class="bk" id="bk">
 <details id="bkd">
 <summary><span class="bk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span><b>Respaldo de datos</b><small>Exporta o restaura los datos de todas las apps en un solo archivo</small></span></summary>
@@ -91,52 +138,97 @@ footer{margin-top:28px;color:var(--mu);font-size:13px}
    data = dónde guarda sus datos en el navegador (para el respaldo):
    ls = prefijos de claves de localStorage, lsExact = claves exactas, idb = bases de IndexedDB. */
 var APPS=[
- {dir:'registro-cripto',data:{ls:['registro-cripto.']},name:'Registro de actividad',desc:'Ciclos de compra y venta de cripto, posiciones y brokers',color:'#1F8A7E',
+ {dir:'registro-cripto',cat:'finanzas',data:{ls:['registro-cripto.']},name:'Registro de actividad',desc:'Ciclos de compra y venta de cripto, posiciones y brokers',color:'#1F8A7E',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>'},
- {dir:'mapa-flujos',data:{ls:['mapaFlujosCripto.']},name:'Mapa de flujos cripto',desc:'Cómo entra, se mueve y sale tu dinero: cuentas, exchanges, grupos de monedas y tiendas',color:'#C9962B',
+ {dir:'mapa-flujos',cat:'finanzas',data:{ls:['mapaFlujosCripto.']},name:'Mapa de flujos cripto',desc:'Cómo entra, se mueve y sale tu dinero: cuentas, exchanges, grupos de monedas y tiendas',color:'#C9962B',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9"/><path d="M6.5 8.2l4 7.5"/><path d="M17.5 8.2l-4 7.5"/></svg>'},
- {dir:'llavero',data:{ls:['llavero_','credenciales_']},name:'Administrador de contraseñas',desc:'Control y auditoría de tus cuentas. Se abre vacío; tus datos quedan en tu navegador y, si quieres, en Supabase cifrados',color:'#7A5AC8',
+ {dir:'llavero',cat:'herramientas',data:{ls:['llavero_','credenciales_']},name:'Administrador de contraseñas',desc:'Control y auditoría de tus cuentas. Se abre vacío; tus datos quedan en tu navegador y, si quieres, en Supabase cifrados',color:'#7A5AC8',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M16 7l3 3"/><path d="M14 9l2 2"/></svg>'},
- {dir:'kreokitmx',data:{ls:['tvs_']},name:'KREOKITMX · Tienda',desc:'Tienda de tazas, playeras, termos, llaveros, USB, corte láser y consultas de arquitectura, con catálogos PDF',color:'#E4572E',
+ {dir:'kreokitmx',cat:'herramientas',data:{ls:['tvs_']},name:'KREOKITMX · Tienda',desc:'Tienda de tazas, playeras, termos, llaveros, USB, corte láser y consultas de arquitectura, con catálogos PDF',color:'#E4572E',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>'},
- {dir:'cotizador',data:{ls:['cotarq_']},name:'Cotizador de arquitectura',desc:'Honorarios de proyectos: alcance, catálogo de precios, documento e historial',color:'#2D5C88',
+ {dir:'cotizador',cat:'arquitectura',data:{ls:['cotarq_']},name:'Cotizador de arquitectura',desc:'Honorarios de proyectos: alcance, catálogo de precios, documento e historial',color:'#2D5C88',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></svg>'},
- {dir:'inventario',data:{ls:['inventario-'],idb:['inventario-cuarto']},name:'Mi cuarto · Inventario',desc:'Lo que tengo, cuándo lo compré y cuánto costó',color:'#4472D8',
+ {dir:'inventario',cat:'personal',data:{ls:['inventario-'],idb:['inventario-cuarto']},name:'Mi cuarto · Inventario',desc:'Lo que tengo, cuándo lo compré y cuánto costó',color:'#4472D8',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>'},
- {dir:'laminas',data:{ls:['el-'],idb:['editor-laminas']},name:'Editor de Láminas',desc:'Compón láminas con imágenes, texto y cajetín; recorta, quita fondos y exporta a PDF, PowerPoint, PNG, TIFF o SVG',color:'#E07A1F',
+ {dir:'laminas',cat:'arquitectura',data:{ls:['el-'],idb:['editor-laminas']},name:'Editor de Láminas',desc:'Compón láminas con imágenes, texto y cajetín; recorta, quita fondos y exporta a PDF, PowerPoint, PNG, TIFF o SVG',color:'#E07A1F',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="1.5"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M11 15h4"/></svg>'},
- {dir:'estados-de-cuenta',data:{ls:['edoctas_'],idb:['edoctas_pdf']},name:'Estados de cuenta',desc:'Unifica, cuadra y grafica tus estados de cuenta. Se abre vacío; tus datos los importas tú o viven en tu Supabase',color:'#B8742A',
+ {dir:'estados-de-cuenta',cat:'finanzas',data:{ls:['edoctas_'],idb:['edoctas_pdf']},name:'Estados de cuenta',desc:'Unifica, cuadra y grafica tus estados de cuenta. Se abre vacío; tus datos los importas tú o viven en tu Supabase',color:'#B8742A',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>'},
- {dir:'horarios',data:{ls:['mis_horarios_']},name:'Mis Horarios',desc:'Tus horarios de prepa, idiomas y Arquitectura: semana, calendario, gráficas y reporte en PDF',color:'#3A7D5C',
+ {dir:'horarios',cat:'personal',data:{ls:['mis_horarios_']},name:'Mis Horarios',desc:'Tus horarios de prepa, idiomas y Arquitectura: semana, calendario, gráficas y reporte en PDF',color:'#3A7D5C',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M8 13h3v3H8z"/></svg>'},
- {dir:'organizador-secciones',data:{ls:['organizadorSecciones.']},name:'Organizador de Secciones',desc:'Estandariza tus apps: elige secciones y referencias visuales, y genera el reporte con imágenes para la IA',color:'#4F8CFF',
+ {dir:'organizador-secciones',cat:'herramientas',data:{ls:['organizadorSecciones.']},name:'Organizador de Secciones',desc:'Estandariza tus apps: elige secciones y referencias visuales, y genera el reporte con imágenes para la IA',color:'#4F8CFF',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7"/><path d="M17.5 14v7"/></svg>'},
- {dir:'optica',data:{ls:['bancoOptico.']},name:'Banco Óptico',desc:'Laboratorio de óptica: Snell y Fresnel, lentes, espejos, prisma, interferencia y polarización, con fórmulas y gráficas',color:'#2746C2',
+ {dir:'optica',cat:'aprender',data:{ls:['bancoOptico.']},name:'Banco Óptico',desc:'Laboratorio de óptica: Snell y Fresnel, lentes, espejos, prisma, interferencia y polarización, con fórmulas y gráficas',color:'#2746C2',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3 2.5 15 0 18c-2.5-3-2.5-15 0-18z"/><path d="M2 8h8"/><path d="M2 16h8"/><path d="M14 9l8 3"/><path d="M14 15l8-3"/></svg>'},
- {dir:'predios',data:{ls:['comparadorPredios.']},name:'Comparador de Predios',desc:'Superpón terrenos en otro lugar del mapa a escala real; terreno, pendientes, viento, sol y clima de cada sitio',color:'#2C55C4',
+ {dir:'predios',cat:'arquitectura',data:{ls:['comparadorPredios.']},name:'Comparador de Predios',desc:'Superpón terrenos en otro lugar del mapa a escala real; terreno, pendientes, viento, sol y clima de cada sitio',color:'#2C55C4',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>'},
- {dir:'aula-apps',data:{ls:['aulaApps.'],lsExact:['items']},name:'Aula de Apps',desc:'Aprende cómo funcionan las apps de Android y Windows: proyectos, ciclo de vida, comparador de frameworks, lenguajes y portabilidad',color:'#0F7A4D',
+ {dir:'aula-apps',cat:'aprender',data:{ls:['aulaApps.'],lsExact:['items']},name:'Aula de Apps',desc:'Aprende cómo funcionan las apps de Android y Windows: proyectos, ciclo de vida, comparador de frameworks, lenguajes y portabilidad',color:'#0F7A4D',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h5"/><path d="M8.5 14v4"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M18.5 17h1"/></svg>'},
- {dir:'gimnasio',data:{idb:['fitness_tracker']},name:'Gimnasio · Bitácora',desc:'Entrenamientos, asistencia con calendario, cronómetros y descansos, y notas de cambios. Se abre vacío; tus datos quedan en tu navegador',color:'#D6402F',
+ {dir:'gimnasio',cat:'personal',data:{idb:['fitness_tracker']},name:'Gimnasio · Bitácora',desc:'Entrenamientos, asistencia con calendario, cronómetros y descansos, y notas de cambios. Se abre vacío; tus datos quedan en tu navegador',color:'#D6402F',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3.5 9v6"/><path d="M20.5 9v6"/><path d="M6.5 12h11"/></svg>'},
- {dir:'gta-online',data:{ls:['registro-los-santos-']},name:'Registro Los Santos',desc:'Lo que tienes en GTA Online: vehículos, propiedades, negocios y mejoras, con avance, ahorro y lista de deseos',color:'#B83280',
+ {dir:'gta-online',cat:'personal',data:{ls:['registro-los-santos-']},name:'Registro Los Santos',desc:'Lo que tienes en GTA Online: vehículos, propiedades, negocios y mejoras, con avance, ahorro y lista de deseos',color:'#B83280',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.5-5h10l4 5H21v4h-2"/><path d="M3 13v4h2"/><path d="M9 17h6"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>'},
- {dir:'materia',data:{},name:'Laboratorio de la Materia',desc:'Ondas en líquidos, tabla periódica con estados de la materia, reacciones, dinámica de fluidos y simulador de fuego',color:'#1D58C8',
+ {dir:'materia',cat:'aprender',data:{},name:'Laboratorio de la Materia',desc:'Ondas en líquidos, tabla periódica con estados de la materia, reacciones, dinámica de fluidos y simulador de fuego',color:'#1D58C8',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>'},
- {dir:'atlas',data:{ls:['atlas:'],idb:['atlas-escudos']},name:'Atlas de Capitales',desc:'Países, México y Estados Unidos: banderas, escudos, capitales, quiz, juegos, gráficas, tarjetas y herramientas de geografía',color:'#0F6E6A',
+ {dir:'atlas',cat:'aprender',data:{ls:['atlas:'],idb:['atlas-escudos']},name:'Atlas de Capitales',desc:'Países, México y Estados Unidos: banderas, escudos, capitales, quiz, juegos, gráficas, tarjetas y herramientas de geografía',color:'#0F6E6A',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c-3.5 4-3.5 14 0 18"/><path d="M12 3c3.5 4 3.5 14 0 18"/></svg>'},
- {dir:'instalaciones',data:{ls:['instalaciones_']},name:'Diagramas de Instalaciones',desc:'Unifilares, gas, sanitario, hidráulico, HVAC, CCTV y contra incendio con cálculo automático, tablas, PDF y seguimiento de trámites',color:'#D9573B',
+ {dir:'instalaciones',cat:'arquitectura',data:{ls:['instalaciones_']},name:'Diagramas de Instalaciones',desc:'Unifilares, gas, sanitario, hidráulico, HVAC, CCTV y contra incendio con cálculo automático, tablas, PDF y seguimiento de trámites',color:'#D9573B',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5"/><path d="M5 7h14"/><path d="M5 7v6"/><path d="M12 7v6"/><path d="M19 7v6"/><circle cx="5" cy="16" r="2.5"/><circle cx="12" cy="16" r="2.5"/><circle cx="19" cy="16" r="2.5"/><path d="M3 22h18"/></svg>'},
- {dir:'comparador-texto',data:{ls:['cotejo.']},name:'Cotejo · Comparador de texto',desc:'Compara dos textos en tiempo real: tramos similares de N palabras, filtros, sinónimos, minimapa y reporte HTML',color:'#4F46E5',
+ {dir:'comparador-texto',cat:'herramientas',data:{ls:['cotejo.']},name:'Cotejo · Comparador de texto',desc:'Compara dos textos en tiempo real: tramos similares de N palabras, filtros, sinónimos, minimapa y reporte HTML',color:'#4F46E5',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 9h3"/><path d="M15.5 9h3"/><path d="M5.5 13h3"/><path d="M15.5 13h3"/></svg>'},
- {dir:'carta-cromatica',data:{ls:['cartaCromatica.']},name:'Carta Cromática',desc:'Color para arquitectura: selector y conversiones, armonías, generador, Comex, RAL y Pantone, luz y metamerismo, recolorear fotos, cuadro de acabados y pantalla completa',color:'#B8613F',
+ {dir:'carta-cromatica',cat:'arquitectura',data:{ls:['cartaCromatica.']},name:'Carta Cromática',desc:'Color para arquitectura: selector y conversiones, armonías, generador, Comex, RAL y Pantone, luz y metamerismo, recolorear fotos, cuadro de acabados y pantalla completa',color:'#B8613F',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1 .2-2.3 1.4-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>'},
- {dir:'fabrica',data:{ls:['fabrica.']},name:'Fábrica en Vivo',desc:'Producción mundial anual (celulares, PC, autos, acero, ropa y más) y sueldos como contadores en tiempo real, en tablas comparativas ordenables',color:'#E08A00',
+ {dir:'fabrica',cat:'aprender',data:{ls:['fabrica.']},name:'Fábrica en Vivo',desc:'Producción mundial anual (celulares, PC, autos, acero, ropa y más) y sueldos como contadores en tiempo real, en tablas comparativas ordenables',color:'#E08A00',
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l6 4V10l6 4V6h3v15"/><path d="M3 21h18"/><path d="M8 17h1"/><path d="M13 17h1"/></svg>'},
 ];
-document.getElementById('apps').innerHTML=APPS.map(function(a){
- return '<a class="app" href="./'+a.dir+'/"><span class="ic" style="background:'+a.color+'">'+a.icon+'</span><span class="tx"><b>'+a.name+'</b><span>'+a.desc+'</span></span><span class="go" aria-hidden="true">›</span></a>';
-}).join('');
+/* Categorías del menú (en este orden). Para una app nueva, ponle cat: con una de estas claves. */
+var CATS=[
+ {id:'finanzas',name:'Finanzas',color:'#1F8A7E'},
+ {id:'arquitectura',name:'Arquitectura y diseño',color:'#2D5C88'},
+ {id:'herramientas',name:'Herramientas y negocio',color:'#7A5AC8'},
+ {id:'aprender',name:'Aprender y explorar',color:'#0F7A4D'},
+ {id:'personal',name:'Vida personal',color:'#D6402F'}
+];
+(function(){
+var PREF='misApps.ui.',$=function(id){return document.getElementById(id)};
+function get(k,d){try{var v=localStorage.getItem(PREF+k);return v==null?d:v}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(PREF+k,v)}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+/* Resalta la búsqueda sin importar acentos */
+function hl(t,q){if(!q)return esc(t);var n=norm(t),i=n.indexOf(q);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
+var catSel=get('cat','todas');if(catSel!=='todas'&&!CATS.some(function(c){return c.id===catSel}))catSel='todas';
+function cuenta(id){return APPS.filter(function(a){return a.cat===id}).length}
+$('sub').textContent=APPS.length+' apps en '+CATS.length+' categorías · toca una para abrirla';
+function pintarChips(){
+ $('chips').innerHTML=[{id:'todas',name:'Todas',color:'var(--acc)'}].concat(CATS).map(function(c){
+  var n=c.id==='todas'?APPS.length:cuenta(c.id);
+  return '<button type="button" class="chip" data-cat="'+c.id+'" aria-pressed="'+(catSel===c.id)+'" style="--c:'+c.color+'">'+(c.id==='todas'?'':'<span class="d"></span>')+esc(c.name)+'<span class="n">'+n+'</span></button>'}).join('')}
+function pintar(){
+ var q=norm($('q').value.trim()),total=0;
+ var html=CATS.map(function(c){
+  if(catSel!=='todas'&&catSel!==c.id)return'';
+  var l=APPS.filter(function(a){return a.cat===c.id&&(!q||norm(a.name+' '+a.desc).indexOf(q)>-1)});
+  if(!l.length)return'';total+=l.length;
+  return '<section class="cat" style="--c:'+c.color+'"><div class="cat-h"><span class="bar2"></span><h2>'+esc(c.name)+'</h2><small>'+l.length+'</small><span class="ln"></span></div><div class="grid">'+
+   l.map(function(a){return '<a class="app" href="./'+a.dir+'/" style="--c:'+a.color+'"><span class="hd"><span class="ic">'+a.icon+'</span><b>'+hl(a.name,q)+'</b><span class="go" aria-hidden="true">›</span></span><span class="ds">'+hl(a.desc,q)+'</span></a>'}).join('')+'</div></section>'}).join('');
+ $('apps').innerHTML=html;$('emptyR').classList.toggle('on',!total)}
+$('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;catSel=b.dataset.cat;set('cat',catSel);pintarChips();pintar()});
+$('q').addEventListener('input',pintar);
+$('q').addEventListener('keydown',function(e){if(e.key==='Escape'){this.value='';pintar();this.blur()}
+ if(e.key==='Enter'){var a=document.querySelector('#apps a.app');if(a)location.href=a.href}});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+/* Barra fija: muestra la línea inferior al hacer scroll */
+var bar=$('bar');new IntersectionObserver(function(en){bar.classList.toggle('stuck',en[0].intersectionRatio<1)},{threshold:[1],rootMargin:'-1px 0px 0px 0px'}).observe(bar);
+/* Tema claro / oscuro */
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function esOscuro(){var t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
+function pintarTema(){$('themeBtn').innerHTML=esOscuro()?SUN:MOON;document.querySelector('meta[name=theme-color]').content=esOscuro()?'#0E131A':'#F3F5F8'}
+var t0=get('theme','');if(t0)document.documentElement.dataset.theme=t0;
+$('themeBtn').onclick=function(){var t=esOscuro()?'light':'dark';document.documentElement.dataset.theme=t;set('theme',t);pintarTema()};
+pintarTema();pintarChips();pintar();
+})();
 
 /* ===== Respaldo de datos de todas las apps =====
    Todas las apps viven en el mismo sitio, así que comparten localStorage e IndexedDB.
@@ -234,7 +326,7 @@ async function leerBase(nombre,conDatos){
 /* ---------- Revisión de lo que hay en este navegador ---------- */
 async function inventario(conDatos){
  var res={};todas().forEach(function(a){res[a.dir]={ls:{},bytes:0,idb:[],regs:0}});
- for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k==null||esSesion(k))continue;
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k==null||esSesion(k)||k.indexOf("misApps.ui.")===0)continue;
   var v=localStorage.getItem(k),r=res[appDeClave(k)];r.ls[k]=v;r.bytes+=(k.length+v.length)*2}
  var bases=await nombresDeBases();
  for(var b=0;b<bases.length;b++){
