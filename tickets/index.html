@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets Personales</title>
+<style>
+:root{
+  --bg:#f3f4f6;--panel:#ffffff;--panel2:#f9fafb;--text:#111827;--muted:#6b7280;--line:#e5e7eb;
+  --accent:#2563eb;--accent2:#dbeafe;--danger:#dc2626;--ok:#16a34a;--paper:#ffffff;--ink:#111;
+}
+body.dark{--bg:#0f1115;--panel:#181b22;--panel2:#1f232c;--text:#e5e7eb;--muted:#9ca3af;--line:#2c313c;--accent2:#1e293b}
+body.t-verde{--accent:#059669;--accent2:#d1fae5}
+body.t-vino{--accent:#9f1239;--accent2:#ffe4e6}
+body.t-ambar{--accent:#b45309;--accent2:#fef3c7}
+body.t-grafito{--accent:#374151;--accent2:#e5e7eb}
+body.dark.t-verde{--accent2:#064e3b}body.dark.t-vino{--accent2:#4c0519}body.dark.t-ambar{--accent2:#451a03}body.dark.t-grafito{--accent:#9ca3af;--accent2:#1f2937}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Segoe UI,system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+/* Barra superior */
+header.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.1);color:#fff}
+.btn.dan:hover{border-color:var(--danger);color:var(--danger)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.icon{width:34px;height:34px;justify-content:center;padding:0}
+h1{font-size:17px;margin:0;font-weight:650}
+h1 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.spacer{flex:1}
+/* Cinta */
+.ribbon{background:var(--panel);border-bottom:1px solid var(--line)}
+.rtabs{display:flex;gap:2px;padding:0 10px}
+.rtab{border:none;background:none;color:var(--muted);padding:7px 14px;border-bottom:2px solid transparent}
+.rtab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.rbody{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel2);flex-wrap:wrap;align-items:center}
+.rbody[hidden]{display:none}
+.rgroup{display:flex;gap:6px;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid var(--line)}
+.rgroup:last-child{border-right:none}
+/* Layout */
+main{flex:1;display:grid;grid-template-columns:270px 1fr 360px;min-height:0}
+aside.list{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.list-head{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.list-items{overflow:auto;flex:1}
+.titem{padding:9px 11px;border-bottom:1px solid var(--line);cursor:pointer}
+.titem:hover{background:var(--panel2)}
+.titem.on{background:var(--accent2);border-left:3px solid var(--accent)}
+.titem .r1{display:flex;justify-content:space-between;font-weight:600}
+.titem .r2{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:2px}
+.badge{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--muted)}
+.list-foot{padding:9px 11px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+section.editor{overflow:auto;padding:14px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.card h3 .spacer{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+label.f input,label.f select{color:var(--text)}
+label.chk{display:flex;align-items:center;gap:6px;font-size:13px}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:4px 3px;border-bottom:1px solid var(--line)}
+table.t td{padding:3px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t input,table.t select{width:100%;padding:4px 5px}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x{border:none;background:none;color:var(--muted);font-size:16px;padding:2px 6px}
+.x:hover{color:var(--danger)}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sum div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.sum b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.sum span{font-size:11px;color:var(--muted)}
+.warn{color:var(--danger);font-size:12px;margin-top:6px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+/* Vista previa */
+aside.preview{border-left:1px solid var(--line);background:var(--panel2);overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pv-head{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.ticket{background:var(--paper);color:var(--ink);width:80mm;padding:5mm 4mm 7mm;box-shadow:0 2px 10px rgba(0,0,0,.18);transform-origin:top center}
+.ticket.A{font-family:"Courier New",Consolas,monospace;font-size:9.5px;line-height:1.3}
+.ticket.A td,.ticket.A th{padding:1px 4px 1px 0}.ticket.A td:last-child,.ticket.A th:last-child{padding-right:0}
+.ticket.B{font-family:Segoe UI,Arial,sans-serif;font-size:11px;line-height:1.35}
+.ticket .c{text-align:center}
+.ticket .r{text-align:right}
+.ticket .b{font-weight:700}
+.ticket .big{font-size:13px;font-weight:700}
+.ticket .hr{border-top:1px dashed #333;margin:5px 0}
+.ticket .hr2{border-top:1px solid #333;margin:5px 0}
+.ticket table{width:100%;border-collapse:collapse}
+.ticket td,.ticket th{padding:1px 0;vertical-align:top}
+.ticket th{font-weight:700;text-align:left}
+.ticket .row{display:flex;justify-content:space-between;gap:8px}
+.ticket .box{border:1px solid #333;padding:4px 6px;margin:6px 0}
+.ticket .stamp{border:1.5px solid #333;padding:3px;text-align:center;font-weight:700;letter-spacing:.05em;margin-bottom:6px}
+.ticket .legal{font-size:9px;text-align:center;margin-top:8px;border-top:1px dashed #333;padding-top:5px}
+/* Modales */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(520px,94vw);max-height:90vh;overflow:auto;padding:16px 18px}
+.mbox h2{margin:0 0 12px;font-size:16px}
+.mbox .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--text)}
+/* Notas */
+#notesBtn{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:40}
+#notesPop{position:fixed;right:16px;bottom:74px;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:10px;display:none;z-index:41}
+#notesPop.on{display:block}
+#notesPop textarea{width:100%;height:180px;resize:vertical}
+#notesPop .nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:1100px){main{grid-template-columns:230px 1fr}aside.preview{display:none}main.showpv aside.preview{display:flex;position:fixed;inset:0;z-index:30}}
+@media (max-width:720px){main{grid-template-columns:1fr}aside.list{max-height:34vh;border-right:none;border-bottom:1px solid var(--line)}}
+/* Impresión: solo el ticket */
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{background:#fff;display:block}
+  header.top,.ribbon,aside.list,section.editor,.pv-head,#notesBtn,#notesPop,.modal,.toast{display:none!important}
+  main{display:block}
+  aside.preview{display:block!important;position:static;padding:0;background:#fff;border:none;overflow:visible}
+  .ticket{box-shadow:none;transform:none!important;margin:0;page-break-after:always}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="btn icon" href="https://victors0198.github.io/Apps/" title="Volver al repositorio de apps">⟵</a>
+  <h1>Tickets Personales <small>registro de compras · v1.0</small></h1>
+  <div class="spacer"></div>
+  <button class="btn icon" id="themeBtn" title="Tema claro / oscuro">🌙</button>
+</header>
+
+<nav class="ribbon">
+  <div class="rtabs">
+    <button class="rtab on" data-tab="inicio">Inicio</button>
+    <button class="rtab" data-tab="datos">Datos</button>
+    <button class="rtab" data-tab="vista">Vista</button>
+    <button class="rtab" data-tab="config">Configuración</button>
+  </div>
+  <div class="rbody" data-body="inicio">
+    <div class="rgroup">
+      <button class="btn pri" onclick="nuevo('A')">＋ Ticket detallado</button>
+      <button class="btn pri" onclick="nuevo('B')">＋ Ticket compacto</button>
+    </div>
+    <div class="rgroup">
+      <button class="btn" onclick="duplicar()">⧉ Duplicar</button>
+      <button class="btn dan" onclick="eliminar()">🗑 Eliminar</button>
+    </div>
+    <div class="rgroup">
+      <button class="btn" onclick="imprimir()">🖨 Imprimir / PDF</button>
+      <button class="btn" onclick="imprimirFiltro()">🖨 Imprimir lista filtrada</button>
+    </div>
+  </div>
+  <div class="rbody" data-body="datos" hidden>
+    <div class="rgroup">
+      <button class="btn" onclick="exportJSON()">⬇ Respaldo JSON</button>
+      <label class="btn">⬆ Importar JSON<input type="file" accept=".json" hidden onchange="importJSON(this)"></label>
+    </div>
+    <div class="rgroup">
+      <button class="btn" onclick="exportCSV('tickets')">⬇ CSV de tickets</button>
+      <button class="btn" onclick="exportCSV('items')">⬇ CSV de artículos</button>
+    </div>
+    <div class="rgroup">
+      <button class="btn" onclick="cargarEjemplos()">Cargar ejemplos (EC-0002)</button>
+    </div>
+  </div>
+  <div class="rbody" data-body="vista" hidden>
+    <div class="rgroup">
+      <span style="color:var(--muted)">Formato del ticket:</span>
+      <button class="btn" onclick="setFormato('A')">A · Detallado</button>
+      <button class="btn" onclick="setFormato('B')">B · Compacto</button>
+    </div>
+    <div class="rgroup">
+      <span style="color:var(--muted)">Zoom vista previa:</span>
+      <button class="btn sm" onclick="zoom(-.1)">−</button><span id="zoomLbl">100%</span><button class="btn sm" onclick="zoom(.1)">＋</button>
+    </div>
+    <div class="rgroup"><button class="btn" onclick="document.querySelector('main').classList.toggle('showpv')">Mostrar/ocultar vista previa (pantallas chicas)</button></div>
+  </div>
+  <div class="rbody" data-body="config" hidden>
+    <div class="rgroup"><button class="btn" onclick="abrirConfig()">⚙ Abrir configuración</button></div>
+  </div>
+</nav>
+
+<main>
+  <aside class="list">
+    <div class="list-head">
+      <input id="q" placeholder="Buscar comercio, artículo, folio…" oninput="renderList()">
+      <div style="display:flex;gap:6px">
+        <input type="month" id="fMes" style="flex:1" onchange="renderList()" title="Filtrar por mes">
+        <select id="fForm" onchange="renderList()" title="Formato"><option value="">Todos</option><option value="A">A</option><option value="B">B</option></select>
+      </div>
+    </div>
+    <div class="list-items" id="list"></div>
+    <div class="list-foot" id="listFoot"></div>
+  </aside>
+  <section class="editor" id="editor"></section>
+  <aside class="preview">
+    <div class="pv-head"><span>Vista previa · 80 mm</span><button class="btn sm" onclick="imprimir()">🖨 Imprimir</button></div>
+    <div id="pv"></div>
+  </aside>
+</main>
+
+<!-- Configuración -->
+<div class="modal" id="cfgModal">
+  <div class="mbox">
+    <h2>⚙ Configuración</h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <label class="f">Titular (aparece en el ticket)<input id="cfgTitular"></label>
+      <label class="f">Ciudad por defecto<input id="cfgCiudad"></label>
+      <label class="f">Formato por defecto<select id="cfgFormato"><option value="A">A · Detallado</option><option value="B">B · Compacto</option></select></label>
+      <label class="f">Tasa de IVA (%)<input id="cfgIva" type="number" step="0.01"></label>
+      <label class="f">Forma de pago por defecto<input id="cfgPago" list="formasPago"></label>
+      <label class="f">Últimos 4 dígitos por defecto<input id="cfgTarjeta" maxlength="4" inputmode="numeric"></label>
+      <label class="f" style="grid-column:1/-1">Mensaje al pie del ticket<input id="cfgPie"></label>
+    </div>
+    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 8px">Tema de color</h3>
+    <div class="themes" id="themes"></div>
+    <h3 style="font-size:13px;color:var(--muted);margin:14px 0 8px">Datos</h3>
+    <button class="btn dan" onclick="borrarTodo()">Borrar todos los tickets</button>
+    <div class="foot"><button class="btn" onclick="cerrarConfig()">Cancelar</button><button class="btn pri" onclick="guardarConfig()">Guardar</button></div>
+  </div>
+</div>
+
+<datalist id="formasPago">
+  <option>Tarjeta de crédito</option><option>Tarjeta de débito</option><option>Efectivo</option>
+  <option>Transferencia</option><option>Vales</option><option>Monedero / recompensa</option><option>Pago con puntos</option>
+</datalist>
+
+<!-- Notas -->
+<button id="notesBtn" title="Notas de la app">📝</button>
+<div id="notesPop">
+  <div class="nh"><span>Notas de la app</span><button class="x" onclick="toggleNotes()">×</button></div>
+  <textarea id="notesTxt" placeholder="Escribe notas sobre la app mientras la usas… (se guardan solas)"></textarea>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Almacenamiento ===== */
+const KEY='tickets_personales_v1', KCFG='tickets_personales_cfg', KNOTES='tickets_personales_notas';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('No se pudo guardar en el navegador')}}};
+let cfg=Object.assign({titular:'VICTOR MANUEL SALAZAR CASTRO',ciudad:'Aguascalientes',formato:'A',iva:16,pago:'Tarjeta de crédito',tarjeta:'',pie:'Registro personal de compra',tema:'azul',oscuro:false,zoom:1},ls.get(KCFG,{}));
+let tickets=ls.get(KEY,[]);
+let selId=null;
+const save=()=>ls.set(KEY,tickets);
+
+/* ===== Utilidades ===== */
+const $=s=>document.querySelector(s);
+const r2=n=>Math.round((+n||0)*100)/100;
+const money=n=>(n<0?'-':'')+'$'+Math.abs(r2(n)).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>r2(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fechaMX=f=>{if(!f)return'';const[y,m,d]=f.split('-');return`${d}/${m}/${y}`};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+function sigFolio(){const n=tickets.reduce((m,t)=>Math.max(m,parseInt(String(t.folio).replace(/\D/g,''))||0),0)+1;return'TP-'+String(n).padStart(4,'0')}
+
+/* ===== Modelo y cálculos ===== */
+function nuevoTicket(formato){
+  const hoy=new Date();const pad=n=>String(n).padStart(2,'0');
+  return{id:uid(),folio:sigFolio(),formato:formato||cfg.formato,fecha:`${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`,hora:`${pad(hoy.getHours())}:${pad(hoy.getMinutes())}`,
+    comercio:'',sucursal:cfg.ciudad,ivaIncluido:formato!=='B',items:[item()],descuentos:[],pagos:[{forma:cfg.pago,tarjeta:cfg.tarjeta,monto:0,auto:true}],puntos:0,saldoPuntos:'',notas:'',creado:Date.now()};
+}
+function item(){return{cant:1,kg:false,cod:'',desc:'',pn:0,pp:'',iva:false}}
+function calc(t){
+  const tasa=(+cfg.iva||0)/100;let sub=0,rebajas=0,baseIva=0,unidades=0;
+  const lines=t.items.map(i=>{
+    const pu=(i.pp!==''&&i.pp!=null&&+i.pp>0)?+i.pp:+i.pn;
+    const imp=r2((+i.cant||0)*pu);const reb=pu<+i.pn?r2((+i.cant||0)*(+i.pn-pu)):0;
+    sub+=imp;rebajas+=reb;if(i.iva)baseIva+=imp;unidades+=i.kg?1:Math.max(0,Math.round(+i.cant||0));
+    return{...i,pu,imp,reb};
+  });
+  const desc=r2(t.descuentos.reduce((s,d)=>s+Math.abs(+d.monto||0),0));
+  // IVA de artículos gravados (proporcional al descuento)
+  const factor=sub>0?Math.max(0,(sub-desc)/sub):1;
+  let iva,total;
+  if(t.ivaIncluido){iva=r2(baseIva*factor*tasa/(1+tasa));total=r2(sub-desc)}
+  else{iva=r2(baseIva*factor*tasa);total=r2(sub-desc+iva)}
+  const pagado=r2(t.pagos.reduce((s,p)=>s+(+p.monto||0),0));
+  const ahorro=r2(rebajas+desc);
+  return{lines,sub:r2(sub),rebajas:r2(rebajas),desc,iva,total,pagado,ahorro,pct:total+ahorro>0?Math.round(ahorro*100/(total+ahorro)):0,unidades,
+    porTipo:{promo:r2(t.descuentos.filter(d=>d.tipo==='promo').reduce((s,d)=>s+Math.abs(+d.monto||0),0)),cupon:r2(t.descuentos.filter(d=>d.tipo==='cupon').reduce((s,d)=>s+Math.abs(+d.monto||0),0)),puntos:r2(t.descuentos.filter(d=>d.tipo==='puntos').reduce((s,d)=>s+Math.abs(+d.monto||0),0))}};
+}
+function autoPago(t){ // si hay un solo pago marcado como automático, iguala el total
+  if(t.pagos.length===1&&t.pagos[0].auto)t.pagos[0].monto=calc(t).total;
+}
+const cur=()=>tickets.find(t=>t.id===selId);
+
+/* ===== Lista ===== */
+function filtrados(){
+  const q=$('#q').value.trim().toLowerCase(),mes=$('#fMes').value,fo=$('#fForm').value;
+  return tickets.filter(t=>{
+    if(mes&&!String(t.fecha).startsWith(mes))return false;
+    if(fo&&t.formato!==fo)return false;
+    if(!q)return true;
+    return[t.comercio,t.folio,t.sucursal,t.notas,...t.items.map(i=>i.desc+' '+i.cod)].join(' ').toLowerCase().includes(q);
+  }).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+}
+function renderList(){
+  const L=filtrados();let tot=0;
+  $('#list').innerHTML=L.length?L.map(t=>{const c=calc(t);tot+=c.total;
+    return`<div class="titem ${t.id===selId?'on':''}" onclick="sel('${t.id}')">
+      <div class="r1"><span>${esc(t.comercio||'(sin comercio)')}<span class="badge">${t.formato}</span></span><span>${money(c.total)}</span></div>
+      <div class="r2"><span>${fechaMX(t.fecha)} ${esc(t.hora||'')}</span><span>${esc(t.folio)} · ${c.unidades} art.</span></div></div>`}).join(''):'<div class="empty">Sin tickets.<br>Usa “＋ Ticket” en la cinta.</div>';
+  $('#listFoot').textContent=`${L.length} ticket(s) · Total ${money(tot)}`;
+}
+function sel(id){selId=id;renderList();renderEditor();renderPreview()}
+
+/* ===== Editor ===== */
+function renderEditor(){
+  const t=cur();const E=$('#editor');
+  if(!t){E.innerHTML='<div class="empty"><h2 style="margin:0 0 8px">Tickets Personales</h2>Crea un ticket con <b>＋ Ticket detallado</b> (estilo supermercado: precio normal y de promoción, ahorro, puntos) o <b>＋ Ticket compacto</b> (estilo club de precios: código, descripción, precio con marca de IVA, varios pagos).<br><br>Puedes cargar tus compras de ejemplo del estado de cuenta EC-0002 desde <b>Datos → Cargar ejemplos</b>.</div>';return}
+  const c=calc(t);
+  E.innerHTML=`
+  <div class="card"><h3>Datos generales<span class="spacer"></span>
+    <select onchange="upd('formato',this.value)"><option value="A" ${t.formato==='A'?'selected':''}>Formato A · Detallado</option><option value="B" ${t.formato==='B'?'selected':''}>Formato B · Compacto</option></select></h3>
+    <div class="grid">
+      <label class="f">Folio<input value="${esc(t.folio)}" onchange="upd('folio',this.value)"></label>
+      <label class="f">Fecha<input type="date" value="${t.fecha}" onchange="upd('fecha',this.value)"></label>
+      <label class="f">Hora<input type="time" value="${t.hora}" onchange="upd('hora',this.value)"></label>
+      <label class="f">Lugar de compra<input value="${esc(t.comercio)}" list="dlComercios" onchange="upd('comercio',this.value)" placeholder="Dónde compraste"></label>
+      <label class="f">Sucursal / ciudad<input value="${esc(t.sucursal)}" onchange="upd('sucursal',this.value)"></label>
+      <label class="f">Precios<select onchange="upd('ivaIncluido',this.value==='1')"><option value="1" ${t.ivaIncluido?'selected':''}>IVA incluido</option><option value="0" ${!t.ivaIncluido?'selected':''}>IVA se suma aparte</option></select></label>
+    </div>
+    <datalist id="dlComercios">${[...new Set(tickets.map(x=>x.comercio).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+  </div>
+
+  <div class="card"><h3>Artículos<span class="spacer"></span><button class="btn sm" onclick="addItem()">＋ Artículo</button></h3>
+    <table class="t"><thead><tr><th style="width:70px">Cant.</th><th style="width:38px" title="Venta por kilo">Kg</th><th style="width:80px">Código</th><th>Descripción</th><th style="width:85px">P. normal</th><th style="width:85px">P. promo</th><th style="width:38px" title="Grava IVA">IVA</th><th style="width:85px;text-align:right">Importe</th><th style="width:28px"></th></tr></thead>
+    <tbody>${c.lines.map((i,k)=>`<tr>
+      <td><input type="number" step="${i.kg?'0.001':'1'}" value="${i.cant}" onchange="updItem(${k},'cant',+this.value)"></td>
+      <td style="text-align:center"><input type="checkbox" ${i.kg?'checked':''} onchange="updItem(${k},'kg',this.checked)" style="width:auto"></td>
+      <td><input value="${esc(i.cod)}" onchange="updItem(${k},'cod',this.value)"></td>
+      <td><input value="${esc(i.desc)}" onchange="updItem(${k},'desc',this.value.toUpperCase())"></td>
+      <td><input type="number" step="0.01" value="${i.pn}" onchange="updItem(${k},'pn',+this.value)"></td>
+      <td><input type="number" step="0.01" value="${i.pp}" placeholder="—" onchange="updItem(${k},'pp',this.value===''?'':+this.value)"></td>
+      <td style="text-align:center"><input type="checkbox" ${i.iva?'checked':''} onchange="updItem(${k},'iva',this.checked)" style="width:auto"></td>
+      <td class="num">${money(i.imp)}</td>
+      <td><button class="x" onclick="delItem(${k})" title="Quitar">×</button></td></tr>`).join('')}</tbody></table>
+  </div>
+
+  <div class="card"><h3>Promociones, cupones y canje de puntos<span class="spacer"></span><button class="btn sm" onclick="addDesc()">＋ Descuento</button></h3>
+    ${t.descuentos.length?`<table class="t"><thead><tr><th style="width:150px">Tipo</th><th>Descripción</th><th style="width:110px">Monto</th><th style="width:28px"></th></tr></thead><tbody>
+    ${t.descuentos.map((d,k)=>`<tr>
+      <td><select onchange="updDesc(${k},'tipo',this.value)"><option value="promo" ${d.tipo==='promo'?'selected':''}>Promoción / combo</option><option value="cupon" ${d.tipo==='cupon'?'selected':''}>Cupón</option><option value="puntos" ${d.tipo==='puntos'?'selected':''}>Pago con puntos</option></select></td>
+      <td><input value="${esc(d.desc)}" onchange="updDesc(${k},'desc',this.value.toUpperCase())" placeholder="Ej. 2DO AL 50%"></td>
+      <td><input type="number" step="0.01" value="${Math.abs(d.monto)}" onchange="updDesc(${k},'monto',Math.abs(+this.value))"></td>
+      <td><button class="x" onclick="delDesc(${k})">×</button></td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted);font-size:13px">Sin descuentos. Las rebajas por precio de promoción se calculan solas desde los artículos.</div>'}
+  </div>
+
+  <div class="card"><h3>Pagos<span class="spacer"></span><button class="btn sm" onclick="addPago()">＋ Pago</button></h3>
+    <table class="t"><thead><tr><th>Forma de pago</th><th style="width:110px">Últimos 4</th><th style="width:120px">Monto</th><th style="width:28px"></th></tr></thead><tbody>
+    ${t.pagos.map((p,k)=>`<tr>
+      <td><input value="${esc(p.forma)}" list="formasPago" onchange="updPago(${k},'forma',this.value)"></td>
+      <td><input value="${esc(p.tarjeta)}" maxlength="4" inputmode="numeric" placeholder="—" onchange="updPago(${k},'tarjeta',this.value.replace(/\\D/g,'').slice(0,4))"></td>
+      <td><input type="number" step="0.01" value="${p.monto}" onchange="updPago(${k},'monto',+this.value,true)"></td>
+      <td><button class="x" onclick="delPago(${k})">×</button></td></tr>`).join('')}</tbody></table>
+    ${Math.abs(c.pagado-c.total)>0.009?`<div class="warn">Los pagos suman ${money(c.pagado)} y el total es ${money(c.total)} (diferencia ${money(c.pagado-c.total)}). <button class="btn sm" onclick="cuadrar()">Cuadrar con el total</button></div>`:''}
+  </div>
+
+  <div class="card"><h3>Puntos y notas</h3>
+    <div class="grid">
+      <label class="f">Puntos ganados<input type="number" value="${t.puntos||0}" onchange="upd('puntos',+this.value)"></label>
+      <label class="f">Saldo de puntos (opcional)<input value="${esc(t.saldoPuntos)}" onchange="upd('saldoPuntos',this.value)"></label>
+      <label class="f" style="grid-column:1/-1">Notas (no se imprimen)<input value="${esc(t.notas)}" onchange="upd('notas',this.value)" placeholder="Ej. reembolso Jaime EC-0002"></label>
+    </div>
+  </div>
+
+  <div class="card"><h3>Resumen</h3>
+    <div class="sum">
+      <div><span>Subtotal</span><b>${money(c.sub)}</b></div>
+      <div><span>Descuentos</span><b>${money(-c.desc)}</b></div>
+      <div><span>IVA ${t.ivaIncluido?'(incluido)':'(sumado)'}</span><b>${money(c.iva)}</b></div>
+      <div><span>Total</span><b style="color:var(--accent)">${money(c.total)}</b></div>
+      <div><span>Ahorro</span><b>${money(c.ahorro)} · ${c.pct}%</b></div>
+      <div><span>Artículos</span><b>${c.unidades}</b></div>
+    </div>
+  </div>`;
+}
+function commit(){const t=cur();if(t){autoPago(t);save()}renderEditor();renderPreview();renderList()}
+function upd(k,v){cur()[k]=v;commit()}
+function updItem(i,k,v){cur().items[i][k]=v;commit()}
+function addItem(){cur().items.push(item());commit()}
+function delItem(i){cur().items.splice(i,1);commit()}
+function addDesc(){cur().descuentos.push({tipo:'promo',desc:'',monto:0});commit()}
+function updDesc(i,k,v){cur().descuentos[i][k]=v;commit()}
+function delDesc(i){cur().descuentos.splice(i,1);commit()}
+function addPago(){const t=cur();t.pagos.forEach(p=>p.auto=false);t.pagos.push({forma:'Efectivo',tarjeta:'',monto:0});commit()}
+function updPago(i,k,v,manual){const p=cur().pagos[i];p[k]=v;if(manual)p.auto=false;commit()}
+function delPago(i){cur().pagos.splice(i,1);commit()}
+function cuadrar(){const t=cur(),c=calc(t);if(!t.pagos.length)t.pagos.push({forma:cfg.pago,tarjeta:'',monto:0});const otros=t.pagos.slice(0,-1).reduce((s,p)=>s+(+p.monto||0),0);t.pagos[t.pagos.length-1].monto=r2(c.total-otros);commit()}
+
+/* ===== Acciones ===== */
+function nuevo(f){const t=nuevoTicket(f);tickets.push(t);save();sel(t.id);toast('Ticket '+t.folio+' creado')}
+function duplicar(){const t=cur();if(!t)return toast('Selecciona un ticket');const n=JSON.parse(JSON.stringify(t));n.id=uid();n.folio=sigFolio();n.creado=Date.now();tickets.push(n);save();sel(n.id);toast('Duplicado como '+n.folio)}
+function eliminar(){const t=cur();if(!t)return;if(!confirm('¿Eliminar el ticket '+t.folio+'?'))return;tickets=tickets.filter(x=>x.id!==t.id);save();selId=null;renderList();renderEditor();renderPreview()}
+function setFormato(f){if(!cur())return toast('Selecciona un ticket');upd('formato',f)}
+function zoom(d){cfg.zoom=Math.min(1.6,Math.max(.6,r2(cfg.zoom+d)));ls.set(KCFG,cfg);renderPreview()}
+
+/* ===== Vista previa del ticket ===== */
+function htmlTicket(t){
+  const c=calc(t);
+  const cab=`<div class="stamp">REGISTRO PERSONAL DE COMPRA</div>
+    <div class="c b">${esc(cfg.titular)}</div>
+    ${t.comercio?`<div class="c">Lugar de compra: ${esc(t.comercio)}</div>`:''}
+    ${t.sucursal?`<div class="c">${esc(t.sucursal)}</div>`:''}`;
+  const legal=`<div class="legal">Registro personal elaborado por el titular con fines de control de gastos.<br>No es un comprobante emitido por el comercio ni tiene validez fiscal.</div>`;
+  const pagos=t.pagos.map(p=>`<div class="row"><span>${esc(p.forma).toUpperCase()}${p.tarjeta?' *'+esc(p.tarjeta):''}</span><span>${num(p.monto)}</span></div>`).join('');
+  if(t.formato==='A'){
+    const filas=c.lines.map(i=>`<tr><td>${i.kg?(+i.cant).toFixed(3):i.cant}</td><td>${esc(i.cod)}</td><td>${esc(i.desc.slice(0,16))}</td><td class="r">${num(i.pn)}</td><td class="r">${i.pu<+i.pn?num(i.pu):''}</td><td class="r">${num(i.imp)}</td></tr>`).join('');
+    const descs=t.descuentos.map(d=>`<tr><td colspan="5">${esc(d.desc||({promo:'PROMOCION',cupon:'CUPON',puntos:'PAGO CON PUNTOS'})[d.tipo])}</td><td class="r">-${num(Math.abs(d.monto))}</td></tr>`).join('');
+    return`<div class="ticket A">${cab}
+      <div class="hr"></div>
+      <div class="row"><span>${fechaMX(t.fecha)} ${esc(t.hora)}</span><span>Folio ${esc(t.folio)}</span></div>
+      <div class="hr"></div>
+      <table><tr><th>CANT</th><th>CÓD</th><th>ARTÍCULO</th><th class="r">NORMAL</th><th class="r">PROMO</th><th class="r">TOTAL</th></tr>${filas}${descs}</table>
+      <div class="hr"></div>
+      ${c.iva?`<div class="row"><span>IMPUESTO (IVA ${t.ivaIncluido?'incl.':''}):</span><span>${num(c.iva)}</span></div>`:''}
+      <div class="row big"><span>TOTAL</span><span>${num(c.total)}</span></div>
+      ${pagos}
+      <div>Artículos ${c.unidades}</div>
+      ${c.ahorro>0?`<div class="box"><div class="c b">AHORRO EN ESTA COMPRA</div>
+        ${c.rebajas?`<div class="row"><span>En rebajas y descuentos</span><span>-${num(c.rebajas+c.porTipo.cupon)}</span></div>`:c.porTipo.cupon?`<div class="row"><span>En cupones</span><span>-${num(c.porTipo.cupon)}</span></div>`:''}
+        ${c.porTipo.promo?`<div class="row"><span>En promociones / combos</span><span>-${num(c.porTipo.promo)}</span></div>`:''}
+        ${c.porTipo.puntos?`<div class="row"><span>En canje de puntos</span><span>-${num(c.porTipo.puntos)}</span></div>`:''}
+        <div class="hr"></div><div class="row b"><span>AHORRO TOTAL ${c.pct}%</span><span>${money(-c.ahorro)}</span></div></div>`:''}
+      ${t.puntos?`<div class="box"><div class="row"><span>Puntos ganados</span><span>${t.puntos}</span></div>${t.saldoPuntos!==''&&t.saldoPuntos!=null?`<div class="row"><span>Saldo de puntos</span><span>${esc(t.saldoPuntos)}</span></div>`:''}</div>`:''}
+      ${cfg.pie?`<div class="c" style="margin-top:6px">${esc(cfg.pie)}</div>`:''}
+      ${legal}</div>`;
+  }
+  // Formato B · compacto
+  const filas=c.lines.map(i=>{
+    const multi=(!i.kg&&+i.cant>1)?`<tr><td colspan="3">${i.cant} @ ${money(i.pu)}</td></tr>`:i.kg?`<tr><td colspan="3">${(+i.cant).toFixed(3)} kg @ ${money(i.pu)}</td></tr>`:'';
+    return multi+`<tr><td style="width:24%">${esc(i.cod)}</td><td>${esc(i.desc)}</td><td class="r" style="white-space:nowrap">${money(i.imp)}${i.iva?' A':''}</td></tr>`}).join('');
+  const descs=t.descuentos.map(d=>`<tr><td></td><td>${esc(d.desc||({promo:'Promoción',cupon:'Cupón de descuento',puntos:'Pago con puntos'})[d.tipo])}</td><td class="r">-${money(Math.abs(d.monto)).slice(1)}</td></tr>`).join('');
+  const pagosB=t.pagos.map(p=>`<div class="row"><span>${esc(p.forma).toUpperCase()}</span><span>${money(p.monto)}</span></div>`).join('');
+  const detPagos=t.pagos.map(p=>`<div>PAGO: ${money(p.monto)}<br>Tarjeta: ${p.tarjeta?'XXXX-'+esc(p.tarjeta):'NA'}</div><div style="height:4px"></div>`).join('');
+  return`<div class="ticket B">${cab}
+    <div style="margin-top:6px">${fechaMX(t.fecha)} ${esc(t.hora)}<br>Folio: ${esc(t.folio)}</div>
+    <table style="margin-top:6px"><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th class="r">PRECIO</th></tr>${filas}${descs}</table>
+    <div style="height:6px"></div>
+    <div class="row"><span>Sub Total:</span><span>${money(c.sub)}</span></div>
+    <div class="row"><span>Descuento:</span><span>${money(c.desc)}</span></div>
+    ${!t.ivaIncluido?`<div class="row"><span>IVA ${cfg.iva}%:</span><span>${money(c.iva)}</span></div>`:''}
+    <div class="hr2"></div>
+    <div class="row b"><span>Total:</span><span>${money(c.total)}</span></div>
+    <div style="margin-top:6px">Pagos:</div>${pagosB}
+    ${t.ivaIncluido&&c.iva?`<div class="row" style="margin-top:6px"><span>IVA ${cfg.iva}% (incluido)</span><span>${money(c.iva)}</span></div>`:''}
+    <div style="margin-top:6px">${detPagos}</div>
+    <div>Artículos ${c.unidades}</div>
+    ${cfg.pie?`<div class="c" style="margin-top:6px">${esc(cfg.pie)}</div>`:''}
+    ${legal}</div>`;
+}
+function renderPreview(){
+  const t=cur();$('#zoomLbl').textContent=Math.round(cfg.zoom*100)+'%';
+  $('#pv').innerHTML=t?htmlTicket(t):'<div class="empty">Sin ticket seleccionado</div>';
+  const tk=$('#pv .ticket');if(tk)tk.style.transform=`scale(${cfg.zoom})`;
+}
+function imprimir(){if(!cur())return toast('Selecciona un ticket');window.print()}
+function imprimirFiltro(){
+  const L=filtrados();if(!L.length)return toast('No hay tickets en la lista');
+  $('#pv').innerHTML=L.map(htmlTicket).join('');window.print();setTimeout(renderPreview,300);
+}
+
+/* ===== Datos ===== */
+function descargar(nombre,contenido,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([contenido],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const hoyStr=()=>new Date().toISOString().slice(0,10);
+function exportJSON(){descargar(`Tickets_Personales_${hoyStr()}.json`,JSON.stringify({app:'Tickets Personales',version:1,cfg,tickets},null,2),'application/json')}
+function importJSON(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);const arr=Array.isArray(d)?d:d.tickets;if(!Array.isArray(arr))throw 0;
+    const modo=tickets.length?confirm('Aceptar = agregar a los tickets actuales\nCancelar = reemplazar todos'):false;
+    const ids=new Set(tickets.map(t=>t.id));
+    tickets=modo?tickets.concat(arr.filter(t=>!ids.has(t.id))):arr;save();selId=null;renderAll();toast(arr.length+' ticket(s) importados')}
+    catch(e){toast('El archivo no es un respaldo válido')}inp.value=''};
+  rd.readAsText(f);
+}
+function csvCell(v){v=String(v??'');return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(tipo){
+  const L=filtrados();let rows;
+  if(tipo==='tickets'){rows=[['Folio','Fecha','Hora','Lugar','Sucursal','Formato','Subtotal','Descuentos','IVA','Total','Ahorro','Articulos','Pagos','Puntos','Notas']];
+    L.forEach(t=>{const c=calc(t);rows.push([t.folio,t.fecha,t.hora,t.comercio,t.sucursal,t.formato,c.sub,c.desc,c.iva,c.total,c.ahorro,c.unidades,t.pagos.map(p=>p.forma+(p.tarjeta?' *'+p.tarjeta:'')+' '+p.monto).join(' | '),t.puntos,t.notas])})}
+  else{rows=[['Folio','Fecha','Lugar','Cantidad','Kg','Codigo','Descripcion','Precio normal','Precio promo','Importe','IVA']];
+    L.forEach(t=>calc(t).lines.forEach(i=>rows.push([t.folio,t.fecha,t.comercio,i.cant,i.kg?'Si':'No',i.cod,i.desc,i.pn,i.pp,i.imp,i.iva?'Si':'No'])))}
+  descargar(`Tickets_${tipo}_${hoyStr()}.csv`,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv');
+}
+function borrarTodo(){if(!confirm('¿Borrar TODOS los tickets? Haz un respaldo antes.'))return;tickets=[];save();selId=null;cerrarConfig();renderAll()}
+
+/* Ejemplos: algunas compras del estado de cuenta EC-0002 */
+function cargarEjemplos(){
+  const I=(cant,cod,desc,pn,pp='',iva=false,kg=false)=>({cant,kg,cod,desc,pn,pp,iva});
+  const mk=(o)=>Object.assign(nuevoTicket(o.formato),o,{id:uid()});
+  const ej=[
+    mk({formato:'A',fecha:'2026-11-01',hora:'20:13',comercio:'Soriana',sucursal:'Aguascalientes Universidad',ivaIncluido:true,
+      items:[I(2,'802','BARRAS DE COCO 280G',41,37),I(1,'298','ESPONJA ABRASIVIDAD',10,'',true),I(1,'274','ESPONJA NO RAYA VIR',10,'',true),I(1,'045','FIDEO SATORU FRIJOL',48.9),I(1.22,'203','PLATANO KG',23.9,'',false,true)],
+      descuentos:[],pagos:[{forma:'Tarjeta de crédito',tarjeta:'6492',monto:172.06}],puntos:21,saldoPuntos:'21',notas:'Ejemplo EC-0002'}),
+    mk({formato:'A',fecha:'2026-11-11',hora:'21:09',comercio:'Soriana',sucursal:'Aguascalientes Universidad',ivaIncluido:true,
+      items:[I(2,'802','BARRAS DE COCO 280G',41,37),I(1,'097','HUEVO BLANCO PAQ 18',47),I(2,'602','PAN BIMBO HAMBURGUE',61),I(1,'005','PL FERMENTADO YAKUL',40)],
+      descuentos:[{tipo:'promo',desc:'2DO AL 50% EN BOLLERIA',monto:30.5}],pagos:[{forma:'Tarjeta de crédito',tarjeta:'6470',monto:252.5}],puntos:31,saldoPuntos:'110',notas:'Ejemplo EC-0002'}),
+    mk({formato:'A',fecha:'2026-10-21',hora:'21:44',comercio:'Soriana',sucursal:'Aguascalientes Universidad',ivaIncluido:true,
+      items:[I(1,'175','ARROZ SUPER EXTRA V',18),I(2,'904','JUGO JUMEX MANGO 12',6.6),I(2,'722','LECHE CONDENSADA LA',32.9,23.9),I(2,'367','LECHE EVAP CARNATIO',27.5),I(1,'061','PAN BARRA INTEGRAL',54.9),I(2,'284','VELA GARDENIA IND',12.9,'',true)],
+      descuentos:[{tipo:'puntos',desc:'PAGO CON PUNTOS JUGO',monto:13.2},{tipo:'puntos',desc:'PAGO CON PUNTOS VELA',monto:12.9}],pagos:[{forma:'Tarjeta de crédito',tarjeta:'6492',monto:188.6}],puntos:23,saldoPuntos:'78',notas:'Ejemplo EC-0002'}),
+    mk({formato:'B',fecha:'2026-11-22',hora:'14:48',comercio:'Costco',sucursal:'Aguascalientes',ivaIncluido:false,
+      items:[I(1,'1796288','JUEGO DE CAMA KING',1378.44,'',true),I(1,'703123','BATA PARA DAMA',387.06,'',true)],
+      descuentos:[],pagos:[{forma:'Tarjeta de crédito',tarjeta:'0499',monto:2048}],puntos:0,notas:'Ejemplo EC-0002'}),
+    mk({formato:'B',fecha:'2026-09-21',hora:'20:44',comercio:'Costco',sucursal:'Aguascalientes',ivaIncluido:false,
+      items:[I(1,'557885','RICE KRISP 40/22 G',175),I(1,'580476','LATE JULY ORG 680G',162.04),I(2,'1853307','MAGICSPOON BAR560G',182.41),I(1,'18473','NUEZ PECANA 908 G',269),I(1,'659432','LALA 100 LOW CARB',439),I(1,'692157','LALA 100 SEMI',439),I(1,'638212','HUEVO GALLINA LIBR',269)],
+      descuentos:[],pagos:[{forma:'Monedero / recompensa',tarjeta:'1509',monto:235.32},{forma:'Tarjeta de crédito',tarjeta:'6492',monto:1000},{forma:'Efectivo',tarjeta:'',monto:1038.9}],puntos:0,notas:'Ejemplo EC-0002 · pago dividido'})
+  ];
+  ej.forEach(t=>{t.folio=sigFolio();tickets.push(t)});save();sel(ej[0].id);toast(ej.length+' ejemplos cargados');
+}
+
+/* ===== Configuración y tema ===== */
+const TEMAS={azul:'#2563eb',verde:'#059669',vino:'#9f1239',ambar:'#b45309',grafito:'#374151'};
+function aplicarTema(){
+  document.body.className='';if(cfg.oscuro)document.body.classList.add('dark');if(cfg.tema!=='azul')document.body.classList.add('t-'+cfg.tema);
+  $('#themeBtn').textContent=cfg.oscuro?'☀️':'🌙';
+}
+$('#themeBtn').onclick=()=>{cfg.oscuro=!cfg.oscuro;ls.set(KCFG,cfg);aplicarTema()};
+let temaTmp;
+function abrirConfig(){
+  temaTmp=cfg.tema;
+  $('#cfgTitular').value=cfg.titular;$('#cfgCiudad').value=cfg.ciudad;$('#cfgFormato').value=cfg.formato;$('#cfgIva').value=cfg.iva;$('#cfgPago').value=cfg.pago;$('#cfgTarjeta').value=cfg.tarjeta;$('#cfgPie').value=cfg.pie;
+  $('#themes').innerHTML=Object.entries(TEMAS).map(([k,v])=>`<div class="sw ${k===temaTmp?'on':''}" style="background:${v}" title="${k}" onclick="temaTmp='${k}';document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.title==='${k}'))"></div>`).join('');
+  $('#cfgModal').classList.add('on');
+}
+function cerrarConfig(){$('#cfgModal').classList.remove('on')}
+function guardarConfig(){
+  Object.assign(cfg,{titular:$('#cfgTitular').value.trim().toUpperCase(),ciudad:$('#cfgCiudad').value.trim(),formato:$('#cfgFormato').value,iva:+$('#cfgIva').value||0,pago:$('#cfgPago').value,tarjeta:$('#cfgTarjeta').value.replace(/\D/g,'').slice(0,4),pie:$('#cfgPie').value,tema:temaTmp});
+  ls.set(KCFG,cfg);aplicarTema();cerrarConfig();renderAll();toast('Configuración guardada');
+}
+$('#cfgModal').addEventListener('click',e=>{if(e.target.id==='cfgModal')cerrarConfig()});
+
+/* ===== Cinta ===== */
+document.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.rtab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.rbody').forEach(x=>x.hidden=x.dataset.body!==b.dataset.tab);
+  if(b.dataset.tab==='config')abrirConfig();
+});
+
+/* ===== Notas ===== */
+function toggleNotes(){$('#notesPop').classList.toggle('on')}
+$('#notesBtn').onclick=toggleNotes;
+$('#notesTxt').value=ls.get(KNOTES,'');
+$('#notesTxt').oninput=e=>ls.set(KNOTES,e.target.value);
+
+/* ===== Arranque ===== */
+function renderAll(){renderList();renderEditor();renderPreview()}
+aplicarTema();
+if(tickets.length)selId=filtrados()[0]?.id||null;
+renderAll();
+</script>
+</body>
+</html>
