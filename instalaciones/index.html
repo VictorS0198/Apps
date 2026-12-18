@@ -1561,7 +1561,7 @@ window.MI_APP={
    {t:'Respaldo en CSV (.csv)',s:'Una fila por elemento',i:'sheet',f:function(){exportAll('csv')}}
   ]})(),
  css:MI_C.phoneCss,
- temaApp:MI_C.tema({vars:{'--bg':'bg','--panel':'sf','--card':'sf','--card2':'sf2','--input':'sf','--line':'ln','--text':'tx','--muted':'mu'},attr:'data-theme'}),
+ temaApp:MI_C.tema({vars:{'--bg':'bg','--panel':'sf','--card':'sf','--card2':'sf2','--input':'sf','--line':'ln','--text':'tx','--muted':'mu'},redraw:function(d){if((effTheme()==='dark')!==d){S.config.theme=d?'dark':'light';save();applyTheme()}}}),
  temaNativo:function(d){if((effTheme()==='dark')!==d){S.config.theme=d?'dark':'light';save();applyTheme()}}
 };</script>
 <script id="mi-ui">/* ==== Estándar UI de apps v1 ====
