@@ -2138,15 +2138,37 @@ initAll();
   if(cfg.attr){var r=cfg.attrEl==='body'?document.body:document.documentElement,val=d?(cfg.dark||'dark'):(cfg.light||'light');if(r.getAttribute(cfg.attr)!==val)r.setAttribute(cfg.attr,val)}
   if(cfg.cls){document.body.classList.toggle(cfg.cls,!!d)}
   if(cfg.redraw)try{cfg.redraw(d)}catch(e){}}}
+,
+ soloNombreCss:'#mi-bar .mi-nm small{display:none}',
+ latCss:'html:not(.mi-lat-off) body{padding-left:216px!important}'
+ +'#mi-side{position:fixed;left:0;top:var(--mi-top);bottom:0;width:216px;overflow:auto;box-sizing:border-box;padding:10px 8px;background:var(--mi-sf);border-right:1px solid var(--mi-ln);z-index:8500;display:flex;flex-direction:column;gap:2px;font:600 calc(var(--mi-fs) + 1px)/1.2 var(--mi-font);color:var(--mi-tx)}'
+ +'html.mi-lat-off #mi-side{display:none}'
+ +'#mi-side>*{display:flex!important;flex-direction:column!important;gap:2px!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;width:100%!important;max-width:none!important;background:none!important;box-shadow:none!important;position:static!important;height:auto!important;min-height:0!important;transform:none!important}'
+ +'#mi-side :is(a,button){display:flex!important;align-items:center;gap:8px;width:100%!important;justify-content:flex-start!important;text-align:left!important;padding:9px 12px!important;margin:0!important;border:0!important;border-radius:var(--mi-rad)!important;background:transparent!important;color:var(--mi-tx)!important;font:inherit!important;box-shadow:none!important;white-space:normal;cursor:pointer;min-height:0!important;height:auto!important;text-decoration:none!important;opacity:1!important}'
+ +'#mi-side :is(a,button):hover{background:var(--mi-sf2)!important}'
+ +'#mi-side :is(a,button):is(.on,.active,.act,.sel,[aria-selected=true],[aria-current=page],[aria-current=true],[aria-pressed=true]){background:var(--mi-acc)!important;color:var(--mi-acctx)!important}'
+ +'#mi-side :is(.grp,.group,.sep,span.grp){padding:12px 12px 4px!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mi-mu);background:none!important;border:0!important}'
+ +'@media(max-width:760px){html:not(.mi-lat-off) body{padding-left:0!important}#mi-side{z-index:8900;box-shadow:6px 0 24px rgba(0,0,0,.25)}}',
+ lateral:function(cfg){
+  var A=window.MI_APP,key='mi-lat:'+A.id,side=document.createElement('aside');side.id='mi-side';side.setAttribute('aria-label','Secciones');
+  (cfg.sel||[]).forEach(function(s){var e=document.querySelector(s);if(e)side.appendChild(e)});
+  document.body.appendChild(side);
+  var v=null;try{v=localStorage.getItem(key)}catch(e){}
+  MI_C.setLat(v===null?innerWidth<=760:v==='0'?true:false,true);
+  side.addEventListener('click',function(e){if(innerWidth<=760&&e.target.closest('a,button'))MI_C.setLat(true,true)});
+ },
+ setLat:function(off,nosave){document.documentElement.classList.toggle('mi-lat-off',off);var b=document.querySelector('#mi-bar [data-k=panel]');if(b)b.classList.toggle('on',!off);if(!nosave)try{localStorage.setItem('mi-lat:'+window.MI_APP.id,off?'0':'1')}catch(e){};try{window.dispatchEvent(new Event('resize'))}catch(e){}},
+ togLat:function(){MI_C.setLat(!document.documentElement.classList.contains('mi-lat-off'))}
 };
 
 window.MI_APP={
  id:'carta-cromatica',nombre:'Carta Cromática',sub:'Color para arquitectura y diseño',hub:'../index.html',
+ lateral:{sel:['#tabs']},
  slots:{proy:1,nuevo:1},
  proy:function(){location.hash='#especificacion';setTimeout(function(){var s=document.getElementById('spProj');if(s)s.focus()},300)},
  nuevo:function(){location.hash='#especificacion';document.getElementById('spNew').click()},
  nuevoTit:'Nuevo proyecto de acabados',
- ocultar:'.backapp',
+ ocultar:'.backapp,header.top .brand',
  exportar:[
   {h:'Cuadro de acabados'},
   {t:'Excel (.xlsx)',s:'Cuadro de acabados y lista de compra, con muestras pintadas',i:'sheet',f:'#spXlsx'},
@@ -2162,7 +2184,8 @@ window.MI_APP={
  css:'header.top{top:var(--mi-top)!important}'+MI_C.phoneCss,
  temaApp:MI_C.tema({vars:{'--bg':'bg','--surface':'sf','--surface2':'sf2','--line':'ln','--ink':'tx','--muted':'mu','--accent':'acc','--accent-ink':'acctx'},attr:'data-theme'}),
  temaNativo:function(){}
-};</script>
+};
+(function(a){if(!a.nombreEl&&!a.keepSub){a.sub=a.nombre;a.css=(a.css||"")+MI_C.soloNombreCss}if(a.lateral){a.slots=Object.assign({},a.slots,{panel:1});a.panel={toggle:MI_C.togLat};a.css=(a.css||"")+MI_C.latCss;var l=a.listo;a.listo=function(k){MI_C.lateral(a.lateral);if(l)l(k)}}})(window.MI_APP);</script>
 <script id="mi-ui">/* ==== Estándar UI de apps v1 ====
    Barra estándar, Mis proyectos, ＋ Nuevo, Exportar como, Ajustes, tema, Presentar / Pantalla completa,
    panel lateral, burbuja de Notas y desenfoque + transición en todas las ventanas.
