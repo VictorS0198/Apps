@@ -826,7 +826,7 @@ window.MI_APP={
   {t:'Respaldo completo (.json)',s:'Tickets y configuración',i:'zip',f:function(){exportJSON()}}
  ],
  css:'body{min-height:0}'+MI_C.phoneCss,
- temaApp:MI_C.tema({el:'body',vars:{'--bg':'bg','--panel':'sf','--panel2':'sf2','--line':'ln','--text':'tx','--muted':'mu','--accent':'acc'}}),
+ temaApp:MI_C.tema({el:'body',vars:{'--bg':'bg','--panel':'sf','--panel2':'sf2','--line':'ln','--text':'tx','--muted':'mu','--accent':'acc'},redraw:function(d){if(!!cfg.oscuro!==d){cfg.oscuro=d;ls.set(KCFG,cfg);aplicarTema()}}}),
  temaNativo:function(d){if(!!cfg.oscuro!==d){cfg.oscuro=d;ls.set(KCFG,cfg);aplicarTema()}}
 };</script>
 <script id="mi-ui">/* ==== Estándar UI de apps v1 ====
