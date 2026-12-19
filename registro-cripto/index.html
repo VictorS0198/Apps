@@ -652,9 +652,9 @@ svg.heat{width:100%;height:auto;display:block}
 <div id="w6" hidden><div id="v6"></div><section class="card" id="bk6"></section></div>
 <div id="w7" hidden><div id="v7"></div><section class="card" id="bk7"></section></div>
 <div id="w8" hidden><div id="v8"></div><section class="card" id="bk8"></section></div>
-<div id="w9" hidden><div id="v9"></div></div>
-<div id="w10" hidden><div id="v10"></div></div>
-<div id="w11" hidden><div id="v11"></div></div>
+<div id="w9" hidden><div id="v9"></div><section class="card" id="bk9"></section></div>
+<div id="w10" hidden><div id="v10"></div><section class="card" id="bk10"></section></div>
+<div id="w11" hidden><div id="v11"></div><section class="card" id="bk11"></section></div>
 <p class="mu" style="margin:6px 0 0">Los datos viven en este navegador: descarga seguido el respaldo general (arriba a la derecha). Precios, tipo de cambio, íconos y Excel requieren internet.</p>
 </main>
 <div id="printArea"></div>
@@ -2509,10 +2509,13 @@ function bkInfo(){
  el.textContent='Último respaldo completo: '+fmtDT(d)+(days>=7?' (hace '+days+' días)':'');
  el.style.color=days>=7?'var(--amb)':'';
 }
+/* ajustes menores que también viajan en el respaldo (Decisiones, simulador, opciones de reporte, vistas) */
+var EXTRA_KEYS=['decb','sim','rpopts','rpcharts','sumchart','cycui','taborder','fsscreen','hrange','brk'];
+function extraBackup(){var o={};EXTRA_KEYS.forEach(function(k){try{var v=localStorage.getItem('registro-cripto.'+k);if(v!=null)o[k]=v}catch(e){}});return o}
 function fullBackup(){
  return{app:'registro-actividad',version:1,generado:new Date().toISOString(),
   movimientos:M,tenencias:H,brokers:FEES,monedas:COINS,tipoCambio:FX,
-  ajustes:{tema:theme,fondoActivo:wmOn,modoFondo:bgMode,fondoFijo:bgFixed},fondos:backgrounds,reportes:REPORTS,aportaciones:FLW,estadosCuenta:LED,dashboard:DASH,historial:HIST,preferencias:PREF,alertas:AL,ajustes_saldo:ADJ,perfil:(function(){try{return localStorage.getItem(KLOGO)||''}catch(e){return ''}})()};
+  ajustes:{tema:theme,fondoActivo:wmOn,modoFondo:bgMode,fondoFijo:bgFixed},fondos:backgrounds,reportes:REPORTS,aportaciones:FLW,estadosCuenta:LED,dashboard:DASH,historial:HIST,preferencias:PREF,alertas:AL,ajustes_saldo:ADJ,perfil:(function(){try{return localStorage.getItem(KLOGO)||''}catch(e){return ''}})(),extras:extraBackup()};
 }
 function markBackup(){try{localStorage.setItem(KLAST,String(Date.now()))}catch(e){}bkInfo()}
 /* --- exportar todo: los tres formatos llevan exactamente lo mismo --- */
@@ -2582,7 +2585,7 @@ function restoreFromObject(d){
    if(a.fondoActivo!=null)set(KWM,a.fondoActivo?'1':'0');
    if(a.modoFondo)set(KBGMODE,a.modoFondo);
    set(KBGFIXED,a.fondoFijo||'');
-   set(KBG,d.fondos||{});set(KREP,d.reportes||[]);if(Array.isArray(d.aportaciones))set(KFLOW,d.aportaciones);if(d.estadosCuenta&&d.estadosCuenta.trades)set(KLED,d.estadosCuenta);if(d.dashboard&&d.dashboard.items)set(KDASH,d.dashboard);if(Array.isArray(d.historial))set(KHIST,d.historial);if(d.preferencias)set(KPREF,d.preferencias);if(d.alertas&&d.alertas.rules)set(KALR,d.alertas);if(Array.isArray(d.ajustes_saldo))set(KADJ,d.ajustes_saldo);if(d.perfil)set(KLOGO,d.perfil);
+   set(KBG,d.fondos||{});set(KREP,d.reportes||[]);if(Array.isArray(d.aportaciones))set(KFLOW,d.aportaciones);if(d.estadosCuenta&&d.estadosCuenta.trades)set(KLED,d.estadosCuenta);if(d.dashboard&&d.dashboard.items)set(KDASH,d.dashboard);if(Array.isArray(d.historial))set(KHIST,d.historial);if(d.preferencias)set(KPREF,d.preferencias);if(d.alertas&&d.alertas.rules)set(KALR,d.alertas);if(Array.isArray(d.ajustes_saldo))set(KADJ,d.ajustes_saldo);if(d.perfil)set(KLOGO,d.perfil);if(d.extras&&typeof d.extras=='object')EXTRA_KEYS.forEach(function(k){if(typeof d.extras[k]=='string')localStorage.setItem('registro-cripto.'+k,d.extras[k])});
    location.reload();
   }catch(err){alert('No se pudo restaurar: el almacenamiento del navegador está lleno o bloqueado.')}
  }
@@ -3357,15 +3360,21 @@ var BKDEF={
  5:{t:'Configuración',d:'Tema, fondo y las imágenes de fondo por moneda. Importar reemplaza la configuración actual.',ex:['json'],im:['json']},
  6:{t:'Mercado',d:'Foto de la tabla de mercado en este momento (los precios son en vivo, por eso no se importa).',ex:['csv','xlsx'],im:[]},
  7:{t:'Dashboard',d:'Tus tenencias y saldos (y, en Excel, también entradas, efectivo y detalle por broker). Importar reemplaza las tenencias y saldos.',ex:['xlsx','json'],im:['xlsx','json']},
+ 9:{t:'Brokers',d:'Esta pestaña se calcula con tus movimientos, tenencias y estados de cuenta, así que se restaura con el respaldo de toda la app.',ex:[],im:[]},
+ 10:{t:'Decisiones',d:'Tus widgets, el simulador y sus ajustes viajan dentro del respaldo de toda la app.',ex:[],im:[]},
+ 11:{t:'Alertas',d:'Tus reglas de alerta, monedas vigiladas y bitácora viajan dentro del respaldo de toda la app.',ex:[],im:[]},
  8:{t:'Reportes',d:'El historial de reportes, con el contenido de cada uno. Importar agrega los que no existan.',ex:['csv','json'],im:['json']}
 };
 var FL={csv:'CSV',xlsx:'Excel',json:'JSON'},ACC={csv:'.csv',xlsx:'.xlsx,.xls',json:'.json'};
 function renderBkCards(){
  Object.keys(BKDEF).forEach(function(k){
   var d=BKDEF[k],el=$('#bk'+k);if(!el)return;
-  el.innerHTML='<h2>Respaldo de esta pestaña: '+d.t+'</h2><p class="mu" style="margin:0 0 8px">'+d.d+'</p><div class="row">'+
+  el.innerHTML='<h2>Respaldo de esta pestaña: '+d.t+'</h2><p class="mu" style="margin:0 0 8px">'+d.d+'</p>'+((d.ex.length||d.im.length)?'<div class="row">':'<div class="row" style="display:none">')+
    d.ex.map(function(f){return '<button type="button" data-bk="'+k+':'+f+'">Exportar '+FL[f]+'</button>'}).join('')+
-   d.im.map(function(f){return '<label style="margin:0"><input type="file" accept="'+ACC[f]+'" data-bki="'+k+':'+f+'" style="display:none"><span class="mu" style="cursor:pointer;text-decoration:underline">Importar '+FL[f]+'</span></label>'}).join('')+'</div>';
+   d.im.map(function(f){return '<label style="margin:0"><input type="file" accept="'+ACC[f]+'" data-bki="'+k+':'+f+'" style="display:none"><span class="mu" style="cursor:pointer;text-decoration:underline">Importar '+FL[f]+'</span></label>'}).join('')+'</div>'+
+   '<div class="row bk-todo" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)"><b>Toda la app</b><span class="mu" style="font-size:12px">movimientos, tenencias, ingresos y retiros, estados de cuenta, reportes, alertas, ajustes y configuración</span><span class="sp"></span>'+
+   '<button type="button" data-bkall="json">Exportar TODO · JSON</button><button type="button" data-bkall="xlsx">Exportar TODO · Excel</button><button type="button" data-bkall="csv">Exportar TODO · CSV</button>'+
+   '<label style="margin:0"><input type="file" accept=".json,application/json,.xlsx,.xls,.csv,text/csv" data-bkallimp="1" style="display:none"><span class="mu" style="cursor:pointer;text-decoration:underline">Importar TODO</span></label></div>';
  });
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bk]');if(b){var fn=BKX[b.getAttribute('data-bk')];if(fn)fn()}});
@@ -3382,7 +3391,8 @@ function bkAllHtml(){
    '<li><b>'+F0.length+' ingresos y retiros</b> de dinero</li>'+
    '<li><b>Estados de cuenta</b> de los brokers ('+n(nTr,0)+' registros)</li>'+
    '<li><b>Catálogos</b>: '+Object.keys(FEES).length+' brokers con sus comisiones y '+COINS.length+' monedas</li>'+
-   '<li><b>Reportes</b> generados ('+REPORTS.length+') y configuración (tema y fondos)</li></ul>'+
+   '<li><b>Reportes</b> generados ('+REPORTS.length+') y configuración (tema y fondos)</li>'+
+   '<li><b>Alertas</b>, ajustes de saldo, perfil, y tus preferencias de Decisiones, simulador, reportes y vistas</li></ul>'+
    '<div class="bkfmts">'+fmt('json','JSON','Respaldo exacto y ligero')+fmt('xlsx','Excel','Hojas legibles + hoja «Respaldo»')+fmt('csv','CSV','Un archivo, una fila por registro')+'</div>'+
    '<p class="mu" id="bkInfo" style="margin:10px 0 0;font-size:12px"></p></section>'+
   '<section class="bkpane"><h3><span class="bknum">2</span>Importar todo</h3><p class="mu">Carga un archivo exportado aquí, en <b>cualquiera de los tres formatos</b>, y recupera lo mismo que se exportó:</p><ul>'+
