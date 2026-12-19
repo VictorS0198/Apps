@@ -136,6 +136,17 @@ button.sm,.lbtn{padding:5px 9px;font-size:13px}
 .chartbox{border:1px solid var(--ln);border-radius:8px;padding:8px}
 .chartbox h3{font-size:13px;margin:0 0 4px;color:var(--mu);font-weight:500}
 .chipbtn{padding:3px 10px;border-radius:14px;font-size:12px}
+.ms-bar{position:sticky;bottom:10px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;padding:10px 14px;background:var(--sf);border:1px solid var(--buy);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ms-bar[hidden]{display:none}
+.ms-chk{width:18px;height:18px;flex:0 0 auto;accent-color:var(--buy);cursor:pointer}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.ms-grid label{margin:0}
+.ms-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.ms-tbl th,.ms-tbl td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--ln)}
+.ms-tbl th:first-child,.ms-tbl td:first-child{text-align:left}
+.ms-st{padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}
+.ms-st.ok{background:var(--buy-bg);color:var(--buy)}.ms-st.warn{background:var(--amb-bg);color:var(--amb)}
+#msToast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:var(--sf);color:var(--ink);border:1px solid var(--buy);border-radius:10px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:min(560px,calc(100vw - 32px));font-size:14px}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .ovl[hidden]{display:none}
 .ovl-box{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px}
@@ -620,7 +631,7 @@ svg.heat{width:100%;height:auto;display:block}
 <div id="tab1">
 <section class="card">
 <h2>Registrar movimiento</h2>
-<div class="row banner" id="modeBanner"><span id="modeText"></span><label class="unlock" id="unlockWrap" hidden><input type="checkbox" id="unlockChk">Permitir cambiar cripto o broker</label><span class="sp"></span><button type="button" id="modeCancel" class="ghost">Cancelar</button></div>
+<div class="row banner" id="modeBanner"><span id="modeText"></span><label class="unlock" id="unlockWrap" hidden><input type="checkbox" id="unlockChk">Permitir cambiar cripto o broker</label><span class="sp"></span><button type="button" id="addInc" class="x sm" style="display:none" title="Guarda el complemento con lo que ya escribiste; quedará marcado como Incompleto hasta que lo completes">Asociar sin completar datos</button><button type="button" id="modeCancel" class="ghost">Cancelar</button></div>
 <div class="fgrid">
 <label><span class="lt">Cripto</span><select id="coin" class="req"></select></label>
 <label><span class="lt">Acción</span><select id="act"><option>VENTA</option><option>COMPRA</option></select></label>
@@ -640,7 +651,7 @@ svg.heat{width:100%;height:auto;display:block}
 <button class="p fb" id="add">Guardar movimiento</button><span class="mu fmsg s3" id="msg" role="status"></span>
 </div>
 </section>
-<div id="cycTop"></div>
+<div id="cycTop"></div><div id="msBar" class="ms-bar" hidden></div>
 <div id="v1"></div>
 <section class="card" id="bk1"></section>
 </div>
@@ -722,7 +733,7 @@ var EMBED=null;
   set(KBG,EMBED.fondos||{});if(EMBED.reportes)set('registro-cripto.reports',EMBED.reportes);
  }catch(e){}
 })();
-var HEADERS=['Folio','ID','Cripto','Accion','Moneda','MontoOriginal','TipoCambio','USD','Cantidad','Precio','TipoOrden','ComisionPct','ComisionUSD','Fecha','Plataforma','Lote'];
+var HEADERS=['Folio','ID','Cripto','Accion','Moneda','MontoOriginal','TipoCambio','USD','Cantidad','Precio','TipoOrden','ComisionPct','ComisionUSD','Fecha','Plataforma','Lote','GrupoVenta'];
 var COINS=['BTC','ETH','SNX','AVAX','CRV','LINK','BCH','DYDX','LTC','XRP','BNB','RUNE','UNI','COMP','FET','SOL','ENS','ATOM','APE'];
 var FEES={BINANCE:{maker:0.10,taker:0.10},BYBIT:{maker:0.10,taker:0.10},BINGX:{maker:0.10,taker:0.10},BITSO:{maker:0.50,taker:0.65}};
 var ACTION_OTYPE={VENTA:'taker',COMPRA:'maker'}; /* supuesto: venta=orden rápida (taker), compra=orden límite (maker); ajustable en el código si prefieres al revés */
@@ -1120,7 +1131,7 @@ function setFormLock(on){
 }
 var formLocked=false;
 function showBanner(text){$('#modeBanner').style.display='flex';$('#modeText').textContent=text}
-function hideBanner(){$('#modeBanner').style.display='none';setFormLock(false)}
+function hideBanner(){$('#modeBanner').style.display='none';setFormLock(false);var _ai=$('#addInc');if(_ai)_ai.style.display='none'}
 function clearFormFields(){
  renderCoinSelect('');$('#act').value='VENTA';['amt','qty','price'].forEach(function(k){$('#'+k).value=''});renderPlatSelect('');$('#time').value=now();timeTouched=false;
  $('#pricebox').innerHTML='';$('#pmsg').textContent='';updateFeeDisplay();validateForm();refreshBackground();
@@ -1130,7 +1141,7 @@ $('#modeCancel').onclick=function(){resetFormMode();clearFormFields()};
 function startComplement(o){
  pendingCiclo=o.id;editingId=null;pendingLote=(o.action=='COMPRA'&&o.qty>0&&o.price>0)?('M'+o.id):null;
  renderCoinSelect(o.coin);$('#act').value=o.action=='VENTA'?'COMPRA':'VENTA';renderPlatSelect(o.plat||'');
- showBanner((o.action=='VENTA'?'Recompra de ':'Venta de ')+folio(o.id)+' ('+o.coin+' · '+(o.plat||'—')+')');setFormLock(true);$('#add').textContent='Guardar movimiento';
+ showBanner((o.action=='VENTA'?'Recompra de ':'Venta de ')+folio(o.id)+' ('+o.coin+' · '+(o.plat||'—')+')');setFormLock(true);$('#addInc').style.display='';$('#add').textContent='Guardar movimiento';
  updateFeeDisplay();validateForm();refreshBackground();setTab(1);window.scrollTo({top:0,behavior:'smooth'});$('#qty').focus();
 }
 function startEdit(m){
@@ -1279,7 +1290,7 @@ function cycTopHtml(cs){
   '<input type="search" data-cyf="q" class="cyc-q" placeholder="Buscar folio, moneda o broker" value="'+esc(CYU.q||'')+'">'+
   (CYU.type||CYU.coin||CYU.plat||CYU.opp||CYU.q||CYU.pl?'<button type="button" class="sm x" data-cyclear="1">Quitar filtros</button>':'')+'</div>'));
  return '<div class="card cyc-top"><div class="row"><h2 style="margin:0">Ciclos</h2><span class="sp"></span>'+
-  '<button type="button" class="sm" data-cydash="1">'+(CYU.dash?'Ocultar resumen':'Mostrar resumen')+'</button>'+(CYU.dash?'<button type="button" class="sm" data-cycfg="1">'+(CYU.cfg?'Listo':'Elegir indicadores')+'</button>':'')+'</div>'+
+  '<button type="button" class="sm" data-msmode="1" title="Marca varias compras abiertas y registra una sola venta para todas">'+(CYS.on?'Cancelar selección':'Vender varias compras')+'</button><button type="button" class="sm" data-cydash="1">'+(CYU.dash?'Ocultar resumen':'Mostrar resumen')+'</button>'+(CYU.dash?'<button type="button" class="sm" data-cycfg="1">'+(CYU.cfg?'Listo':'Elegir indicadores')+'</button>':'')+'</div>'+
   (CYU.dash?cfg+dash:'')+bar+'</div>';
 }
 document.addEventListener('click',function(e){
@@ -1508,16 +1519,17 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
 function render(){
  var cs=cycles(),fc=$('#fc').value;
  var open=cs.filter(function(x){return x.st!='cerrado'}).length;
- $('#sum').textContent=open?open+(open==1?' ciclo espera':' ciclos esperan')+' su complemento.':'Todos los ciclos están cerrados.';
+ var _inc=M.filter(isInc).length;
+ $('#sum').textContent=(open?open+(open==1?' ciclo espera':' ciclos esperan')+' su complemento.':'Todos los ciclos están cerrados.')+(_inc?' · '+_inc+(_inc==1?' movimiento incompleto':' movimientos incompletos')+'.':'');
  var _ae=document.activeElement,_aq=_ae&&_ae.classList&&_ae.classList.contains('cyc-q');
- $('#cycTop').innerHTML=cycTopHtml(cs);
+ $('#cycTop').innerHTML=cycTopHtml(cs);msRenderBar(cs);
  if(_aq){var _q=document.querySelector('.cyc-q');if(_q){_q.focus();_q.setSelectionRange(_q.value.length,_q.value.length)}}
  var list=cycSort(cycFilter(cs));
  if(CYU.view=='avg')$('#v1').innerHTML=avgHtml();else if(CYU.view=='last')$('#v1').innerHTML=lastMovesHtml();else
  $('#v1').innerHTML=list.length?list.map(cardHtml).join(''):'<div class="card empty">'+(CYU.view=='active'&&!open?'No tienes ciclos activos: todos están cerrados.':'No hay ciclos con estos filtros.')+'</div>';
  var mv=M.filter(function(m){return!fc||m.coin==fc}).sort(function(a,b){return a.time<b.time?1:-1});
  $('#v2').innerHTML='<div class="card wrap"><table><thead><tr><th>Folio</th><th>Cripto</th><th>Acción</th><th>Monto</th><th>USD</th><th>Cantidad</th><th>Precio</th><th>Orden</th><th>Comisión</th><th>Fecha</th><th>Plataforma</th><th></th></tr></thead><tbody>'+
- (mv.map(function(m){return'<tr><td>'+folio(m.ciclo)+'</td><td>'+coinIcon(m.coin,16)+esc(m.coin)+'</td><td class="'+m.action+'">'+m.action+'</td><td class="num">'+n(m.amountOrig)+' '+m.curr+'</td><td class="num">'+n(m.usdt)+'</td><td class="num">'+(m.qty?n(m.qty,8):'—')+'</td><td class="num">'+(m.price?n(m.price):'—')+'</td><td>'+(m.otype=='maker'?'Maker':'Taker')+'</td><td class="num">'+(m.fee?n(m.fee)+' ('+n(m.feePct,3)+'%)':'—')+'</td><td>'+fd(m.time)+'</td><td>'+esc(m.plat)+(reflected(m)?' <span class="mu">· ya en saldos</span>':'')+'</td><td><button class="x" data-edit="'+m.id+'">Editar</button> <button class="x" data-del="'+m.id+'">Eliminar</button></td></tr>'}).join('')||'<tr><td colspan="12" class="empty">Sin movimientos.</td></tr>')+'</tbody></table></div>';
+ (mv.map(function(m){return'<tr><td>'+folio(m.ciclo)+'</td><td>'+coinIcon(m.coin,16)+esc(m.coin)+'</td><td class="'+m.action+'">'+m.action+(m.vgrp?' <span class="cy-pill">'+vfolio(m.vgrp)+'</span>':'')+(isInc(m)?' <span class="cy-pill warn" title="Falta: '+incWhy(m).join(', ')+'">Incompleta</span>':'')+'</td><td class="num">'+n(m.amountOrig)+' '+m.curr+'</td><td class="num">'+n(m.usdt)+'</td><td class="num">'+(m.qty?n(m.qty,8):'—')+'</td><td class="num">'+(m.price?n(m.price):'—')+'</td><td>'+(m.otype=='maker'?'Maker':'Taker')+'</td><td class="num">'+(m.fee?n(m.fee)+' ('+n(m.feePct,3)+'%)':'—')+'</td><td>'+fd(m.time)+'</td><td>'+esc(m.plat)+(reflected(m)?' <span class="mu">· ya en saldos</span>':'')+'</td><td><button class="x" data-edit="'+m.id+'">Editar</button> <button class="x" data-del="'+m.id+'">Eliminar</button></td></tr>'}).join('')||'<tr><td colspan="12" class="empty">Sin movimientos.</td></tr>')+'</tbody></table></div>';
  fillFilters();
  if(tab==3)renderCharts();
  if(tab==4)renderDatos();
@@ -1539,7 +1551,8 @@ function cardHtml(x){
  }else if(x.delta!=null){
   line+='<span>Resultado <b class="num" style="color:'+cc(x.delta)+'">'+(x.delta>=0?'+':'')+n(x.delta,x.unit=='USD'?2:6)+' '+esc(x.unit)+'</b>'+(x.retPct!=null?' <span class="mu">('+(x.retPct>=0?'+':'')+n(x.retPct,1)+'%)</span>':'')+'</span>';
  }else line+='<span class="mu">'+(o.closedManual?'Cerrado manualmente':'Sin resultado: falta la cantidad de cripto')+'</span>';
- var sum='<summary><span class="cy-car" aria-hidden="true">›</span><span class="chip '+x.st+'">'+lab+'</span><span class="cy-coin">'+coinIcon(o.coin,18)+'<b>'+esc(o.coin)+'</b></span><span class="mu num">'+folio(o.id)+'</span><span class="cy-info">'+line+'</span><span class="sp"></span><span class="cy-dt mu num">'+(open?'Abierto ':'Cerrado ')+fd(open?o.time:x.all[x.all.length-1].time).slice(0,16)+'</span>'+(open?'<button class="p sm" type="button" data-comp="'+o.id+'">Registrar '+need+'</button>':'')+'</summary>';
+ if(x.all.some(isInc))line+='<span class="cy-pill warn" title="Algún movimiento de este folio no tiene cantidad, precio o monto. Edítalo para completarlo.">Incompleta · faltan datos</span>';
+ var sum='<summary>'+(CYS.on&&open&&!sell?'<input type="checkbox" class="ms-chk" data-mssel="'+o.id+'"'+(CYS.ids[o.id]?' checked':'')+' title="Incluir en una sola venta" aria-label="Incluir '+folio(o.id)+' en una sola venta">':'')+'<span class="cy-car" aria-hidden="true">›</span><span class="chip '+x.st+'">'+lab+'</span><span class="cy-coin">'+coinIcon(o.coin,18)+'<b>'+esc(o.coin)+'</b></span><span class="mu num">'+folio(o.id)+'</span><span class="cy-info">'+line+'</span><span class="sp"></span><span class="cy-dt mu num">'+(open?'Abierto ':'Cerrado ')+fd(open?o.time:x.all[x.all.length-1].time).slice(0,16)+'</span>'+(open?'<button class="p sm" type="button" data-comp="'+o.id+'">Registrar '+need+'</button>':'')+'</summary>';
  var meta=['Complementado '+n(x.pctDone,1)+'%'];
  if(x.op)meta.push('Precio de '+(sell?'venta':'compra')+' '+px(x.op));
  if(x.p)meta.push('Hoy '+px(x.p));
@@ -1547,7 +1560,7 @@ function cardHtml(x){
  if(o.closedManual)meta.push('Cerrado manualmente');
  var body='<div class="cy-body"><div class="bar'+(sell?'':' b')+'" role="img" aria-label="'+Math.round(x.pctDone)+'% complementado"><i style="width:'+x.pctDone+'%"></i></div>'+
   '<div class="mu cy-meta">'+meta.join(' · ')+'</div>'+
-  x.all.map(function(m){return'<div class="mv"><span class="'+m.action+'"><b>'+m.action+'</b></span><span class="num">'+n(m.usdt)+' USD</span>'+(m.curr=='MXN'?'<span class="num mu">('+n(m.amountOrig)+' MXN)</span>':'')+(m.qty?'<span class="num mu">'+n(m.qty,8)+' '+esc(m.coin)+(m.price?' @ '+n(m.price):'')+'</span>':'')+'<span class="mu">'+esc(m.plat)+' · '+(m.otype=='maker'?'maker':'taker')+(reflected(m)?' · ya en saldos':'')+(m.id==o.id?' · apertura':' · complemento')+'</span><span class="sp"></span><span class="mu num mv-dt">'+fd(m.time)+'</span><button class="x sm mv-ed" type="button" data-edit="'+m.id+'" title="Editar este movimiento">Editar</button></div>'}).join('')+
+  x.all.map(function(m){return'<div class="mv"><span class="'+m.action+'"><b>'+m.action+'</b></span>'+(m.vgrp?'<span class="cy-pill" title="Una sola venta repartida entre varias compras">'+vfolio(m.vgrp)+'</span>':'')+(isInc(m)?'<span class="cy-pill warn" title="Falta: '+incWhy(m).join(', ')+'">Incompleta</span>':'')+'<span class="num">'+n(m.usdt)+' USD</span>'+(m.curr=='MXN'?'<span class="num mu">('+n(m.amountOrig)+' MXN)</span>':'')+(m.qty?'<span class="num mu">'+n(m.qty,8)+' '+esc(m.coin)+(m.price?' @ '+n(m.price):'')+'</span>':'')+'<span class="mu">'+esc(m.plat)+' · '+(m.otype=='maker'?'maker':'taker')+(reflected(m)?' · ya en saldos':'')+(m.id==o.id?' · apertura':' · complemento')+'</span><span class="sp"></span><span class="mu num mv-dt">'+fd(m.time)+'</span><button class="x sm mv-ed" type="button" data-edit="'+m.id+'" title="Editar este movimiento">Editar</button></div>'}).join('')+
   (small?'<div class="cy-small"><span>Faltan solo <b class="num">'+n(x.remUsd)+' USD</b>, menos que el mínimo usual de una orden. Puedes darlo por cerrado, o '+(sell?'recomprar':'vender')+' 10 USD: el excedente abre un folio nuevo que se cierra con '+(sell?'venta':'recompra')+'.</span><button class="sm" type="button" data-cclose="'+o.id+'">Marcar como cerrado</button><button class="sm" type="button" data-c10="'+o.id+'">'+(sell?'Recomprar':'Vender')+' 10 USD</button></div>':'')+
   '<div class="row cyc-foot"><button class="x" type="button" data-edit="'+o.id+'">Editar apertura</button>'+(o.closedManual?'<button class="x" type="button" data-creopen="'+o.id+'">Reabrir ciclo</button>':'')+'</div></div>';
  return '<details class="card cy" data-cyc="'+o.id+'"'+(openCyc[o.id]?' open':'')+'>'+sum+body+'</details>';
@@ -1569,9 +1582,182 @@ document.addEventListener('click',function(e){
  if(cl){var oc=M.filter(function(m){return m.id==+cl})[0];if(oc&&confirm('¿Marcar '+folio(oc.id)+' como cerrado? Lo pendiente se da por terminado. Puedes reabrirlo después.')){oc.closedManual=true;save();render()}}
  if(ro){var or=M.filter(function(m){return m.id==+ro})[0];if(or){delete or.closedManual;save();render()}}
  if(c10){var o1=M.filter(function(m){return m.id==+c10})[0];if(o1){startComplement(o1);$('#curr').value='USD';$('#amt').value=10;var p10=refPrice(o1.coin);if(p10){$('#price').value=p10;$('#qty').value=+(10/p10).toFixed(8)}updateFeeDisplay();validateForm()}}
- if(ed){var m=M.filter(function(m2){return m2.id==+ed})[0];if(m)startEdit(m)}
+ if(ed){var m=M.filter(function(m2){return m2.id==+ed})[0];if(m){if(m.vgrp)openMultiSale(null,m.vgrp);else startEdit(m)}}
  if(dl){dl=+dl;if(confirm('¿Eliminar este movimiento?')){M.forEach(function(m2){if(m2.ciclo==dl&&m2.id!=dl)m2.ciclo=m2.id});M=M.filter(function(m2){return m2.id!=dl});save();if(editingId==dl){resetFormMode();clearFormFields()}render()}}
 });
+
+/* ---------- una venta para varias compras · movimientos incompletos ---------- */
+function vfolio(g){return 'V-'+String(g).padStart(3,'0')}
+function isInc(m){return(m.action=='VENTA'||m.action=='COMPRA')&&!(m.qty>0&&m.price>0&&m.usdt>0)}
+function incWhy(m){var a=[];if(!(m.qty>0))a.push('cantidad');if(!(m.price>0))a.push('precio');if(!(m.usdt>0))a.push('monto');return a}
+var CYS={on:false,ids:{}};
+function msIds(){return Object.keys(CYS.ids).filter(function(k){return CYS.ids[k]}).map(Number)}
+function msSelCycles(cs){var ids=msIds();return cs.filter(function(x){return ids.indexOf(x.o.id)>=0})}
+function msToast(t){var el=$('#msToast');if(!el){el=document.createElement('div');el.id='msToast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(msToast._t);msToast._t=setTimeout(function(){el.hidden=true},5000)}
+function msRenderBar(cs){
+ var el=$('#msBar');if(!el)return;
+ if(!CYS.on||CYU.view=='avg'||CYU.view=='last'){el.hidden=true;el.innerHTML='';return}
+ var sel=msSelCycles(cs),coin=sel.length?sel[0].o.coin:'',rem=sel.reduce(function(a,x){return a+(x.byQ?x.rem:0)},0);
+ el.hidden=false;
+ el.innerHTML='<span><b>'+sel.length+'</b> compra'+(sel.length==1?'':'s')+' seleccionada'+(sel.length==1?'':'s')+(coin?' · '+esc(coin):'')+(coin&&rem?' · pendiente <b class="num">'+n(rem,8)+' '+esc(coin)+'</b>':'')+'</span><span class="sp"></span>'+
+  (coin?'<button type="button" class="sm" data-msall="1">Elegir todas las abiertas de '+esc(coin)+'</button>':'<span class="mu">Marca las compras abiertas que vendiste juntas.</span>')+
+  '<button type="button" class="sm" data-msclear="1">Limpiar</button><button type="button" class="p sm" data-msgo="1"'+(sel.length?'':' disabled')+'>Registrar una venta para estas</button>';
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('[data-msmode],[data-msall],[data-msclear],[data-msgo]');if(!t)return;
+ if(t.hasAttribute('data-msmode')){CYS.on=!CYS.on;CYS.ids={};render();return}
+ if(t.hasAttribute('data-msclear')){CYS.ids={};render();return}
+ var cs=cycles();
+ if(t.hasAttribute('data-msall')){var s0=msSelCycles(cs)[0];if(!s0)return;cs.forEach(function(x){if(x.st!='cerrado'&&x.o.action=='COMPRA'&&x.o.coin==s0.o.coin&&(x.o.plat||'')==(s0.o.plat||''))CYS.ids[x.o.id]=true});render();return}
+ if(t.hasAttribute('data-msgo')){var ids=msIds();if(ids.length)openMultiSale(ids,null)}
+});
+document.addEventListener('change',function(e){
+ var t=e.target,id=t.getAttribute&&t.getAttribute('data-mssel');if(!id)return;id=+id;
+ var cs=cycles(),sel=msSelCycles(cs),me=cs.filter(function(x){return x.o.id==id})[0];
+ if(t.checked&&sel.length&&me&&me.o.coin!=sel[0].o.coin){t.checked=false;alert('Elige compras de la misma cripto ('+sel[0].o.coin+').');return}
+ CYS.ids[id]=t.checked;render();
+});
+
+var MS={g:null,buys:[],coin:'',touched:[],parts:[]};
+function cyclesExcludingGroup(g){var keep=M,cs;if(g)M=M.filter(function(m){return m.vgrp!=g});try{cs=cycles()}finally{M=keep}return cs}
+function msRead(){
+ var v=function(id){var el=document.getElementById(id);return el?el.value:''};
+ return{Q:parseFloat(v('msQty'))||0,price:parseFloat(v('msPrice'))||0,amt:parseFloat(v('msAmt'))||0,curr:v('msCurr')||'USD',fx:parseFloat(v('msFx'))||FX,plat:v('msPlat'),otype:v('msOt')||'taker',mode:v('msMode')||'prop',timeStr:v('msTime')}
+}
+/* reparte la venta entre las compras: devuelve una parte por compra (y un excedente si rebasa lo pendiente) */
+function msBuild(v){
+ var buys=MS.buys,mx=v.curr=='MXN',N=buys.length;
+ var allQ=buys.every(function(x){return x.byQ});
+ var rem=buys.map(function(x){return Math.max(0,x.rem||0)}),wsum=rem.reduce(function(a,b){return a+b},0);
+ var amtUsd=v.amt>0?(mx?v.amt/v.fx:v.amt):(v.Q>0&&v.price>0?v.Q*v.price:0);
+ var amtCurr=v.amt>0?v.amt:amtUsd*(mx?v.fx:1);
+ var price=v.price>0?v.price:(v.Q>0&&amtUsd>0?amtUsd/v.Q:0);
+ var qs=rem.map(function(){return 0}),sur=0,Q=v.Q;
+ if(Q>0){
+  if(allQ){
+   if(Q>wsum*1.005){qs=rem.slice();sur=Q-wsum}
+   else if(v.mode=='fifo'){var left=Q;qs=rem.map(function(r){var t=Math.min(r,left);left-=t;return t})}
+   else qs=rem.map(function(r){return wsum?Q*r/wsum:Q/N});
+  }else{
+   var w=buys.map(function(x){return x.byQ?(x.remUsd||0):x.rem}),ws=w.reduce(function(a,b){return a+b},0);
+   qs=w.map(function(wi){return ws?Q*wi/ws:Q/N});
+  }
+ }
+ var parts=buys.map(function(x,i){
+  var sh=Q>0?qs[i]/Q:(wsum?rem[i]/wsum:1/N);
+  if(Q<=0&&amtUsd<=0)sh=0;
+  return{buy:x,q:qs[i],usd:amtUsd*sh,amt:amtCurr*sh}
+ });
+ var surp=sur>0?{q:sur,usd:amtUsd*sur/Q,amt:amtCurr*sur/Q}:null;
+ return{parts:parts,sur:surp,Q:Q,price:price,amtUsd:amtUsd,amtCurr:amtCurr,wsum:wsum,allQ:allQ}
+}
+function msRefresh(){
+ if($('#ovl').hidden||!$('#msPrev'))return;
+ var v=msRead(),B=msBuild(v),miss=[];
+ if(!(v.Q>0))miss.push('cantidad');if(!(B.price>0))miss.push('precio');if(!(B.amtUsd>0))miss.push('monto');
+ var coin=MS.coin,mx=v.curr=='MXN';
+ var st=miss.length?'<div class="ms-st warn"><b>Incompleta</b>: falta '+miss.join(', ')+'. Se guardará igual y quedará marcada hasta que la completes.</div>':'<div class="ms-st ok"><b>Completa</b>: se registra una sola venta repartida entre '+MS.buys.length+' compra'+(MS.buys.length==1?'':'s')+'.</div>';
+ if(B.sur)st+='<div class="ms-st warn">La cantidad rebasa lo pendiente por <b class="num">'+n(B.sur.q,8)+' '+esc(coin)+'</b>: ese excedente abrirá un folio nuevo de venta.</div>';
+ var plats={};MS.buys.forEach(function(x){plats[x.o.plat||'—']=1});
+ if(Object.keys(plats).length>1)st+='<div class="ms-st warn">Las compras están en distintas plataformas ('+Object.keys(plats).map(esc).join(', ')+'). La venta se registra en <b>'+esc(v.plat||'—')+'</b>.</div>';
+ var rows=B.parts.map(function(p){var x=p.buy,pc=x.rem>0&&p.q>0?p.q/x.rem*100:0;
+  return '<tr><td>'+folio(x.o.id)+'</td><td>'+(x.byQ?n(x.rem,8):n(x.rem,2)+' USD')+'</td><td>'+(p.q>0?n(p.q,8):'—')+'</td><td>'+(p.usd>0?n(p.usd,2):'—')+(mx&&p.amt>0?' <span class="mu">('+n(p.amt,2)+' MXN)</span>':'')+'</td><td>'+(p.q>0?n(pc,1)+'%':'—')+'</td></tr>'}).join('')+
+  (B.sur?'<tr><td>Excedente</td><td>—</td><td>'+n(B.sur.q,8)+'</td><td>'+n(B.sur.usd,2)+'</td><td>nuevo folio</td></tr>':'');
+ $('#msState').innerHTML=st;
+ $('#msPrev').innerHTML='<table class="ms-tbl"><thead><tr><th>Compra</th><th>Pendiente</th><th>Se vende ('+esc(coin)+')</th><th>USD</th><th>Cierra</th></tr></thead><tbody>'+rows+'</tbody></table><div class="mu" style="font-size:12px">Total: '+(B.Q>0?n(B.Q,8)+' '+esc(coin):'—')+' · '+(B.amtUsd>0?n(B.amtUsd,2)+' USD':'—')+(B.price>0?' · precio '+n(B.price,4)+' USD':'')+' · pendiente de las compras: '+(B.allQ?n(B.wsum,8)+' '+esc(coin):'—')+'</div>';
+ $('#msFxW').style.display=mx?'':'none';
+}
+function msCalc(f){
+ var el=function(id){return document.getElementById(id)},map={qty:'msQty',price:'msPrice',amt:'msAmt'};
+ MS.touched=MS.touched.filter(function(k){return k!=f});if(el(map[f]).value!=='')MS.touched.push(f);
+ if(MS.touched.length<2)return;
+ var calc=['qty','price','amt'].filter(function(k){return MS.touched.slice(-2).indexOf(k)<0})[0];
+ var v=msRead(),mx=v.curr=='MXN',au=mx?v.amt/v.fx:v.amt;
+ if(calc=='amt'&&v.Q>0&&v.price>0)el('msAmt').value=+(v.Q*v.price*(mx?v.fx:1)).toFixed(8);
+ else if(calc=='price'&&v.Q>0&&au>0)el('msPrice').value=+(au/v.Q).toPrecision(10);
+ else if(calc=='qty'&&v.price>0&&au>0)el('msQty').value=+(au/v.price).toFixed(8);
+}
+function openMultiSale(ids,g){
+ var parts=g?M.filter(function(m){return m.vgrp==g}):[];
+ if(g&&!parts.length){alert('No encontré esa venta.');return}
+ var cs=cyclesExcludingGroup(g);
+ if(g)ids=parts.filter(function(m){return m.id!=m.ciclo}).map(function(m){return m.ciclo});
+ var buys=cs.filter(function(x){return ids.indexOf(x.o.id)>=0}).sort(function(a,b){return a.o.time<b.o.time?-1:1});
+ if(!buys.length){alert('Selecciona al menos una compra.');return}
+ if(buys.some(function(x){return x.o.coin!=buys[0].o.coin})){alert('Las compras deben ser de la misma cripto.');return}
+ var coin=buys[0].o.coin,p0=parts[0]||null,cnt={},best='';
+ buys.forEach(function(x){var k=x.o.plat||'';cnt[k]=(cnt[k]||0)+1;if(!best||cnt[k]>cnt[best])best=k});
+ var sumQ=parts.reduce(function(a,m){return a+(m.qty||0)},0),sumA=parts.reduce(function(a,m){return a+(m.amountOrig||0)},0);
+ var pr=p0?(p0.price||(sumQ>0&&sumA>0?(p0.curr=='MXN'?sumA/(p0.fxRate||FX):sumA)/sumQ:0)):0;
+ var lastBuy=buys[buys.length-1].o,curr0=p0?p0.curr:(lastBuy.curr||'USD');
+ MS={g:g,buys:buys,coin:coin,touched:[],parts:parts};
+ if(sumQ>0)MS.touched.push('qty');if(pr>0)MS.touched.push('price');if(sumA>0)MS.touched.push('amt');MS.touched=MS.touched.slice(-2);
+ var opt=function(list,v){return list.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])==String(v)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')};
+ var platList=Object.keys(FEES).sort().map(function(k){return[k,k]});
+ var fv=function(x){return x>0?+(+x).toFixed(8):''};
+ openOvl('<div class="row" style="margin-bottom:6px"><h2 style="margin:0">'+(g?'Venta '+vfolio(g):'Una sola venta')+' · '+esc(coin)+' · '+buys.length+' compra'+(buys.length==1?'':'s')+'</h2><span class="sp"></span><button type="button" id="msCancel">Cancelar</button></div>'+
+  '<p class="mu" style="margin:0 0 4px">Escribe la venta tal como salió en el broker; la app la reparte entre las compras y la deja asociada como una sola. Si no tienes todos los datos, guárdala igual: quedará <b>Incompleta</b> hasta que la completes.</p>'+
+  '<div class="ms-grid">'+
+  '<label><span class="lt">Plataforma</span><select id="msPlat">'+opt(platList,p0?p0.plat:best)+'</select></label>'+
+  '<label><span class="lt">Tipo de orden</span><select id="msOt">'+opt([['taker','Taker (a mercado)'],['maker','Maker (límite)']],p0?p0.otype:ACTION_OTYPE.VENTA)+'</select></label>'+
+  '<label><span class="lt">Moneda recibida</span><select id="msCurr">'+opt([['USD','USD / USDT'],['MXN','MXN']],curr0)+'</select></label>'+
+  '<label id="msFxW"><span class="lt">Tipo de cambio MXN/USD</span><input id="msFx" type="number" step="any" min="0" value="'+(p0&&p0.curr=='MXN'?p0.fxRate:FX)+'"></label>'+
+  '<label><span class="lt">Cantidad total vendida ('+esc(coin)+')</span><div class="pair"><input id="msQty" type="number" step="any" min="0" value="'+fv(sumQ)+'" placeholder="opcional"><button type="button" class="sm" id="msFill" title="Poner todo lo pendiente de las compras">Todo</button></div></label>'+
+  '<label><span class="lt">Precio (USD por '+esc(coin)+')</span><input id="msPrice" type="number" step="any" min="0" value="'+fv(pr)+'" placeholder="opcional"></label>'+
+  '<label><span class="lt">Monto total recibido</span><input id="msAmt" type="number" step="any" min="0" value="'+fv(sumA)+'" placeholder="opcional"></label>'+
+  '<label><span class="lt">Fecha y hora</span><input id="msTime" type="text" value="'+esc(p0?fmtDT(p0.time):now())+'"></label>'+
+  '<label><span class="lt">Reparto entre compras</span><select id="msMode">'+opt([['prop','Proporcional a lo pendiente'],['fifo','Primero las más antiguas']],'prop')+'</select></label>'+
+  '</div><div id="msState"></div><div id="msPrev"></div>'+
+  '<div class="row" style="margin-top:8px"><button class="p" id="msSave" type="button">'+(g?'Guardar cambios':'Guardar venta')+'</button>'+(g?'<button class="x" id="msDel" type="button">Eliminar toda la venta</button>':'')+'<span class="mu" id="msMsg"></span></div>',true);
+ var box=$('#ovlBox');
+ box.oninput=function(e){var id=e.target.id;if(id=='msQty')msCalc('qty');else if(id=='msPrice')msCalc('price');else if(id=='msAmt')msCalc('amt');msRefresh()};
+ box.onchange=function(e){var id=e.target.id;if(id=='msCurr'||id=='msFx'){var v=msRead();if(MS.touched.length>=2){var last=MS.touched.slice(-2);if(last.indexOf('amt')<0&&v.Q>0&&v.price>0)msCalc('price')}}msRefresh()};
+ box.onclick=function(e){
+  var id=e.target&&e.target.id;
+  if(id=='msCancel'){closeOvl();return}
+  if(id=='msFill'){var rem=MS.buys.reduce(function(a,x){return a+(x.byQ?Math.max(0,x.rem):0)},0);if(rem>0){$('#msQty').value=+rem.toFixed(8);msCalc('qty');msRefresh()}return}
+  if(id=='msDel'){if(confirm('¿Eliminar toda la venta '+vfolio(MS.g)+'? Las compras volverán a quedar pendientes.')){var gg=MS.g;M=M.filter(function(m){return m.vgrp!=gg});save();closeOvl();render();msToast('Venta '+vfolio(gg)+' eliminada.')}return}
+  if(id=='msSave')msSave();
+ };
+ msRefresh();
+}
+function msSave(){
+ var v=msRead(),B=msBuild(v),t=parseDT(v.timeStr);
+ if(t===null){$('#msMsg').textContent='La fecha no es válida.';return}
+ if(!v.plat){$('#msMsg').textContent='Elige la plataforma.';return}
+ if(B.sur&&!confirm('La cantidad rebasa lo pendiente por '+n(B.sur.q,8)+' '+MS.coin+'.\n\nEse excedente abrirá un folio nuevo de venta. ¿Continuar?'))return;
+ var mx=v.curr=='MXN',pct=FEES[v.plat]?FEES[v.plat][v.otype]:0,pctN=+pct||0;
+ var g=MS.g||(M.reduce(function(a,m){return Math.max(a,m.vgrp||0)},0)+1);
+ var old=MS.g?M.filter(function(m){return m.vgrp==g}):[],oldBy={},oldSur=null;
+ old.forEach(function(m){if(m.id==m.ciclo)oldSur=m.id;else oldBy[m.ciclo]=m.id});
+ if(MS.g)M=M.filter(function(m){return m.vgrp!=g});
+ var mxid=Math.max.apply(null,M.map(function(m){return m.id}).concat(old.map(function(m){return m.id}),[0]));
+ var mk=function(id,ciclo,lote,q,usd,amt){
+  return{id:id,coin:MS.coin,action:'VENTA',curr:v.curr,amountOrig:+amt.toFixed(8),fxRate:mx?v.fx:1,usdt:mx&&amt>0?amt/v.fx:usd,qty:+q.toFixed(8),price:B.price,otype:v.otype,feePct:pctN,fee:usd*pctN/100,time:t,plat:v.plat,ciclo:ciclo,lote:lote,vgrp:g}
+ };
+ var recs=B.parts.map(function(p){var o=p.buy.o,id=oldBy[o.id]||++mxid;
+  return mk(id,o.id,(o.action=='COMPRA'&&o.qty>0&&o.price>0)?('M'+o.id):'',p.q,p.usd,p.amt)});
+ if(B.sur){var sid=oldSur||++mxid;recs.push(mk(sid,sid,'',B.sur.q,B.sur.usd,B.sur.amt))}
+ recs.forEach(function(r){M.push(r)});
+ var inc=recs.some(isInc);
+ save();CYS.on=false;CYS.ids={};closeOvl();render();
+ msToast((MS.g?'Venta ':'Venta ')+vfolio(g)+' guardada para '+B.parts.length+' compra'+(B.parts.length==1?'':'s')+(inc?' · marcada como Incompleta: complétala cuando tengas los datos.':'.'));
+}
+/* asociar un complemento sin llenar todo: queda marcado como incompleto */
+(function(){var b=$('#addInc');if(!b)return;
+ b.onclick=function(){
+  if(!pendingCiclo)return;
+  var coin=$('#coin').value,plat=$('#plat').value;
+  if(!coin||coin=='__add__'||!plat||plat=='__add__'){$('#msg').textContent='Elige al menos la plataforma.';return}
+  var qty=parseFloat($('#qty').value)||0,price=parseFloat($('#price').value)||0,amt=parseFloat($('#amt').value)||0,curr=$('#curr').value,fx=parseFloat($('#fx').value)||FX;
+  var usdt=curr=='MXN'?amt/fx:amt,act=$('#act').value,otype=ACTION_OTYPE[act]||'taker',feePct=parseFloat($('#feepct').dataset.pct)||0;
+  var t=parseDT($('#time').value);if(t===null)t=parseDT(now());
+  var id=M.reduce(function(a,m){return Math.max(a,m.id)},0)+1;
+  var rec={id:id,coin:coin,action:act,curr:curr,amountOrig:amt,fxRate:curr=='MXN'?fx:1,usdt:usdt,qty:qty,price:price,otype:otype,feePct:feePct,fee:usdt*feePct/100,time:t,plat:plat,ciclo:pendingCiclo,lote:pendingLote||''};
+  M.push(rec);save();var f=folio(pendingCiclo);resetFormMode();clearFormFields();render();
+  $('#msg').textContent='Asociado a '+f+' como movimiento incompleto'+(isInc(rec)?' (falta: '+incWhy(rec).join(', ')+'). Edítalo cuando tengas los datos.':'.');
+ };
+})();
 
 /* ---------- tabs ---------- */
 var tab=1;
@@ -2497,7 +2683,7 @@ function makeCombo(sel){
 hMode();hValidate();
 
 /* ---------- import / export ---------- */
-function toRow(m){return [folio(m.ciclo),m.id,m.coin,m.action,m.curr,m.amountOrig,m.fxRate,m.usdt,m.qty,m.price,m.otype,m.feePct,m.fee,fmtDT(m.time),m.plat,m.lote||'']}
+function toRow(m){return [folio(m.ciclo),m.id,m.coin,m.action,m.curr,m.amountOrig,m.fxRate,m.usdt,m.qty,m.price,m.otype,m.feePct,m.fee,fmtDT(m.time),m.plat,m.lote||'',m.vgrp?vfolio(m.vgrp):'']}
 /* ---------- respaldo general ---------- */
 var KLAST='registro-cripto.lastbackup';
 function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -3301,7 +3487,7 @@ function replaceData(rows,count,hold){
 }
 function fromRow(arr){
  var o={};HEADERS.forEach(function(h,i){o[h]=arr[i]});
- return{id:+o.ID||0,coin:String(o.Cripto||'').toUpperCase(),action:String(o.Accion||'').toUpperCase(),curr:String(o.Moneda||'USD').toUpperCase(),amountOrig:+o.MontoOriginal||0,fxRate:+o.TipoCambio||1,usdt:+o.USD||0,qty:+o.Cantidad||0,price:+o.Precio||0,otype:String(o.TipoOrden||'taker').toLowerCase()=='maker'?'maker':'taker',feePct:+o.ComisionPct||0,fee:+o.ComisionUSD||0,time:normTime(o.Fecha),plat:String(o.Plataforma||'').toUpperCase(),ciclo:parseFolio(o.Folio)||+o.ID||0,lote:o.Lote?String(o.Lote):''}
+ return{id:+o.ID||0,coin:String(o.Cripto||'').toUpperCase(),action:String(o.Accion||'').toUpperCase(),curr:String(o.Moneda||'USD').toUpperCase(),amountOrig:+o.MontoOriginal||0,fxRate:+o.TipoCambio||1,usdt:+o.USD||0,qty:+o.Cantidad||0,price:+o.Precio||0,otype:String(o.TipoOrden||'taker').toLowerCase()=='maker'?'maker':'taker',feePct:+o.ComisionPct||0,fee:+o.ComisionUSD||0,time:normTime(o.Fecha),plat:String(o.Plataforma||'').toUpperCase(),ciclo:parseFolio(o.Folio)||+o.ID||0,lote:o.Lote?String(o.Lote):'',vgrp:(parseInt(String(o.GrupoVenta||'').replace(/\D/g,''),10)||undefined)}
 }
 var BKI={};
 BKI['2:csv']=function(f){readText(f,function(t){
