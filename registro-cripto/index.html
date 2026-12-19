@@ -1197,19 +1197,23 @@ function cycles(){
   var me=function(m){return byQ?(m.qty||0):m.usdt};
   var tot=byQ?netQty(o):o.usdt,done=c.reduce(function(s,m){return s+me(m)},0);
   var st=o.closedManual?'cerrado':(!c.length?'abierto':done>=tot*0.995?'cerrado':'parcial');
+  var vg=0;c.forEach(function(m){if(m.vgrp)vg=m.vgrp});
+  var forced=!o.closedManual&&st!='cerrado'&&c.some(function(m){return m.vgrp||isInc(m)});
+  if(forced)st='cerrado';
   var delta=null,unit='',pct=null;
   if(c.length&&o.qty>0&&c.every(function(m){return m.qty>0})){
    var r=done/tot,sq=c.reduce(function(s,m){return s+netQty(m)},0),su=c.reduce(function(s,m){return s+m.usdt},0);
    if(sell){delta=sq-o.qty*r;unit=o.coin}else{delta=su-o.usdt*r;unit='USD'}
    var base=sell?o.qty*r:o.usdt*r;pct=base?delta/base*100:null;
   }
-  var fees=a.reduce(function(s,m){return s+(m.fee||0)},0),rem=Math.max(0,tot-done);
+  if(vg){delta=null;pct=null}
+  var fees=a.reduce(function(s,m){return s+(m.fee||0)},0),rem=(forced||st=='cerrado')?0:Math.max(0,tot-done);
   var p=refPrice(o.coin),op=o.price>0?o.price:(o.qty>0&&o.usdt>0?o.usdt/o.qty:null),chg=null,gain=null,gainUnit='',remUsd=null;
   if(p&&op)chg=(p/op-1)*100;
   if(sell){remUsd=rem;if(p&&o.qty>0&&o.usdt>0){gain=rem/p-o.qty*(rem/o.usdt);gainUnit=o.coin}}
   else if(byQ){remUsd=(p||op)?rem*(p||op):null;if(p){gain=rem*p-o.usdt*(rem/o.qty);gainUnit='USD'}}
   else remUsd=rem;
-  return{o:o,c:c,st:st,tot:tot,done:done,rem:rem,pctDone:Math.min(100,tot?done/tot*100:0),byQ:byQ,delta:delta,unit:unit,retPct:pct,fees:fees,all:[o].concat(c),p:p,op:op,chg:chg,gain:gain,gainUnit:gainUnit,remUsd:remUsd}
+  return{vg:vg,forcedClosed:forced,o:o,c:c,st:st,tot:tot,done:done,rem:rem,pctDone:Math.min(100,tot?done/tot*100:0),byQ:byQ,delta:delta,unit:unit,retPct:pct,fees:fees,all:[o].concat(c),p:p,op:op,chg:chg,gain:gain,gainUnit:gainUnit,remUsd:remUsd}
  });
 }
 
@@ -1253,7 +1257,7 @@ function cycTopHtml(cs){
  var act=cs.filter(function(x){return x.st!='cerrado'}),rec=act.filter(function(x){return x.o.action=='VENTA'}),ven=act.filter(function(x){return x.o.action!='VENTA'}),cl=cs.filter(function(x){return x.st=='cerrado'});
  var sumU=function(a,f){return a.reduce(function(s,x){var v=f(x);return s+(v||0)},0)};
  var recU=sumU(rec,function(x){return x.remUsd}),venU=sumU(ven,function(x){return x.remUsd});
- var gain=sumU(act,function(x){return cycUsd(x.gain,x.gainUnit,x.o.coin)}),res=sumU(cl,function(x){return cycUsd(x.delta,x.unit,x.o.coin)});
+ var gain=sumU(act,function(x){return cycUsd(x.gain,x.gainUnit,x.o.coin)}),res=sumU(cl,function(x){return cycUsd(x.delta,x.unit,x.o.coin)});(function(){var seen={};cl.forEach(function(x){if(x.vg&&!seen[x.vg]){seen[x.vg]=1;var r=groupResult(x.vg);if(r&&r.gain!=null)res+=r.gain}})})();
  var best=act.filter(function(x){return cycFav(x)!=null}).sort(function(a,b){return cycFav(b)-cycFav(a)})[0];
  var oldest=act.slice().sort(function(a,b){return a.o.time<b.o.time?-1:1})[0];
  var ym=new Date().toISOString().slice(0,7),month=cl.filter(function(x){var t=x.all[x.all.length-1].time;return String(t).slice(0,7)==ym}).length;
@@ -1551,6 +1555,7 @@ function cardHtml(x){
  }else if(x.delta!=null){
   line+='<span>Resultado <b class="num" style="color:'+cc(x.delta)+'">'+(x.delta>=0?'+':'')+n(x.delta,x.unit=='USD'?2:6)+' '+esc(x.unit)+'</b>'+(x.retPct!=null?' <span class="mu">('+(x.retPct>=0?'+':'')+n(x.retPct,1)+'%)</span>':'')+'</span>';
  }else line+='<span class="mu">'+(o.closedManual?'Cerrado manualmente':'Sin resultado: falta la cantidad de cripto')+'</span>';
+ if(x.vg){var _gr=groupResult(x.vg);line+='<span class="cy-pill" title="Costo promedio de las '+_gr.n+' compras contra la venta completa">'+vfolio(x.vg)+' · conjunta · '+grpTxt(_gr)+'</span>'}
  if(x.all.some(isInc))line+='<span class="cy-pill warn" title="Algún movimiento de este folio no tiene cantidad, precio o monto. Edítalo para completarlo.">Incompleta · faltan datos</span>';
  var sum='<summary>'+(CYS.on&&open&&!sell?'<input type="checkbox" class="ms-chk" data-mssel="'+o.id+'"'+(CYS.ids[o.id]?' checked':'')+' title="Incluir en una sola venta" aria-label="Incluir '+folio(o.id)+' en una sola venta">':'')+'<span class="cy-car" aria-hidden="true">›</span><span class="chip '+x.st+'">'+lab+'</span><span class="cy-coin">'+coinIcon(o.coin,18)+'<b>'+esc(o.coin)+'</b></span><span class="mu num">'+folio(o.id)+'</span><span class="cy-info">'+line+'</span><span class="sp"></span><span class="cy-dt mu num">'+(open?'Abierto ':'Cerrado ')+fd(open?o.time:x.all[x.all.length-1].time).slice(0,16)+'</span>'+(open?'<button class="p sm" type="button" data-comp="'+o.id+'">Registrar '+need+'</button>':'')+'</summary>';
  var meta=['Complementado '+n(x.pctDone,1)+'%'];
@@ -1587,6 +1592,33 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- una venta para varias compras · movimientos incompletos ---------- */
+/* resultado de una venta conjunta: costo promedio de las compras contra el total vendido */
+function grpCalc(buys,Q,saleUsd,feeUsd,saleCur,feeCur,curr){
+ var allQ=buys.every(function(o){return o.qty>0}),
+  netQ=buys.reduce(function(a,o){return a+netQty(o)},0),
+  costUsd=buys.reduce(function(a,o){return a+(o.usdt||0)},0),
+  costMxn=buys.every(function(o){return o.curr=='MXN'})?buys.reduce(function(a,o){return a+(o.amountOrig||0)},0):null,
+  frac=1;
+ if(allQ&&Q>0&&netQ>0&&Q<netQ*0.995)frac=Q/netQ;
+ var cost=costUsd*frac,costM=costMxn==null?null:costMxn*frac,
+  avg=allQ&&netQ>0?costUsd/netQ:null,
+  ok=saleUsd>0&&costUsd>0,net=saleUsd-feeUsd;
+ return{allQ:allQ,netQ:netQ,avg:avg,cost:cost,costMxn:costM,net:net,
+  gain:ok?net-cost:null,pct:ok&&cost?(net-cost)/cost*100:null,
+  gainMxn:(curr=='MXN'&&costM!=null&&saleCur>0)?(saleCur-feeCur)-costM:null,frac:frac}
+}
+function groupResult(g){
+ var parts=M.filter(function(m){return m.vgrp==g&&m.id!=m.ciclo});if(!parts.length)return null;
+ var buys=parts.map(function(m){return M.filter(function(b){return b.id==m.ciclo})[0]}).filter(Boolean);
+ var Q=0,su=0,fu=0,sc=0,fc=0,curr=parts[0].curr;
+ parts.forEach(function(m){Q+=m.qty||0;su+=m.usdt||0;fu+=m.fee||0;sc+=m.amountOrig||0;fc+=(m.fee||0)*(m.curr=='MXN'?(m.fxRate||1):1)});
+ var r=grpCalc(buys,Q,su,fu,sc,fc,curr);r.g=g;r.Q=Q;r.saleUsd=su;r.curr=curr;r.n=buys.length;r.inc=parts.some(isInc);return r
+}
+function grpTxt(r){
+ if(!r)return'';var f=function(v){return(v<0?'−':'+')+n(Math.abs(v),2)};
+ if(r.gain==null)return'sin resultado todavía (faltan datos de la venta)';
+ return f(r.gain)+' USD ('+(r.pct<0?'−':'+')+n(Math.abs(r.pct),2)+'%)'+(r.gainMxn!=null?' · '+f(r.gainMxn)+' MXN':'')
+}
 function vfolio(g){return 'V-'+String(g).padStart(3,'0')}
 function isInc(m){return(m.action=='VENTA'||m.action=='COMPRA')&&!(m.qty>0&&m.price>0&&m.usdt>0)}
 function incWhy(m){var a=[];if(!(m.qty>0))a.push('cantidad');if(!(m.price>0))a.push('precio');if(!(m.usdt>0))a.push('monto');return a}
@@ -1656,15 +1688,20 @@ function msRefresh(){
  var v=msRead(),B=msBuild(v),miss=[];
  if(!(v.Q>0))miss.push('cantidad');if(!(B.price>0))miss.push('precio');if(!(B.amtUsd>0))miss.push('monto');
  var coin=MS.coin,mx=v.curr=='MXN';
- var st=miss.length?'<div class="ms-st warn"><b>Incompleta</b>: falta '+miss.join(', ')+'. Se guardará igual y quedará marcada hasta que la completes.</div>':'<div class="ms-st ok"><b>Completa</b>: se registra una sola venta repartida entre '+MS.buys.length+' compra'+(MS.buys.length==1?'':'s')+'.</div>';
+ var st=miss.length?'<div class="ms-st warn"><b>Incompleta</b>: falta '+miss.join(', ')+'. Se guardará igual: las compras se cierran y la venta queda marcada hasta que la completes.</div>':'<div class="ms-st ok"><b>Completa</b>: se registra una sola venta para '+MS.buys.length+' compra'+(MS.buys.length==1?'':'s')+'.</div>';
  if(B.sur)st+='<div class="ms-st warn">La cantidad rebasa lo pendiente por <b class="num">'+n(B.sur.q,8)+' '+esc(coin)+'</b>: ese excedente abrirá un folio nuevo de venta.</div>';
  var plats={};MS.buys.forEach(function(x){plats[x.o.plat||'—']=1});
  if(Object.keys(plats).length>1)st+='<div class="ms-st warn">Las compras están en distintas plataformas ('+Object.keys(plats).map(esc).join(', ')+'). La venta se registra en <b>'+esc(v.plat||'—')+'</b>.</div>';
- var rows=B.parts.map(function(p){var x=p.buy,pc=x.rem>0&&p.q>0?p.q/x.rem*100:0;
-  return '<tr><td>'+folio(x.o.id)+'</td><td>'+(x.byQ?n(x.rem,8):n(x.rem,2)+' USD')+'</td><td>'+(p.q>0?n(p.q,8):'—')+'</td><td>'+(p.usd>0?n(p.usd,2):'—')+(mx&&p.amt>0?' <span class="mu">('+n(p.amt,2)+' MXN)</span>':'')+'</td><td>'+(p.q>0?n(pc,1)+'%':'—')+'</td></tr>'}).join('')+
-  (B.sur?'<tr><td>Excedente</td><td>—</td><td>'+n(B.sur.q,8)+'</td><td>'+n(B.sur.usd,2)+'</td><td>nuevo folio</td></tr>':'');
+ var sUsd=B.parts.reduce(function(a,p){return a+p.usd},0),sAmt=B.parts.reduce(function(a,p){return a+p.amt},0),
+  pct=FEES[v.plat]?+FEES[v.plat][v.otype]||0:0,Qm=B.parts.reduce(function(a,p){return a+p.q},0);
+ var R=grpCalc(MS.buys.map(function(x){return x.o}),Qm,sUsd,sUsd*pct/100,sAmt,sAmt*pct/100,v.curr);
+ var rows=MS.buys.map(function(x){var o=x.o;return '<tr><td>'+folio(o.id)+'</td><td>'+(o.qty>0?n(netQty(o),8):'—')+'</td><td>'+(o.usdt>0?n(o.usdt,2):'—')+(o.curr=='MXN'&&o.amountOrig>0?' <span class="mu">('+n(o.amountOrig,2)+' MXN)</span>':'')+'</td><td>'+(o.qty>0&&o.usdt>0?n(o.usdt/netQty(o),4):'—')+'</td></tr>'}).join('');
+ rows+='<tr><td><b>Promedio / total</b></td><td><b>'+(R.allQ?n(R.netQ,8):'—')+'</b></td><td><b>'+n(R.cost/(R.frac||1),2)+'</b></td><td><b>'+(R.avg?n(R.avg,4):'—')+'</b></td></tr>';
+ var res=R.gain==null?'<div class="ms-st warn">Resultado: se calcula cuando captures cantidad, precio y monto de la venta.</div>':'<div class="ms-st '+(R.gain>=0?'ok':'warn')+'"><b>Resultado conjunto: '+(R.gain<0?'−':'+')+n(Math.abs(R.gain),2)+' USD ('+(R.pct<0?'−':'+')+n(Math.abs(R.pct),2)+'%)</b>'+(R.gainMxn!=null?' · '+(R.gainMxn<0?'−':'+')+n(Math.abs(R.gainMxn),2)+' MXN':'')+'<br><span style="font-size:12px">Venta neta de comisión '+n(R.net,2)+' USD contra costo promedio de las compras '+n(R.cost,2)+' USD'+(R.frac<1?' (solo la parte vendida)':'')+'.</span></div>';
+ var bad=Qm>0&&B.allQ&&Qm<B.wsum*0.995?'<div class="ms-st warn">Vendes menos de lo pendiente ('+n(Qm,8)+' de '+n(B.wsum,8)+'). Las compras se cierran igual y el costo se toma proporcional.</div>':'';
+ st+=bad;
  $('#msState').innerHTML=st;
- $('#msPrev').innerHTML='<table class="ms-tbl"><thead><tr><th>Compra</th><th>Pendiente</th><th>Se vende ('+esc(coin)+')</th><th>USD</th><th>Cierra</th></tr></thead><tbody>'+rows+'</tbody></table><div class="mu" style="font-size:12px">Total: '+(B.Q>0?n(B.Q,8)+' '+esc(coin):'—')+' · '+(B.amtUsd>0?n(B.amtUsd,2)+' USD':'—')+(B.price>0?' · precio '+n(B.price,4)+' USD':'')+' · pendiente de las compras: '+(B.allQ?n(B.wsum,8)+' '+esc(coin):'—')+'</div>';
+ $('#msPrev').innerHTML=res+'<table class="ms-tbl"><thead><tr><th>Compra</th><th>Cantidad neta</th><th>Costo USD</th><th>Precio prom.</th></tr></thead><tbody>'+rows+'</tbody></table><div class="mu" style="font-size:12px">Venta: '+(B.Q>0?n(B.Q,8)+' '+esc(coin):'—')+' · '+(B.amtUsd>0?n(B.amtUsd,2)+' USD':'—')+(B.price>0?' · precio '+n(B.price,4)+' USD':'')+'</div>';
  $('#msFxW').style.display=mx?'':'none';
 }
 function msCalc(f){
@@ -1696,7 +1733,7 @@ function openMultiSale(ids,g){
  var platList=Object.keys(FEES).sort().map(function(k){return[k,k]});
  var fv=function(x){return x>0?+(+x).toFixed(8):''};
  openOvl('<div class="row" style="margin-bottom:6px"><h2 style="margin:0">'+(g?'Venta '+vfolio(g):'Una sola venta')+' · '+esc(coin)+' · '+buys.length+' compra'+(buys.length==1?'':'s')+'</h2><span class="sp"></span><button type="button" id="msCancel">Cancelar</button></div>'+
-  '<p class="mu" style="margin:0 0 4px">Escribe la venta tal como salió en el broker; la app la reparte entre las compras y la deja asociada como una sola. Si no tienes todos los datos, guárdala igual: quedará <b>Incompleta</b> hasta que la completes.</p>'+
+  '<p class="mu" style="margin:0 0 4px">Escribe la venta tal como salió en el broker; la app saca el costo promedio de las compras, lo compara con la venta completa y te dice si ganaste o perdiste en conjunto. Aunque no tengas los datos, guárdala: las compras dejan de aparecer como pendientes y la venta queda <b>Incompleta</b> hasta que la completes.</p>'+
   '<div class="ms-grid">'+
   '<label><span class="lt">Plataforma</span><select id="msPlat">'+opt(platList,p0?p0.plat:best)+'</select></label>'+
   '<label><span class="lt">Tipo de orden</span><select id="msOt">'+opt([['taker','Taker (a mercado)'],['maker','Maker (límite)']],p0?p0.otype:ACTION_OTYPE.VENTA)+'</select></label>'+
@@ -1706,7 +1743,6 @@ function openMultiSale(ids,g){
   '<label><span class="lt">Precio (USD por '+esc(coin)+')</span><input id="msPrice" type="number" step="any" min="0" value="'+fv(pr)+'" placeholder="opcional"></label>'+
   '<label><span class="lt">Monto total recibido</span><input id="msAmt" type="number" step="any" min="0" value="'+fv(sumA)+'" placeholder="opcional"></label>'+
   '<label><span class="lt">Fecha y hora</span><input id="msTime" type="text" value="'+esc(p0?fmtDT(p0.time):now())+'"></label>'+
-  '<label><span class="lt">Reparto entre compras</span><select id="msMode">'+opt([['prop','Proporcional a lo pendiente'],['fifo','Primero las más antiguas']],'prop')+'</select></label>'+
   '</div><div id="msState"></div><div id="msPrev"></div>'+
   '<div class="row" style="margin-top:8px"><button class="p" id="msSave" type="button">'+(g?'Guardar cambios':'Guardar venta')+'</button>'+(g?'<button class="x" id="msDel" type="button">Eliminar toda la venta</button>':'')+'<span class="mu" id="msMsg"></span></div>',true);
  var box=$('#ovlBox');
