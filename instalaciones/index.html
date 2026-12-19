@@ -615,6 +615,7 @@ function simplify(pts){const o=[];pts.forEach(p=>{const l=o[o.length-1];if(!l||l
  for(let i=o.length-2;i>0;i--){const a=o[i-1],b=o[i],c=o[i+1];if((a.x===b.x&&b.x===c.x)||(a.y===b.y&&b.y===c.y))o.splice(i,1)}return o}
 
 function renderCanvas(){const d=curDiag();$('#cvEmpty').style.display=d?'none':'flex';applyVP();if(!d){vp.innerHTML='';return}
+ if(d.gen&&d.gen.v!==2&&GEN[d.disc]){d.gen.v=2;regen(d,true);return}
  let h=S.config.grid?'<rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gridp)" pointer-events="none"/>':'';
  h+=elsSvg(d.els,{sel:ED.sel});
  const se=selEl();
@@ -652,7 +653,7 @@ cv.addEventListener('mousedown',ev=>{const d=curDiag();if(!d)return;const w=toWo
  const hd=ev.target.closest('[data-h]');
  if(hd){const e=selEl();if(e){ED.drag={mode:'vertex',el:e,i:+hd.dataset.h,moved:false};return}}
  const t=ev.target.closest('[data-id]');
- if(t){const e=d.els.find(x=>x.id===t.dataset.id);if(!e)return;const ch=ED.sel!==e.id;ED.sel=e.id;
+ if(t){const e=d.els.find(x=>x.id===t.dataset.id);if(!e)return;if(e.auto&&d.gen){if(ED.sel){ED.sel=null;renderCanvas();renderProps()}startPan(ev);return}const ch=ED.sel!==e.id;ED.sel=e.id;
   ED.drag={mode:'move',el:e,start:w,orig:clone(e),moved:false,att:e.type==='sym'?attachments(d,e):[]};if(ch){renderCanvas();renderProps()}return}
  if(ED.sel){ED.sel=null;renderCanvas();renderProps()}startPan(ev)});
 window.addEventListener('mousemove',ev=>{
@@ -732,13 +733,14 @@ function renderData(d){const P=$('#props'),G=GEN[d.disc],p=normGen(d),st=P.scrol
  <div class="fgrid">${G.fields.map(f=>`<label class="fl${f.full?' full':''}">${f.l}${genInp(f,p[f.k],`data-gf="${f.k}"`)}</label>`).join('')}</div>`+
  G.lists.map(l=>`<div class="lst"><div class="row" style="justify-content:space-between;margin:6px 0"><b style="font-size:13px">${l.l}</b><button class="btn sm primary" data-gadd="${l.k}">+ Agregar</button></div>${p[l.k].map((r,ri)=>`<div class="dcrow"><div class="crh"><span>${ri+1}</span><span><button class="btn sm" data-gdup="${l.k}" data-gr="${ri}" title="Duplicar">⧉</button> <button class="btn sm" data-gdel="${l.k}" data-gr="${ri}" title="Quitar">×</button></span></div><div class="cgr">${l.cols.map((c,ci)=>`<label class="fl${ci===0?' full':''}">${c.l}${genInp(c,r[c.k]??'',`data-gl="${l.k}" data-gr="${ri}" data-gc="${c.k}"`)}</label>`).join('')}</div></div>`).join('')}</div>`).join('')+
  `<p class="note">${G.note||''}</p><div class="row" style="margin-top:8px"><button class="btn sm" id="dUnlink" title="Deja de regenerarse: queda como dibujo libre">Desvincular (dibujo libre)</button><button class="btn sm" id="dGen">Abrir en el generador</button></div>`;
- P.scrollTop=st;$('#dUnlink').onclick=async()=>{if(await confirmM('El diagrama dejará de regenerarse solo y quedará como dibujo libre (podrás editarlo a mano).','Desvincular')){pushH();d.gen=null;S.ui.rmode='props';touch(true)}};
+ P.scrollTop=st;$('#dUnlink').onclick=async()=>{if(await confirmM('El diagrama dejará de regenerarse solo y quedará como dibujo libre (podrás editarlo a mano).','Desvincular')){pushH();d.els.forEach(e=>delete e.auto);d.gen=null;S.ui.rmode='props';touch(true)}};
  $('#dGen').onclick=()=>{S.genParams[d.disc]=clone(d.gen.params);S.ui.genDisc=d.disc;S.ui.genLink=d.id;showTab('gen')};
  showWarn(d._warn)}
 function showWarn(w){const e=$('#dWarn');if(!e)return;e.innerHTML=w&&w.length?w.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join(''):''}
 let dgT=null,dgH=false;
+const legacyOK=d=>d.gen&&d.gen.keep===true;
 function regen(d,refit){const G=GEN[d.disc];if(!G||!d.gen)return;let r;try{r=G.compute(clone(d.gen.params))}catch(e){console.error(e);showWarn(['Error de cálculo: '+e.message]);return}
- const b0=bboxEls(d.els);d.els=r.els;d.tables=r.tables;d.info=r.info||{};d._warn=r.warn||[];
+ const b0=bboxEls(d.els);const wasV=d.gen.v===2&&d.gen.keep!==undefined;d.gen.v=2;const extra=d.els.filter(e=>!e.auto&&wasV);d.gen.keep=true;d.els=r.els.map(e=>(e.auto=1,e)).concat(extra);d.tables=r.tables;d.info=r.info||{};d._warn=r.warn||[];
  const nm=d.gen.params.nombre;if(nm&&nm!==d.name){d.name=nm;renderDiagList()}
  ED.sel=null;d.updated=new Date().toISOString();save();const b1=bboxEls(d.els);
  if(refit||Math.abs(b1.w-b0.w)>8||Math.abs(b1.h-b0.h)>8)fitView();else renderCanvas();renderTables();showWarn(d._warn)}
@@ -800,7 +802,7 @@ function renderProps0(){ED.propH=false;const P=$('#props'),d=curDiag();
   ${fld('Fecha del plano','m.fecha',m.fecha||today(),'date')}
   ${fld('Notas generales (salen en el PDF)','m.notas',m.notas||'','textarea')}
   <div class="kv" style="margin:8px 0 12px"><span>Símbolos</span><span>${cnt.sym}</span><span>Líneas</span><span>${cnt.wire}</span><span>Textos / zonas</span><span>${cnt.text} / ${cnt.rect}</span><span>Tablas</span><span>${d.tables.length}</span><span>Actualizado</span><span>${fdate(d.updated)}</span></div>
-  ${d.gen?`<div class="warn okm" style="margin:0 0 10px">⚙ Diagrama dinámico: se regenera solo al cambiar los datos en la pestaña «Datos». Lo que muevas a mano se pierde al regenerar.</div><button class="btn primary" style="width:100%;margin-bottom:8px" id="pEditGen">Abrir en el generador</button>`:''}
+  ${d.gen?`<div class="warn okm" style="margin:0 0 10px">⚙ Diagrama automático: el dibujo es un bloque que se acomoda solo al cambiar los datos en «Datos» y no se puede desarmar. Lo que agregues tú (textos, zonas, símbolos) se conserva.</div><button class="btn primary" style="width:100%;margin-bottom:8px" id="pEditGen">Abrir en el generador</button>`:''}
   <div class="row"><button class="btn sm acc" id="pPdf">PDF</button><button class="btn sm" id="pDup">Duplicar</button><button class="btn sm" id="pFit">Ajustar vista</button><button class="btn sm danger" id="pDelD">Eliminar</button></div>
   <p class="note">Tip: selecciona un símbolo de la izquierda y haz clic en el lienzo para colocarlo. Con la herramienta Línea, inicia y termina en los puntos naranjas para que las líneas sigan al símbolo al moverlo.</p>`;
   $('#pPdf').onclick=()=>exportPdfDialog(d);$('#pFit').onclick=fitView;
