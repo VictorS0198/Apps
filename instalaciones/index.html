@@ -616,7 +616,7 @@ function simplify(pts){const o=[];pts.forEach(p=>{const l=o[o.length-1];if(!l||l
  for(let i=o.length-2;i>0;i--){const a=o[i-1],b=o[i],c=o[i+1];if((a.x===b.x&&b.x===c.x)||(a.y===b.y&&b.y===c.y))o.splice(i,1)}return o}
 
 function renderCanvas(){const d=curDiag();$('#cvEmpty').style.display=d?'none':'flex';applyVP();if(!d){vp.innerHTML='';return}
- if(d.gen&&d.gen.v!==2&&GEN[d.disc]){d.gen.v=2;regen(d,true);return}
+ if(d.gen&&d.gen.v!==3&&GEN[d.disc]){regen(d,true);return}
  let h=S.config.grid?'<rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gridp)" pointer-events="none"/>':'';
  h+=elsSvg(d.els,{sel:ED.sel});
  const se=selEl();
@@ -741,7 +741,7 @@ function showWarn(w){const e=$('#dWarn');if(!e)return;e.innerHTML=w&&w.length?w.
 let dgT=null,dgH=false;
 const legacyOK=d=>d.gen&&d.gen.keep===true;
 function regen(d,refit){const G=GEN[d.disc];if(!G||!d.gen)return;let r;try{r=G.compute(clone(d.gen.params))}catch(e){console.error(e);showWarn(['Error de cálculo: '+e.message]);return}
- const b0=bboxEls(d.els);const wasV=d.gen.v===2&&d.gen.keep!==undefined;d.gen.v=2;const extra=d.els.filter(e=>!e.auto&&wasV);d.gen.keep=true;d.els=r.els.map(e=>(e.auto=1,e)).concat(extra);const xt=(d.tables||[]).filter(t=>!t.auto&&wasV);d.tables=r.tables.map(t=>(t.auto=1,t)).concat(xt);d.info=r.info||{};d._warn=r.warn||[];
+ const b0=bboxEls(d.els);const wasV=d.gen.v>=2&&d.gen.keep!==undefined,wasT=d.gen.v===3;d.gen.v=3;const extra=d.els.filter(e=>!e.auto&&wasV);d.gen.keep=true;d.els=r.els.map(e=>(e.auto=1,e)).concat(extra);const xt=(d.tables||[]).filter(t=>!t.auto&&wasT);d.tables=r.tables.map(t=>(t.auto=1,t)).concat(xt);d.info=r.info||{};d._warn=r.warn||[];
  const nm=d.gen.params.nombre;if(nm&&nm!==d.name){d.name=nm;renderDiagList()}
  ED.sel=null;d.updated=new Date().toISOString();save();const b1=bboxEls(d.els);
  if(refit||Math.abs(b1.w-b0.w)>8||Math.abs(b1.h-b0.h)>8)fitView();else renderCanvas();renderTables();showWarn(d._warn)}
