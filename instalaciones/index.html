@@ -102,6 +102,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
 table.dt th,table.dt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 table.dt th{background:var(--card2);font-weight:700}
 table.dt tr.tot td{font-weight:700;background:color-mix(in srgb,var(--accent2) 8%,transparent)}
+table.dt td.calc{color:var(--muted);background:color-mix(in srgb,var(--card2) 60%,transparent)}table.dt td.inp{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 55%,transparent);background:var(--card)}
 table.dt td[contenteditable]:focus,table.dt th[contenteditable]:focus{outline:2px solid var(--accent2)}
 table.dt .ax{width:26px;text-align:center}
 .props .fl{margin-bottom:8px}
@@ -740,7 +741,7 @@ function showWarn(w){const e=$('#dWarn');if(!e)return;e.innerHTML=w&&w.length?w.
 let dgT=null,dgH=false;
 const legacyOK=d=>d.gen&&d.gen.keep===true;
 function regen(d,refit){const G=GEN[d.disc];if(!G||!d.gen)return;let r;try{r=G.compute(clone(d.gen.params))}catch(e){console.error(e);showWarn(['Error de cálculo: '+e.message]);return}
- const b0=bboxEls(d.els);const wasV=d.gen.v===2&&d.gen.keep!==undefined;d.gen.v=2;const extra=d.els.filter(e=>!e.auto&&wasV);d.gen.keep=true;d.els=r.els.map(e=>(e.auto=1,e)).concat(extra);d.tables=r.tables;d.info=r.info||{};d._warn=r.warn||[];
+ const b0=bboxEls(d.els);const wasV=d.gen.v===2&&d.gen.keep!==undefined;d.gen.v=2;const extra=d.els.filter(e=>!e.auto&&wasV);d.gen.keep=true;d.els=r.els.map(e=>(e.auto=1,e)).concat(extra);const xt=(d.tables||[]).filter(t=>!t.auto&&wasV);d.tables=r.tables.map(t=>(t.auto=1,t)).concat(xt);d.info=r.info||{};d._warn=r.warn||[];
  const nm=d.gen.params.nombre;if(nm&&nm!==d.name){d.name=nm;renderDiagList()}
  ED.sel=null;d.updated=new Date().toISOString();save();const b1=bboxEls(d.els);
  if(refit||Math.abs(b1.w-b0.w)>8||Math.abs(b1.h-b0.h)>8)fitView();else renderCanvas();renderTables();showWarn(d._warn)}
@@ -755,6 +756,29 @@ $('#props').addEventListener('click',e=>{const d=curDiag();const rm=e.target.clo
  if(a){pushH();const l=G.lists.find(q=>q.k===a.dataset.gadd),last=p[l.k][p[l.k].length-1];p[l.k].push(last?clone(last):Object.fromEntries(l.cols.map(c=>[c.k,c.t==='sel'?c.o[0][0]:''])));redo_()}
  else if(x){pushH();p[x.dataset.gdel].splice(+x.dataset.gr,1);redo_()}
  else if(u){pushH();const L=p[u.dataset.gdup];L.splice(+u.dataset.gr+1,0,clone(L[+u.dataset.gr]));redo_()}});
+
+/* ---- Tabla viva (cuadro de cargas): lo editable escribe en los datos y todo se recalcula ---- */
+function liveCommit(el,nextFocus){const d=curDiag();if(!d||!d.gen)return;const P=normGen(d);if(!P)return;
+ const ti=+el.dataset.lt,t=d.tables[ti];if(!t||!t.lv)return;let txt=el.textContent.trim(),ch=false;
+ if(el.dataset.lh!==undefined){const ci=+el.dataset.lh,j=ci-2,srcs=t.colSrc&&t.colSrc[j]||[];const old=t.columns[ci].replace(/\n/g,'\n');if(txt.replace(/\s+/g,' ')===old.replace(/\s+/g,' '))return;
+  const lines=el.innerText.split(/\n+/).map(s=>s.trim()).filter(Boolean),m=lines.length&&String(lines[lines.length-1]).match(/^([\d.,]+)\s*W$/i);const wu=m?parseFloat(m[1].replace(/,/g,'')):null,name=(m?lines.slice(0,-1):lines).join(' ');
+  pushH();srcs.forEach(s=>{const r=P.circ[s];if(!r)return;if(name)r.eq=name;if(wu!==null&&wu>=0)r.wu=wu});ch=true}
+ else{const ri=+el.dataset.lr,ci=+el.dataset.lc,row=t.lv[ri];if(!row)return;const c=t.lvc,old=String(t.rows[ri][ci]??'');if(txt===old)return;
+  const src=P.circ[row.s];if(!src)return;
+  if(ci===c.area){pushH();src.nom=txt.replace(/\s*\(\d+\/\d+\)\s*$/,'')||src.nom;ch=true}
+  else if(ci>=2&&ci<2+c.nq){const q=Math.max(0,parseInt(txt.replace(/,/g,''),10)||0),s2=row.q[ci-2];const r2=P.circ[s2==null?row.s:s2];if(!r2)return;pushH();r2.cant=Math.max(0,(parseFloat(r2.cant)||0)+q-(parseFloat(old)||0));ch=true}
+  else if(ci===c.polos){const v=Math.min(3,Math.max(1,parseInt(txt,10)||1));pushH();src.polos=v;ch=true}
+  else if(ci===c.l){pushH();src.l=Math.max(0,parseFloat(txt.replace(/,/g,''))||0);ch=true}}
+ if(!ch){renderTables();return}
+ clearTimeout(dgT);regen(d);if(S.ui.rmode==='data')renderData(d);
+ if(nextFocus){const n=document.querySelector(`#tpBody [data-lt="${nextFocus.t}"][data-lr="${nextFocus.r}"][data-lc="${nextFocus.c}"]`);if(n){n.focus();const rg=document.createRange();rg.selectNodeContents(n);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg)}}}
+$('#tpBody').addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||(el.dataset.lc===undefined&&el.dataset.lh===undefined))return;const n=e.relatedTarget;
+ liveCommit(el,n&&n.dataset&&n.dataset.lr!==undefined?{t:n.dataset.lt,r:n.dataset.lr,c:n.dataset.lc}:null)});
+$('#tpBody').addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||(el.dataset.lc===undefined&&el.dataset.lh===undefined))return;if(e.key==='Enter'){e.preventDefault();el.blur()}else if(e.key==='Escape'){e.preventDefault();renderTables()}});
+$('#tpBody').addEventListener('click',e=>{const b=e.target.closest('[data-lact]');if(!b)return;const d=curDiag();if(!d||!d.gen)return;const P=normGen(d),t=d.tables[+b.dataset.t];if(!t)return;
+ if(b.dataset.lact==='addrow'){pushH();P.circ.push({nom:'Nueva carga',tipo:'contactos',eq:'Equipo',cant:1,wu:100,polos:1,l:15,div:'si'})}
+ else if(b.dataset.lact==='delrow'){const row=t.lv&&t.lv[+b.dataset.r];if(!row)return;pushH();const s=row.s;P.circ.splice(s,1)}
+ regen(d,true);if(S.ui.rmode==='data')renderData(d)});
 /* ---- Más espacio para el lienzo ---- */
 function applyLayout(refit){const dl=$('.dlay');dl.classList.toggle('nolp',!!S.ui.hideL);dl.classList.toggle('norp',!!S.ui.hideR);dl.classList.toggle('focus',!!S.ui.focus);
  $('#bLp').classList.toggle('on',!S.ui.hideL);$('#bRp').classList.toggle('on',!S.ui.hideR);$('#bFocus').classList.toggle('on',!!S.ui.focus);$('#bFocus').textContent=S.ui.focus?'⛶ Salir':'⛶ Enfocar';
@@ -837,9 +861,12 @@ $('#props').addEventListener('input',onProp);$('#props').addEventListener('chang
 function tableHtml(t,ti,editable){const isTot=r=>/^total/i.test(String(r[0]||''));
  return `<table class="dt"><thead><tr>${t.columns.map((c,ci)=>`<th${editable?` contenteditable data-t="${ti}" data-r="-1" data-c="${ci}"`:''}>${esc(c).replace(/\n/g,'<br>')}</th>`).join('')}${editable?`<th class="ax"><button class="btn sm" data-act="addcol" data-t="${ti}" title="Agregar columna">+</button></th>`:''}</tr></thead>
  <tbody>${t.rows.map((r,ri)=>`<tr${isTot(r)?' class="tot"':''}>${t.columns.map((c,ci)=>`<td${editable?` contenteditable data-t="${ti}" data-r="${ri}" data-c="${ci}"`:''}>${esc(r[ci]??'')}</td>`).join('')}${editable?`<td class="ax"><button class="btn sm" data-act="delrow" data-t="${ti}" data-r="${ri}" title="Quitar fila">×</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+function liveTableHtml(t,ti){const isTot=r=>/^total/i.test(String(r[0]||'')),c=t.kind==='cc'&&t.lvc?t.lvc:null,inq=ci=>c&&ci>=2&&ci<2+c.nq,isIn=ci=>c&&(ci===c.area||inq(ci)||ci===c.polos||ci===c.l);
+ return `<table class="dt"><thead><tr>${t.columns.map((cl,ci)=>`<th${inq(ci)?` contenteditable data-lh="${ci}" data-lt="${ti}" title="Editar nombre y potencia: «Equipo» + salto de línea + «50 W»"`:''}>${esc(cl).replace(/\n/g,'<br>')}</th>`).join('')}${c?'<th class="ax"></th>':''}</tr></thead>
+ <tbody>${t.rows.map((r,ri)=>{const lv=c&&t.lv&&t.lv[ri];return `<tr${isTot(r)?' class="tot"':''}>${t.columns.map((cl,ci)=>{const ed=lv&&isIn(ci);return `<td class="${ed?'inp':'calc'}"${ed?` contenteditable data-lt="${ti}" data-lr="${ri}" data-lc="${ci}"`:''}>${esc(r[ci]??'')}</td>`}).join('')}${c?`<td class="ax">${lv?`<button class="btn sm" data-lact="delrow" data-t="${ti}" data-r="${ri}" title="Quitar esta carga">×</button>`:''}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 function renderTables(){const d=curDiag(),B=$('#tpBody');$('#tpanel').style.display=d?'':'none';if(!d)return;$('#tpCount').textContent=`(${d.tables.length})`;
  $('#tpArrow').textContent=S.ui.tablesOpen?'▾':'▸';$('#tpanel').style.height=S.ui.tablesOpen&&S.ui.tpH?S.ui.tpH+'px':'';B.style.display=S.ui.tablesOpen?'':'none';
- B.innerHTML=d.tables.length?d.tables.map((t,ti)=>`<div class="tcard"><div class="row"><input data-tt="${ti}" value="${esc(t.title)}" style="font-weight:700;flex:1"><button class="btn sm" data-act="addrow" data-t="${ti}">+ Fila</button><button class="btn sm" data-act="delcol" data-t="${ti}">− Columna</button><button class="btn sm" data-act="csv" data-t="${ti}">CSV</button><button class="btn sm danger" data-act="deltab" data-t="${ti}">Eliminar</button></div>${tableHtml(t,ti,true)}</div>`).join(''):'<div class="muted" style="font-size:12px;padding:4px 0 8px">Sin tablas. Los diagramas generados automáticamente incluyen cuadros de cargas, cálculos y resúmenes; también puedes agregar tablas manuales.</div>'}
+ B.innerHTML=d.tables.length?d.tables.map((t,ti)=>t.auto&&d.gen?`<div class="tcard"><div class="row"><b style="flex:1;padding:4px 2px">${esc(t.title)} <span class="muted" style="font-weight:400;font-size:11px">· ${t.kind==='cc'?'tabla viva: edita las casillas con borde, lo demás se calcula solo':'se calcula sola'}</span></b>${t.kind==='cc'?`<button class="btn sm primary" data-lact="addrow" data-t="${ti}">+ Carga</button>`:''}<button class="btn sm" data-act="csv" data-t="${ti}">CSV</button></div>${liveTableHtml(t,ti)}</div>`:`<div class="tcard"><div class="row"><input data-tt="${ti}" value="${esc(t.title)}" style="font-weight:700;flex:1"><button class="btn sm" data-act="addrow" data-t="${ti}">+ Fila</button><button class="btn sm" data-act="delcol" data-t="${ti}">− Columna</button><button class="btn sm" data-act="csv" data-t="${ti}">CSV</button><button class="btn sm danger" data-act="deltab" data-t="${ti}">Eliminar</button></div>${tableHtml(t,ti,true)}</div>`).join(''):'<div class="muted" style="font-size:12px;padding:4px 0 8px">Sin tablas. Los diagramas generados automáticamente incluyen cuadros de cargas, cálculos y resúmenes; también puedes agregar tablas manuales.</div>'}
 $('#tpHead').addEventListener('click',e=>{if(e.target.closest('button'))return;S.ui.tablesOpen=!S.ui.tablesOpen;save();renderTables()});
 $('#tAdd').onclick=()=>{const d=curDiag();if(!d)return;pushH();d.tables.push({title:'Nueva tabla',columns:['Concepto','Cantidad','Unidad','Observaciones'],rows:[['','','','']]});S.ui.tablesOpen=true;touch(true)};
 $('#tXls').onclick=()=>{const d=curDiag();if(d)exportTablesXlsx(d.tables,d.name)};
@@ -1045,14 +1072,14 @@ GEN.elec={fields:[
   const brkMax=+P.brkMax===15?15:20,cmax=num(P.caidaMax)||3,sq3=Math.sqrt(3),vOf=pl=>pl===1?sys.vfn:sys.vll,Iof=(w,pl)=>w>0?(pl===3?w/(sq3*sys.vll*fp):w/(vOf(pl)*fp)):0;
   /* 1) cada fila de cargas se convierte en uno o varios circuitos */
   const cs=[];let last=null;
-  (P.circ||[]).forEach(r=>{const tipo=ELOAD[r.tipo]?r.tipo:'especial',polos=Math.min(Math.max(1,+r.polos||1),sys.f),l=num(r.l),mode=r.div||'si';
+  (P.circ||[]).forEach((r,ri)=>{const tipo=ELOAD[r.tipo]?r.tipo:'especial',polos=Math.min(Math.max(1,+r.polos||1),sys.f),l=num(r.l),mode=r.div||'si';
    let cant=num(r.cant),wu=num(r.wu);if(!(cant>0&&wu>0)){cant=0;wu=0}
    const eq=String(r.eq||'').trim()||ELOAD[tipo][1],nom=String(r.nom||'').trim()||'Circuito '+(cs.length+1);
-   if(tipo==='reserva'){cs.push({nom,tipo,polos:1,l:0,items:[],w:0});last=null;return}
+   if(tipo==='reserva'){cs.push({nom,tipo,polos:1,l:0,items:[],w:0,src:ri});last=null;return}
    if(!(cant>0))return;
-   if(mode==='junto'&&last){last.items.push({eq,cant,wu});last.w+=cant*wu;return}
+   if(mode==='junto'&&last){last.items.push({eq,cant,wu,src:ri});last.w+=cant*wu;return}
    let n=1;if(mode==='si'&&cant>1){const per=(tipo==='alumbrado'||tipo==='contactos')?Math.max(1,Math.floor((brkMax/1.25)*(polos===3?sq3*sys.vll:vOf(polos))*fp/wu+1e-9)):1;n=Math.ceil(cant/per)}
-   for(let i=0;i<n;i++){const q=Math.floor(cant/n)+(i<cant%n?1:0);if(q>0){cs.push({nom:n>1?`${nom} (${i+1}/${n})`:nom,tipo,polos,l,items:[{eq,cant:q,wu}],w:q*wu});last=cs[cs.length-1]}}});
+   for(let i=0;i<n;i++){const q=Math.floor(cant/n)+(i<cant%n?1:0);if(q>0){cs.push({nom:n>1?`${nom} (${i+1}/${n})`:nom,tipo,polos,l,items:[{eq,cant:q,wu,src:ri}],w:q*wu,src:ri});last=cs[cs.length-1]}}});
   /* 2) fases: cada circuito se asigna a una fase (o par) y luego se equilibran */
   [...cs].sort((a,b)=>b.w-a.w).forEach(c=>{if(c.polos===3)c.fases=['A','B','C'];else if(c.polos===2){const pr=sys.f===2?[['A','B']]:[['A','B'],['B','C'],['A','C']];pr.sort((p,q)=>(load[p[0]]+load[p[1]])-(load[q[0]]+load[q[1]]));c.fases=pr[0]}else c.fases=[[...ph].sort((a,b)=>load[a]-load[b])[0]];c.fases.forEach(f=>load[f]+=c.w/c.fases.length)});
   if(sys.f>1){const spread=()=>{const v=ph.map(f=>load[f]);return Math.max(...v)-Math.min(...v)};
@@ -1137,7 +1164,7 @@ GEN.elec={fields:[
   rows.push(rowTot(`Reserva ${fmt(resP)} %`,wRes,Object.fromEntries(ph.map(f=>[f,load[f]*resP/100]))));
   rows.push(rowTot('Total con reserva',wTot,Object.fromEntries(ph.map(f=>[f,load[f]*(1+resP/100)]))));
   rows.forEach(r=>{if(r[1]==='Total instalado'||r[1]==='Total con reserva')r[0]='Total'});
-  const ccTab=Object.assign(tb('Cuadro de cargas — Tablero '+(P.tablero||''),cols,rows),{kind:'cc',eqN:nE,i0:2});
+  const ccTab=Object.assign(tb('Cuadro de cargas — Tablero '+(P.tablero||''),cols,rows),{kind:'cc',eqN:nE,i0:2,lv:cs.map(c=>({s:c.src,q:eqs.map(e=>{const it=c.items.find(x=>x.eq+'|'+x.wu===e.k);return it?it.src:null})})).concat([null,null,null]),colSrc:eqs.map(e=>[...new Set(cs.flatMap(c=>c.items.filter(x=>x.eq+'|'+x.wu===e.k).map(x=>x.src)))]),lvc:{area:1,nq:nE,polos:cols.indexOf('POLOS'),l:cols.indexOf('LONG. m')}});
   const res=[['Sistema',sys.l],['Carga instalada',fmt(inst)+' W'],['Reserva',`${fmt(resP)} % = ${fmt(wRes)} W`],['Total con reserva',fmt(wTot)+' W'],['Factor de demanda',P.fd],['Demanda máxima',fmt(dem)+' W ('+fmt(kva,2)+' kVA)'],['Factor de potencia',fp],['Corriente de demanda',fmt(Im,2)+' A'],['Interruptor general',`${sys.f}x${brkM} A`],['Alimentador',alim],['Canalización del alimentador',ducto],['Caída en alimentador',fmt(cm.drop,2)+' %'],['Circuitos',`${cs.length} (${nsp} espacios)`],['Tablero sugerido',`${esp} espacios`],['Desbalance de fases',sys.f>1?fmt(db,1)+' %':'N/A']];if(mt)res.push(['Transformador sugerido',(trf||'>2000')+' kVA']);
   /* 7) información para láminas y reportes */
   const byT={};cs.forEach((c,i)=>{(byT[c.tipo]=byT[c.tipo]||[]).push(i+1)});
