@@ -56,6 +56,9 @@ h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 10px;font-size:15px}
 .dlay.nolp.norp{grid-template-columns:0 1fr 0}
 .dlay.focus{grid-template-columns:0 1fr 0!important}.dlay.focus .lp,.dlay.focus .rp{visibility:hidden;overflow:hidden;padding:0!important;border:0!important}.dlay.focus .tpanel{display:none!important}
 .rp .fgrid>*,.rp .cgr>*{min-width:0}.rp .fgrid input,.rp .fgrid select{width:100%;min-width:0}.rp{overflow-x:hidden}
+.vista [data-tool],.vista #wStyle,.vista #bUndo,.vista #bRedo,.vista #bRot,.vista #bDel,.vista #bData,.vista #bLp,.vista #bRp,.vista #bFocus,.vista #bWin,.vista #toolbar .sep{display:none!important}
+html.vista body>[id^="mi-"],html.vista #mi-bar,html.vista #mi-row2{display:none!important}html.vista body{padding:0!important}html.vista{--mi-top:0px!important}
+html.vista .tabs,html.vista #tabs{display:none!important}html.vista body>header,html.vista header.top{display:none!important}html.vista:not(.mi-lat-off) body{padding:0!important}html.vista main{height:100vh!important;top:0!important}html.vista #cvHint{display:none}
 .rtabs{display:flex;gap:4px;margin:-2px 0 10px}.rtabs button{flex:1}
 .dcrow{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--card2)}
 .dcrow .crh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-bottom:4px}
@@ -335,6 +338,7 @@ table.rq td input,table.rq td select,table.rq td textarea{width:100%;font-size:1
      <button class="btn sm" id="bData" title="Cargas y parámetros: el diagrama se regenera solo">⚙ Datos</button>
      <button class="btn sm" id="bLp" title="Mostrar / ocultar panel de diagramas y símbolos">◧</button>
      <button class="btn sm" id="bRp" title="Mostrar / ocultar panel derecho">◨</button>
+     <button class="btn sm" id="bWin" title="Abre el diagrama en otra ventana (para otra pantalla); se actualiza solo mientras editas">⧉ Ventana</button>
      <button class="btn sm" id="bFocus" title="Lienzo grande: oculta paneles y tablas (Esc para salir)">⛶ Enfocar</button>
      <span class="sep"></span>
      <button class="btn sm" id="bSvg">SVG</button>
@@ -436,8 +440,9 @@ function blankState(){return{version:1,
 function load(){const b=blankState();try{const r=localStorage.getItem(LSK);if(r){const o=JSON.parse(r);return normalize(o)}}catch(e){console.warn(e)}return b}
 function normalize(o){const b=blankState();const s=Object.assign(b,o);s.config=Object.assign(blankState().config,o.config||{});s.config.tb=Object.assign(blankState().config.tb,(o.config||{}).tb||{});s.ui=Object.assign(blankState().ui,o.ui||{});s.meta=Object.assign(blankState().meta,o.meta||{});
  ['diagrams','tramites','contactos','tramiteTipos','appNotes'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});s.genParams=s.genParams||{};return s}
-let S=load();
-let saveT;function save(){setStatus('Guardando…');clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S));setStatus('Guardado ✓')}catch(e){setStatus('Error al guardar: '+e.message,true)}},300)}
+const VISTA=/[?&]vista=1/.test(location.search);if(VISTA)document.documentElement.classList.add('vista');
+let S=load();if(VISTA)S.ui.tab='diag';
+let saveT,savePend=false;function save(){if(VISTA)return;savePend=true;setStatus('Guardando…');clearTimeout(saveT);saveT=setTimeout(()=>{savePend=false;try{localStorage.setItem(LSK,JSON.stringify(S));setStatus('Guardado ✓')}catch(e){setStatus('Error al guardar: '+e.message,true)}},300)}
 
 /* ================= Disciplinas, símbolos y líneas ================= */
 const DISC={
@@ -645,6 +650,7 @@ function moveEl(g,dx,dy){const e=g.el,o=g.orig;
   if(nb!==i&&nb>=0&&nb<pts.length&&!(nb===0||nb===pts.length-1)){if(O[nb].x===O[i].x)pts[nb].x=O[nb].x+dx;else if(O[nb].y===O[i].y)pts[nb].y=O[nb].y+dy}w.pts=pts})}
 
 cv.addEventListener('mousedown',ev=>{const d=curDiag();if(!d)return;const w=toWorld(ev);ED.mouse=w;
+ if(VISTA){if(ev.button===0||ev.button===1){ev.preventDefault();startPan(ev)}return}
  if(ev.button===1||(ev.button===0&&ED.space)){ev.preventDefault();startPan(ev);return}
  if(ev.button!==0)return;
  if(ED.tool==='place'&&ED.place){pushH();const e={id:uid(),type:'sym',sym:ED.place,x:snap(w.x),y:snap(w.y),rot:ED.placeRot||0,label:'',sub:'',lp:SYM[ED.place].lp};d.els.push(e);ED.sel=e.id;if(!ev.shiftKey)setTool('select');touch();return}
@@ -685,7 +691,7 @@ function delSel(){const d=curDiag();if(!d||!ED.sel)return;pushH();d.els=d.els.fi
 function rotSel(){const e=selEl();if(!e||e.type!=='sym')return;pushH();e.rot=((e.rot||0)+90)%360;touch()}
 function dupEl(e,off=20){const n=clone(e);n.id=uid();if(n.type==='wire')n.pts=n.pts.map(p=>({x:p.x+off,y:p.y+off}));else{n.x+=off;n.y+=off}return n}
 function dupSel(){const d=curDiag(),e=selEl();if(!d||!e)return;pushH();const n=dupEl(e);d.els.push(n);ED.sel=n.id;touch()}
-document.addEventListener('keydown',ev=>{if(S.ui.tab!=='diag'||$('#modalWrap').innerHTML)return;const tg=ev.target;if(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable)return;
+document.addEventListener('keydown',ev=>{if(VISTA||S.ui.tab!=='diag'||$('#modalWrap').innerHTML)return;const tg=ev.target;if(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable)return;
  const k=ev.key.toLowerCase(),c=ev.ctrlKey||ev.metaKey;
  if(ev.code==='Space'){ED.space=true;cv.style.cursor='grab';ev.preventDefault();return}
  if(c&&k==='z'){ev.preventDefault();ev.shiftKey?redo():undo();return}
@@ -779,8 +785,25 @@ $('#tpBody').addEventListener('click',e=>{const b=e.target.closest('[data-lact]'
  if(b.dataset.lact==='addrow'){pushH();P.circ.push({nom:'Nueva carga',tipo:'contactos',eq:'Equipo',cant:1,wu:100,polos:1,l:15,div:'si'})}
  else if(b.dataset.lact==='delrow'){const row=t.lv&&t.lv[+b.dataset.r];if(!row)return;pushH();const s=row.s;P.circ.splice(s,1)}
  regen(d,true);if(S.ui.rmode==='data')renderData(d)});
+
+/* ---- Varias ventanas: sincronización y ventana de vista ---- */
+const LOCALUI=['tab','rmode','hideL','hideR','focus','tpH','tablesOpen'];
+function applyRemote(raw){let o;try{o=normalize(JSON.parse(raw))}catch(e){return}
+ const keep={};if(!VISTA)LOCALUI.forEach(k=>keep[k]=S.ui[k]);else keep.tab='diag';
+ const cur=VISTA?o.ui.curDiag:S.ui.curDiag,b0=(curDiag()||{}).els,id0=S.ui.curDiag;
+ S=o;Object.assign(S.ui,keep);S.ui.curDiag=S.diagrams.some(d=>d.id===cur)?cur:(S.diagrams[0]?.id||null);
+ const d=curDiag();ED.sel=null;ED.draft=null;
+ if(!d){renderCanvas();renderDiagList();return}
+ const bb=bboxEls(d.els),changed=VISTA&&(S.ui.curDiag!==id0||!b0||Math.abs(bb.w-bboxEls(b0).w)>8||Math.abs(bb.h-bboxEls(b0).h)>8);
+ if(changed||S.ui.curDiag!==id0)fitView();else renderCanvas();
+ renderDiagList();renderTables();
+ const ae=document.activeElement,busy=ae&&ae.closest&&ae.closest('#props,#tpBody')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)||ae&&ae.isContentEditable;
+ if(!busy&&!VISTA)renderProps()}
+window.addEventListener('storage',e=>{if(e.key!==LSK||!e.newValue)return;if(!VISTA&&savePend)return;applyRemote(e.newValue)});
+if(VISTA){document.title='Vista · '+document.title;window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(fitView,120)})}
+else $('#bWin').onclick=()=>{const w=window.open(location.pathname+'?vista=1','instalaciones_vista','popup=yes,width=1100,height=760');if(!w)toast('El navegador bloqueó la ventana: permite ventanas emergentes para esta página.');else toast('Ventana de vista abierta: arrástrala a tu otra pantalla.')};
 /* ---- Más espacio para el lienzo ---- */
-function applyLayout(refit){const dl=$('.dlay');dl.classList.toggle('nolp',!!S.ui.hideL);dl.classList.toggle('norp',!!S.ui.hideR);dl.classList.toggle('focus',!!S.ui.focus);
+function applyLayout(refit){const dl=$('.dlay');dl.classList.toggle('nolp',!!S.ui.hideL);dl.classList.toggle('norp',!!S.ui.hideR);dl.classList.toggle('focus',!!S.ui.focus||VISTA);
  $('#bLp').classList.toggle('on',!S.ui.hideL);$('#bRp').classList.toggle('on',!S.ui.hideR);$('#bFocus').classList.toggle('on',!!S.ui.focus);$('#bFocus').textContent=S.ui.focus?'⛶ Salir':'⛶ Enfocar';
  if(refit)requestAnimationFrame(fitView)}
 $('#bLp').onclick=()=>{S.ui.hideL=!S.ui.hideL;save();applyLayout(true)};
