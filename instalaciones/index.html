@@ -50,6 +50,19 @@ h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 10px;font-size:15px}
 .fl>input,.fl>select,.fl>textarea{color:var(--text);font-size:13px}
 /* ---- Diagramas ---- */
 .dlay{display:grid;grid-template-columns:250px 1fr 290px;height:100%}
+.dlay.wide{grid-template-columns:0 1fr 470px}.dlay.wide .lp{visibility:hidden;overflow:hidden;padding:0;border:0}
+.dlay.nolp{grid-template-columns:0 1fr 290px}.dlay.nolp .lp{visibility:hidden;overflow:hidden;padding:0;border:0}
+.dlay.norp{grid-template-columns:250px 1fr 0}.dlay.norp .rp{visibility:hidden;overflow:hidden;padding:0;border:0}
+.dlay.nolp.norp{grid-template-columns:0 1fr 0}
+.dlay.focus{grid-template-columns:0 1fr 0!important}.dlay.focus .lp,.dlay.focus .rp{visibility:hidden;overflow:hidden;padding:0!important;border:0!important}.dlay.focus .tpanel{display:none!important}
+.rp .fgrid>*,.rp .cgr>*{min-width:0}.rp .fgrid input,.rp .fgrid select{width:100%;min-width:0}.rp{overflow-x:hidden}
+.rtabs{display:flex;gap:4px;margin:-2px 0 10px}.rtabs button{flex:1}
+.dcrow{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--card2)}
+.dcrow .crh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-bottom:4px}
+.dcrow .cgr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dcrow .cgr .fl{font-size:11px}.dcrow .cgr .fl.full{grid-column:1/-1}
+.dcrow input,.dcrow select{width:100%;min-width:0}
+#tpGrip{height:7px;cursor:ns-resize;background:linear-gradient(var(--line),var(--line)) center/36px 2px no-repeat;flex:none}
+@media (max-width:1100px){.dlay.wide{grid-template-columns:1fr}.dlay.wide .rp{display:block}.dlay.wide .center{display:none}}
 .lp,.rp{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:10px}
 .rp{border-right:0;border-left:1px solid var(--line)}
 .lp-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin:6px 0 8px}
@@ -81,7 +94,7 @@ h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 10px;font-size:15px}
 .gmin{stroke:var(--gmin)}.gmaj{stroke:var(--gmaj)}
 #cvEmpty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--muted);background:var(--bg)}
 .hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px;pointer-events:none}
-.tpanel{border-top:1px solid var(--line);background:var(--panel);max-height:42%;display:flex;flex-direction:column}
+.tpanel{border-top:1px solid var(--line);background:var(--panel);max-height:70%;display:flex;flex-direction:column}
 .tpanel .th{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:13px}
 .tpanel .tb{overflow:auto;padding:0 10px 10px}
 .tcard{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:10px;background:var(--card)}
@@ -318,6 +331,11 @@ table.rq td input,table.rq td select,table.rq td textarea{width:100%;font-size:1
      <button class="btn sm" id="bFit" title="Ajustar a pantalla (F)">Ajustar</button>
      <button class="btn sm" id="bGrid">Cuadrícula</button>
      <span class="sep"></span>
+     <button class="btn sm" id="bData" title="Cargas y parámetros: el diagrama se regenera solo">⚙ Datos</button>
+     <button class="btn sm" id="bLp" title="Mostrar / ocultar panel de diagramas y símbolos">◧</button>
+     <button class="btn sm" id="bRp" title="Mostrar / ocultar panel derecho">◨</button>
+     <button class="btn sm" id="bFocus" title="Lienzo grande: oculta paneles y tablas (Esc para salir)">⛶ Enfocar</button>
+     <span class="sep"></span>
      <button class="btn sm" id="bSvg">SVG</button>
      <button class="btn sm acc" id="bPdf">Exportar PDF</button>
     </div>
@@ -333,6 +351,7 @@ table.rq td input,table.rq td select,table.rq td textarea{width:100%;font-size:1
      <div class="hint" id="cvHint"></div>
     </div>
     <div class="tpanel" id="tpanel">
+     <div id="tpGrip" title="Arrastra para cambiar la altura"></div>
      <div class="th" id="tpHead"><span id="tpArrow">▾</span> Tablas complementarias <span class="muted" id="tpCount" style="font-weight:400"></span>
       <span style="margin-left:auto" class="row"><button class="btn sm" id="tAdd">+ Tabla</button><button class="btn sm" id="tXls">Excel</button></span></div>
      <div class="tb" id="tpBody"></div>
@@ -412,7 +431,7 @@ function blankState(){return{version:1,
   tb:{empresa:'',dibujo:'',reviso:'',cedula:'',ubicacion:'',contacto:'',aviso:'',logo:''}},
  diagrams:[],tramiteTipos:seedTipos(),tramites:[],contactos:[],genParams:{},appNotes:[],
  meta:{lastBackup:null,created:new Date().toISOString()},
- ui:{tab:'diag',curDiag:null,genDisc:'elec',genLink:null,tablesOpen:true,tramView:'list',tramSel:null,tipoSel:null}}}
+ ui:{tab:'diag',curDiag:null,genDisc:'elec',genLink:null,tablesOpen:false,tramView:'list',tramSel:null,tipoSel:null}}}
 function load(){const b=blankState();try{const r=localStorage.getItem(LSK);if(r){const o=JSON.parse(r);return normalize(o)}}catch(e){console.warn(e)}return b}
 function normalize(o){const b=blankState();const s=Object.assign(b,o);s.config=Object.assign(blankState().config,o.config||{});s.config.tb=Object.assign(blankState().config.tb,(o.config||{}).tb||{});s.ui=Object.assign(blankState().ui,o.ui||{});s.meta=Object.assign(blankState().meta,o.meta||{});
  ['diagrams','tramites','contactos','tramiteTipos','appNotes'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});s.genParams=s.genParams||{};return s}
@@ -583,10 +602,10 @@ const H={u:[],r:[]};
 const snap=v=>{const g=S.config.snap||10;return Math.round(v/g)*g};
 function curDiag(){return S.diagrams.find(d=>d.id===S.ui.curDiag)||null}
 function selEl(){const d=curDiag();return d?d.els.find(e=>e.id===ED.sel):null}
-function snapState(d){return JSON.stringify({id:d.id,els:d.els,tables:d.tables})}
+function snapState(d){return JSON.stringify({id:d.id,els:d.els,tables:d.tables,gen:d.gen})}
 function pushH(){const d=curDiag();if(!d)return;H.u.push(snapState(d));if(H.u.length>80)H.u.shift();H.r=[]}
-function undo(){const d=curDiag();if(!d||!H.u.length)return;const s=JSON.parse(H.u.pop());if(s.id!==d.id){H.u=[];return}H.r.push(snapState(d));d.els=s.els;d.tables=s.tables;ED.sel=null;touch(true)}
-function redo(){const d=curDiag();if(!d||!H.r.length)return;const s=JSON.parse(H.r.pop());if(s.id!==d.id){H.r=[];return}H.u.push(snapState(d));d.els=s.els;d.tables=s.tables;ED.sel=null;touch(true)}
+function undo(){const d=curDiag();if(!d||!H.u.length)return;const s=JSON.parse(H.u.pop());if(s.id!==d.id){H.u=[];return}H.r.push(snapState(d));d.els=s.els;d.tables=s.tables;if(s.gen)d.gen=s.gen;ED.sel=null;touch(true);if(S.ui.rmode==='data')renderProps()}
+function redo(){const d=curDiag();if(!d||!H.r.length)return;const s=JSON.parse(H.r.pop());if(s.id!==d.id){H.r=[];return}H.u.push(snapState(d));d.els=s.els;d.tables=s.tables;if(s.gen)d.gen=s.gen;ED.sel=null;touch(true);if(S.ui.rmode==='data')renderProps()}
 function touch(all){const d=curDiag();if(d)d.updated=new Date().toISOString();save();renderCanvas();renderProps();if(all){renderTables();renderDiagList()}}
 function toWorld(ev){const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left-ED.px)/ED.z,y:(ev.clientY-r.top-ED.py)/ED.z}}
 function applyVP(){vp.setAttribute('transform',`translate(${ED.px},${ED.py}) scale(${ED.z})`);$('#zLbl').textContent=Math.round(ED.z*100)+'%'}
@@ -682,7 +701,7 @@ document.addEventListener('keydown',ev=>{if(S.ui.tab!=='diag'||$('#modalWrap').i
  if(ar){const e=selEl();if(!e)return;ev.preventDefault();const st=(S.config.snap||10)*(ev.shiftKey?5:1);pushH();const dx=ar[0]*st,dy=ar[1]*st;
   if(e.type==='wire')e.pts=e.pts.map(p=>({x:p.x+dx,y:p.y+dy}));else{const g={el:e,orig:clone(e),att:e.type==='sym'?attachments(curDiag(),e):[]};moveEl(g,dx,dy)}touch()}});
 document.addEventListener('keyup',ev=>{if(ev.code==='Space'){ED.space=false;cv.style.cursor=ED.tool==='select'?'default':'crosshair'}});
-function fitView(){const d=curDiag();if(!d)return;const bb=bboxEls(d.els),r=cv.getBoundingClientRect();if(!r.width)return;ED.z=clamp(Math.min((r.width-60)/bb.w,(r.height-60)/bb.h,2),.1,8);ED.px=(r.width-bb.w*ED.z)/2-bb.x*ED.z;ED.py=(r.height-bb.h*ED.z)/2-bb.y*ED.z;renderCanvas()}
+function fitView(){const d=curDiag();if(!d)return;const bb=bboxEls(d.els),r=cv.getBoundingClientRect();if(!r.width)return;ED.z=clamp(Math.min((r.width-30)/bb.w,(r.height-30)/bb.h,3),.1,8);ED.px=(r.width-bb.w*ED.z)/2-bb.x*ED.z;ED.py=(r.height-bb.h*ED.z)/2-bb.y*ED.z;renderCanvas()}
 function zoomBy(f){const r=cv.getBoundingClientRect(),mx=r.width/2,my=r.height/2,nz=clamp(ED.z*f,.1,8);ED.px=mx-(mx-ED.px)*nz/ED.z;ED.py=my-(my-ED.py)*nz/ED.z;ED.z=nz;renderCanvas()}
 
 /* ---- Paleta, lista, toolbar ---- */
@@ -696,6 +715,58 @@ function renderWStyle(){const d=curDiag(),cur=d?d.disc:'elec';const g=k=>Object.
  const opts=[cur,'gen',...Object.keys(DISC).filter(k=>k!==cur&&k!=='gen')].map(k=>{const it=g(k);return it.length?`<optgroup label="${DISC[k].s}">${it.map(([id,s])=>`<option value="${id}">${s.n}</option>`).join('')}</optgroup>`:''}).join('');
  $('#wStyle').innerHTML=opts;if(!WS[ED.wstyle]||(d&&(WS[ED.wstyle].disc||'gen')!==cur&&(WS[ED.wstyle].disc||'gen')!=='gen'))ED.wstyle=DEF_WS[cur]||'gen';$('#wStyle').value=ED.wstyle}
 $('#wStyle').addEventListener('change',e=>{ED.wstyle=e.target.value;if(ED.draft)ED.draft.style=ED.wstyle;const s=selEl();if(s&&s.type==='wire'){pushH();s.style=ED.wstyle;touch()}});
+
+/* ---- Datos dinámicos: el diagrama paramétrico se regenera en vivo ---- */
+const genInp=(f,v,attr)=>f.t==='sel'?`<select ${attr}>${f.o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`:f.t==='chk'?`<input type="checkbox" ${attr} ${v?'checked':''} style="width:auto">`:`<input ${attr} type="${f.t==='num'?'number':'text'}" ${f.step?`step="${f.step}"`:''} value="${esc(v)}">`;
+function normGen(d){const G=GEN[d.disc];if(!G||!d.gen)return null;const p=d.gen.params=d.gen.params||{};G.fields.forEach(f=>{if(p[f.k]===undefined)p[f.k]=f.d});G.lists.forEach(l=>{if(!Array.isArray(p[l.k]))p[l.k]=clone(l.d)});if(G.migrate)G.migrate(p);return p}
+function rmode(d){return d&&d.gen&&GEN[d.disc]&&S.ui.rmode==='data'?'data':'props'}
+function renderProps(){const d=curDiag(),P=$('#props'),dl=$('.dlay');
+ const m=rmode(d);dl.classList.toggle('wide',m==='data');
+ if(m==='data'){renderData(d)}else{renderProps0()}
+ $('#bData').style.display=d&&d.gen&&GEN[d.disc]?'':'none';$('#bData').classList.toggle('on',m==='data');
+ if(d&&d.gen&&GEN[d.disc]){P.insertAdjacentHTML('afterbegin',`<div class="rtabs"><button class="btn sm${m==='props'?' primary':''}" data-rm="props">Propiedades</button><button class="btn sm${m==='data'?' primary':''}" data-rm="data">⚙ Datos y cargas</button></div>`)}}
+function renderData(d){const P=$('#props'),G=GEN[d.disc],p=normGen(d),st=P.scrollTop;
+ P.innerHTML=`<h3><span class="dot" style="background:${DISC[d.disc].c}"></span>${esc(DISC[d.disc].n)} · datos</h3>
+ <div class="warn okm" style="margin:0 0 10px">⚡ Cambia cualquier dato y el diagrama y las tablas se actualizan solos.</div>
+ <div id="dWarn"></div>
+ <div class="fgrid">${G.fields.map(f=>`<label class="fl${f.full?' full':''}">${f.l}${genInp(f,p[f.k],`data-gf="${f.k}"`)}</label>`).join('')}</div>`+
+ G.lists.map(l=>`<div class="lst"><div class="row" style="justify-content:space-between;margin:6px 0"><b style="font-size:13px">${l.l}</b><button class="btn sm primary" data-gadd="${l.k}">+ Agregar</button></div>${p[l.k].map((r,ri)=>`<div class="dcrow"><div class="crh"><span>${ri+1}</span><span><button class="btn sm" data-gdup="${l.k}" data-gr="${ri}" title="Duplicar">⧉</button> <button class="btn sm" data-gdel="${l.k}" data-gr="${ri}" title="Quitar">×</button></span></div><div class="cgr">${l.cols.map((c,ci)=>`<label class="fl${ci===0?' full':''}">${c.l}${genInp(c,r[c.k]??'',`data-gl="${l.k}" data-gr="${ri}" data-gc="${c.k}"`)}</label>`).join('')}</div></div>`).join('')}</div>`).join('')+
+ `<p class="note">${G.note||''}</p><div class="row" style="margin-top:8px"><button class="btn sm" id="dUnlink" title="Deja de regenerarse: queda como dibujo libre">Desvincular (dibujo libre)</button><button class="btn sm" id="dGen">Abrir en el generador</button></div>`;
+ P.scrollTop=st;$('#dUnlink').onclick=async()=>{if(await confirmM('El diagrama dejará de regenerarse solo y quedará como dibujo libre (podrás editarlo a mano).','Desvincular')){pushH();d.gen=null;S.ui.rmode='props';touch(true)}};
+ $('#dGen').onclick=()=>{S.genParams[d.disc]=clone(d.gen.params);S.ui.genDisc=d.disc;S.ui.genLink=d.id;showTab('gen')};
+ showWarn(d._warn)}
+function showWarn(w){const e=$('#dWarn');if(!e)return;e.innerHTML=w&&w.length?w.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join(''):''}
+let dgT=null,dgH=false;
+function regen(d,refit){const G=GEN[d.disc];if(!G||!d.gen)return;let r;try{r=G.compute(clone(d.gen.params))}catch(e){console.error(e);showWarn(['Error de cálculo: '+e.message]);return}
+ const b0=bboxEls(d.els);d.els=r.els;d.tables=r.tables;d.info=r.info||{};d._warn=r.warn||[];
+ const nm=d.gen.params.nombre;if(nm&&nm!==d.name){d.name=nm;renderDiagList()}
+ ED.sel=null;d.updated=new Date().toISOString();save();const b1=bboxEls(d.els);
+ if(refit||Math.abs(b1.w-b0.w)>8||Math.abs(b1.h-b0.h)>8)fitView();else renderCanvas();renderTables();showWarn(d._warn)}
+$('#props').addEventListener('input',e=>{const t=e.target,d=curDiag();if(!d||!d.gen||(t.dataset.gf===undefined&&t.dataset.gl===undefined))return;
+ const p=normGen(d);if(!dgH){pushH();dgH=true}const v=t.type==='checkbox'?t.checked:t.value;
+ if(t.dataset.gf!==undefined)p[t.dataset.gf]=v;else p[t.dataset.gl][+t.dataset.gr][t.dataset.gc]=v;
+ clearTimeout(dgT);dgT=setTimeout(()=>regen(d),160)});
+$('#props').addEventListener('focusout',e=>{if(e.target.dataset&&(e.target.dataset.gf!==undefined||e.target.dataset.gl!==undefined))setTimeout(()=>{dgH=false},50)});
+$('#props').addEventListener('click',e=>{const d=curDiag();const rm=e.target.closest('[data-rm]');if(rm){S.ui.rmode=rm.dataset.rm;save();renderProps();requestAnimationFrame(fitView);return}
+ if(!d||!d.gen)return;const G=GEN[d.disc],p=normGen(d),a=e.target.closest('[data-gadd]'),x=e.target.closest('[data-gdel]'),u=e.target.closest('[data-gdup]');
+ const redo_=()=>{clearTimeout(dgT);regen(d,true);renderData(d)};
+ if(a){pushH();const l=G.lists.find(q=>q.k===a.dataset.gadd),last=p[l.k][p[l.k].length-1];p[l.k].push(last?clone(last):Object.fromEntries(l.cols.map(c=>[c.k,c.t==='sel'?c.o[0][0]:''])));redo_()}
+ else if(x){pushH();p[x.dataset.gdel].splice(+x.dataset.gr,1);redo_()}
+ else if(u){pushH();const L=p[u.dataset.gdup];L.splice(+u.dataset.gr+1,0,clone(L[+u.dataset.gr]));redo_()}});
+/* ---- Más espacio para el lienzo ---- */
+function applyLayout(refit){const dl=$('.dlay');dl.classList.toggle('nolp',!!S.ui.hideL);dl.classList.toggle('norp',!!S.ui.hideR);dl.classList.toggle('focus',!!S.ui.focus);
+ $('#bLp').classList.toggle('on',!S.ui.hideL);$('#bRp').classList.toggle('on',!S.ui.hideR);$('#bFocus').classList.toggle('on',!!S.ui.focus);$('#bFocus').textContent=S.ui.focus?'⛶ Salir':'⛶ Enfocar';
+ if(refit)requestAnimationFrame(fitView)}
+$('#bLp').onclick=()=>{S.ui.hideL=!S.ui.hideL;save();applyLayout(true)};
+$('#bRp').onclick=()=>{S.ui.hideR=!S.ui.hideR;save();applyLayout(true)};
+$('#bFocus').onclick=()=>{S.ui.focus=!S.ui.focus;save();applyLayout(true)};
+$('#bData').onclick=()=>{const d=curDiag();if(!d||!d.gen)return;S.ui.rmode=S.ui.rmode==='data'?'props':'data';S.ui.hideR=false;S.ui.focus=false;save();applyLayout();renderProps();requestAnimationFrame(fitView)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ui.focus&&S.ui.tab==='diag'&&!$('#modalWrap').innerHTML){S.ui.focus=false;save();applyLayout(true)}});
+(function(){const g=$('#tpGrip'),tp=$('#tpanel');
+ g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);const y0=e.clientY,h0=tp.getBoundingClientRect().height;
+  const mv=ev=>{const h=Math.max(60,Math.min(innerHeight*.7,h0+(y0-ev.clientY)));tp.style.height=h+'px';if(!S.ui.tablesOpen){S.ui.tablesOpen=true;renderTables()}S.ui.tpH=Math.round(h)};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);save();fitView()};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})})();
+
 function renderDiagList(){const L=[...S.diagrams].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
  $('#diagList').innerHTML=L.length?L.map(d=>`<div class="dli${d.id===S.ui.curDiag?' on':''}" data-id="${d.id}"><span class="dot" style="background:${DISC[d.disc]?.c||'#999'}"></span><div style="min-width:0;flex:1"><b>${esc(d.name)}</b><small>${DISC[d.disc]?.s||''}${d.meta?.clave?' · '+esc(d.meta.clave):''}${d.gen?' · ⚙ paramétrico':''}</small></div></div>`).join(''):'<div class="muted" style="font-size:12px;padding:4px">Aún no hay diagramas.</div>'}
 $('#diagList').addEventListener('click',e=>{const it=e.target.closest('.dli');if(it)openDiag(it.dataset.id)});
@@ -716,7 +787,7 @@ $('#bSvg').onclick=()=>{const d=curDiag();if(d)exportSVG(d)};
 /* ---- Panel de propiedades ---- */
 function fld(label,k,val,type='text',extra=''){return `<label class="fl">${label}${type==='textarea'?`<textarea data-k="${k}" rows="3" ${extra}>${esc(val)}</textarea>`:`<input data-k="${k}" type="${type}" value="${esc(val)}" ${extra}>`}</label>`}
 function selF(label,k,val,opts,extra=''){return `<label class="fl">${label}<select data-k="${k}" ${extra}>${opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return `<option value="${v}" ${String(v)===String(val)?'selected':''}>${l}</option>`}).join('')}</select></label>`}
-function renderProps(){ED.propH=false;const P=$('#props'),d=curDiag();
+function renderProps0(){ED.propH=false;const P=$('#props'),d=curDiag();
  if(!d){P.innerHTML='<div class="muted" style="padding:8px">Abre o crea un diagrama para ver sus propiedades.</div>';return}
  const e=selEl();
  if(!e){const m=d.meta||(d.meta={});const cnt={sym:0,wire:0,text:0,rect:0};d.els.forEach(x=>cnt[x.type]++);
@@ -729,7 +800,7 @@ function renderProps(){ED.propH=false;const P=$('#props'),d=curDiag();
   ${fld('Fecha del plano','m.fecha',m.fecha||today(),'date')}
   ${fld('Notas generales (salen en el PDF)','m.notas',m.notas||'','textarea')}
   <div class="kv" style="margin:8px 0 12px"><span>Símbolos</span><span>${cnt.sym}</span><span>Líneas</span><span>${cnt.wire}</span><span>Textos / zonas</span><span>${cnt.text} / ${cnt.rect}</span><span>Tablas</span><span>${d.tables.length}</span><span>Actualizado</span><span>${fdate(d.updated)}</span></div>
-  ${d.gen?`<div class="warn okm" style="margin:0 0 10px">⚙ Generado por parámetros. Puedes ajustar los parámetros y regenerar.</div><button class="btn primary" style="width:100%;margin-bottom:8px" id="pEditGen">Editar parámetros y regenerar</button>`:''}
+  ${d.gen?`<div class="warn okm" style="margin:0 0 10px">⚙ Diagrama dinámico: se regenera solo al cambiar los datos en la pestaña «Datos». Lo que muevas a mano se pierde al regenerar.</div><button class="btn primary" style="width:100%;margin-bottom:8px" id="pEditGen">Abrir en el generador</button>`:''}
   <div class="row"><button class="btn sm acc" id="pPdf">PDF</button><button class="btn sm" id="pDup">Duplicar</button><button class="btn sm" id="pFit">Ajustar vista</button><button class="btn sm danger" id="pDelD">Eliminar</button></div>
   <p class="note">Tip: selecciona un símbolo de la izquierda y haz clic en el lienzo para colocarlo. Con la herramienta Línea, inicia y termina en los puntos naranjas para que las líneas sigan al símbolo al moverlo.</p>`;
   $('#pPdf').onclick=()=>exportPdfDialog(d);$('#pFit').onclick=fitView;
@@ -765,7 +836,7 @@ function tableHtml(t,ti,editable){const isTot=r=>/^total/i.test(String(r[0]||'')
  return `<table class="dt"><thead><tr>${t.columns.map((c,ci)=>`<th${editable?` contenteditable data-t="${ti}" data-r="-1" data-c="${ci}"`:''}>${esc(c).replace(/\n/g,'<br>')}</th>`).join('')}${editable?`<th class="ax"><button class="btn sm" data-act="addcol" data-t="${ti}" title="Agregar columna">+</button></th>`:''}</tr></thead>
  <tbody>${t.rows.map((r,ri)=>`<tr${isTot(r)?' class="tot"':''}>${t.columns.map((c,ci)=>`<td${editable?` contenteditable data-t="${ti}" data-r="${ri}" data-c="${ci}"`:''}>${esc(r[ci]??'')}</td>`).join('')}${editable?`<td class="ax"><button class="btn sm" data-act="delrow" data-t="${ti}" data-r="${ri}" title="Quitar fila">×</button></td>`:''}</tr>`).join('')}</tbody></table>`}
 function renderTables(){const d=curDiag(),B=$('#tpBody');$('#tpanel').style.display=d?'':'none';if(!d)return;$('#tpCount').textContent=`(${d.tables.length})`;
- $('#tpArrow').textContent=S.ui.tablesOpen?'▾':'▸';B.style.display=S.ui.tablesOpen?'':'none';
+ $('#tpArrow').textContent=S.ui.tablesOpen?'▾':'▸';$('#tpanel').style.height=S.ui.tablesOpen&&S.ui.tpH?S.ui.tpH+'px':'';B.style.display=S.ui.tablesOpen?'':'none';
  B.innerHTML=d.tables.length?d.tables.map((t,ti)=>`<div class="tcard"><div class="row"><input data-tt="${ti}" value="${esc(t.title)}" style="font-weight:700;flex:1"><button class="btn sm" data-act="addrow" data-t="${ti}">+ Fila</button><button class="btn sm" data-act="delcol" data-t="${ti}">− Columna</button><button class="btn sm" data-act="csv" data-t="${ti}">CSV</button><button class="btn sm danger" data-act="deltab" data-t="${ti}">Eliminar</button></div>${tableHtml(t,ti,true)}</div>`).join(''):'<div class="muted" style="font-size:12px;padding:4px 0 8px">Sin tablas. Los diagramas generados automáticamente incluyen cuadros de cargas, cálculos y resúmenes; también puedes agregar tablas manuales.</div>'}
 $('#tpHead').addEventListener('click',e=>{if(e.target.closest('button'))return;S.ui.tablesOpen=!S.ui.tablesOpen;save();renderTables()});
 $('#tAdd').onclick=()=>{const d=curDiag();if(!d)return;pushH();d.tables.push({title:'Nueva tabla',columns:['Concepto','Cantidad','Unidad','Observaciones'],rows:[['','','','']]});S.ui.tablesOpen=true;touch(true)};
@@ -1518,7 +1589,7 @@ $('#notesList').addEventListener('click',e=>{const b=e.target.closest('[data-del
 function showTab(t){S.ui.tab=t;save();$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
  if(t==='diag'){renderDiagList();renderPalette();renderWStyle();renderProps();renderTables();requestAnimationFrame(()=>{renderCanvas()})}else if(t==='gen')renderGen();else if(t==='tram')renderTram();else if(t==='resp')renderResp();else if(t==='conf')renderConf()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
-function renderAll(){$('#bGrid').classList.toggle('on',S.config.grid);showTab(S.ui.tab||'diag');if(S.ui.tab==='diag')requestAnimationFrame(fitView)}
+function renderAll(){$('#bGrid').classList.toggle('on',S.config.grid);applyLayout();showTab(S.ui.tab||'diag');if(S.ui.tab==='diag')requestAnimationFrame(fitView)}
 window.addEventListener('resize',()=>{if(S.ui.tab==='diag')renderCanvas()});
 (function init(){applyTheme();renderNotes();
  if(!S.diagrams.length&&!localStorage.getItem(LSK)){const r=GEN.elec.compute(genParams('elec'));const d=newDiagObj('Unifilar de ejemplo','elec',r.els,r.tables,{params:clone(genParams('elec'))},{proyecto:'Casa habitación (ejemplo)',notas:GEN.elec.note});S.diagrams.push(d);S.ui.curDiag=d.id;save()}
