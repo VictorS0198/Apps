@@ -2154,16 +2154,29 @@ initAll();
   (cfg.sel||[]).forEach(function(s){var e=document.querySelector(s);if(e)side.appendChild(e)});
   document.body.appendChild(side);
   var v=null;try{v=localStorage.getItem(key)}catch(e){}
-  MI_C.setLat(v===null?innerWidth<=760:v==='0'?true:false,true);
+  MI_C.setLat(v===null?(innerWidth<=760||cfg.def==='off'):v==='0'?true:false,true);
   side.addEventListener('click',function(e){if(innerWidth<=760&&e.target.closest('a,button'))MI_C.setLat(true,true)});
  },
  setLat:function(off,nosave){document.documentElement.classList.toggle('mi-lat-off',off);var b=document.querySelector('#mi-bar [data-k=panel]');if(b)b.classList.toggle('on',!off);if(!nosave)try{localStorage.setItem('mi-lat:'+window.MI_APP.id,off?'0':'1')}catch(e){};try{window.dispatchEvent(new Event('resize'))}catch(e){}},
  togLat:function(){MI_C.setLat(!document.documentElement.classList.contains('mi-lat-off'))}
+,
+ v2css:'html.mi-v2 #mi-bar,html.mi-v2 #mi-row2,html.mi-v2 #mi-side,html.mi-v2 body>[id^=mi-]{display:none!important}html.mi-v2{--mi-top:0px!important}html.mi-v2 body{padding:0!important}',
+ v2:function(cfg){var A=window.MI_APP,seg=/[?&]v2=1/.test(location.search),R=document.documentElement;
+  if(!seg){var t=document.querySelector('#mi-bar [data-k=tema]');if(!t)return;var b=document.createElement('button');b.type='button';b.className='mi-b';b.setAttribute('data-k','v2');
+   b.title=(cfg.tit||'Abrir en otra ventana (para tu segunda pantalla)');b.innerHTML='<span style="font-size:15px;line-height:1">\u29C9</span>';
+   b.onclick=function(e){e.stopPropagation();var w=window.open(location.pathname+'?v2=1','mi_v2_'+A.id,'popup=yes,width=1200,height=800');if(w&&window.MI_UI)MI_UI.toast(cfg.aviso||'Ventana abierta: arr\u00E1strala a tu otra pantalla.');else if(!w&&window.MI_UI)MI_UI.toast('El navegador bloque\u00F3 la ventana: permite ventanas emergentes para esta p\u00E1gina.')};
+   t.parentNode.insertBefore(b,t);return}
+  R.classList.add('mi-v2');document.title='Pantalla 2 \u00B7 '+document.title;
+  function accion(){try{if(cfg.alAbrir)cfg.alAbrir()}catch(e){console.warn(e)}try{var y=+sessionStorage.getItem('mi-v2-sc:'+A.id);if(y)scrollTo(0,y);sessionStorage.removeItem('mi-v2-sc:'+A.id)}catch(e){}}
+  setTimeout(accion,500);
+  if(cfg.sync){var tm;addEventListener('storage',function(e){if(!e.key||!cfg.sync.test(e.key))return;clearTimeout(tm);tm=setTimeout(function(){try{sessionStorage.setItem('mi-v2-sc:'+A.id,String(scrollY))}catch(x){}location.reload()},600)})}
+ }
 };
 
 window.MI_APP={
  id:'carta-cromatica',nombre:'Carta Cromática',sub:'Color para arquitectura y diseño',hub:'../index.html',
  lateral:{sel:['#tabs']},
+ v2:{sync:/^cartaCromatica/,aviso:'Ventana abierta: deja tu paleta o especificación a la vista.'},
  slots:{proy:1,nuevo:1},
  proy:function(){location.hash='#especificacion';setTimeout(function(){var s=document.getElementById('spProj');if(s)s.focus()},300)},
  nuevo:function(){location.hash='#especificacion';document.getElementById('spNew').click()},
@@ -2185,7 +2198,8 @@ window.MI_APP={
  temaApp:MI_C.tema({vars:{'--bg':'bg','--surface':'sf','--surface2':'sf2','--line':'ln','--ink':'tx','--muted':'mu','--accent':'acc','--accent-ink':'acctx'},attr:'data-theme'}),
  temaNativo:function(){}
 };
-(function(a){if(!a.nombreEl&&!a.keepSub){a.sub=a.nombre;a.css=(a.css||"")+MI_C.soloNombreCss}if(a.lateral){a.slots=Object.assign({},a.slots,{panel:1});a.panel={toggle:MI_C.togLat};a.css=(a.css||"")+MI_C.latCss;var l=a.listo;a.listo=function(k){MI_C.lateral(a.lateral);if(l)l(k)}}})(window.MI_APP);</script>
+(function(a){if(!a.nombreEl&&!a.keepSub){a.sub=a.nombre;a.css=(a.css||"")+MI_C.soloNombreCss}if(a.lateral){a.slots=Object.assign({},a.slots,{panel:1});a.panel={toggle:MI_C.togLat};a.css=(a.css||"")+MI_C.latCss;var l=a.listo;a.listo=function(k){MI_C.lateral(a.lateral);if(l)l(k)}}})(window.MI_APP);
+(function(a){if(a.v2){a.css=(a.css||"")+MI_C.v2css;var l=a.listo;a.listo=function(k){MI_C.v2(a.v2);if(l)l(k)}}})(window.MI_APP);</script>
 <script id="mi-ui">/* ==== Estándar UI de apps v1 ====
    Barra estándar, Mis proyectos, ＋ Nuevo, Exportar como, Ajustes, tema, Presentar / Pantalla completa,
    panel lateral, burbuja de Notas y desenfoque + transición en todas las ventanas.
