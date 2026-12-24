@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consumo en Vivo</title>
 <style>
-:root{--bg:#EEF1F4;--sf:#fff;--sf2:#F4F6F8;--ln:#D3DAE1;--tx:#1C232B;--mu:#5E6B78;--acc:#B9800A;--accx:#1C232B;--f:var(--mi-font,"Segoe UI",system-ui,sans-serif);--fh:var(--mi-hfont,"Arial Narrow","Segoe UI",sans-serif);--r:var(--mi-rad,6px);--R:var(--mi-mrad,10px)}
+:root{--bg:#EEF1F4;--sf:#fff;--sf2:#F4F6F8;--ln:#D3DAE1;--tx:#1C232B;--mu:#5E6B78;--acc:#00804F;--accx:#fff;--esc:linear-gradient(90deg,#5DB131 0%,#0B8F4A 22%,#8DB82A 40%,#F4C20D 56%,#EE7D1B 74%,#DD2A22 88%,#7C1410 100%);--f:var(--mi-font,"Segoe UI",system-ui,sans-serif);--fh:var(--mi-hfont,"Arial Narrow","Segoe UI",sans-serif);--r:var(--mi-rad,6px);--R:var(--mi-mrad,10px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:var(--mi-fs,14px)/1.45 var(--f)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -29,7 +29,7 @@ main{max-width:1320px;margin:0 auto;padding:20px 20px 96px}
 /* medidor */
 .top{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;margin-bottom:26px}
 .med{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.w{font:600 68px/1 var(--fh);letter-spacing:-.01em}.w small{font-size:28px;color:var(--mu);margin-left:6px;letter-spacing:0}
+.w{font:800 68px/1 var(--fh);letter-spacing:-.01em}.w small{font-size:28px;color:var(--mu);margin-left:6px;letter-spacing:0}
 .odo{display:flex;align-items:center;gap:3px;font:600 23px/34px var(--fh);font-variant-numeric:tabular-nums}
 .odo .d{width:25px;height:34px;overflow:hidden;border-radius:3px;background:#14181d;color:#f4f6f8;text-align:center}
 .odo .d.dec{background:var(--acc);color:var(--accx)}
@@ -62,23 +62,32 @@ select,.in{min-height:32px;border:1px solid var(--ln);border-radius:var(--r);bac
 .sincor{color:#C93C3C;font-size:12.5px;font-weight:600}html[data-mi-modo=oscuro] .sincor{color:#F87171}
 .vacio{padding:40px 20px;text-align:center;color:var(--mu)}
 /* recibo */
-.rec{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.faja{background:var(--faja);color:var(--fajax);padding:10px 18px;border-radius:calc(var(--R) - 1px) calc(var(--R) - 1px) 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.faja h3{flex:1}
+:root{--faja:var(--acc);--fajax:var(--accx)}html[data-mi-modo=oscuro]{--faja:color-mix(in srgb,var(--acc) 38%,#0c1512);--fajax:#fff}.faja .b{color:var(--tx)}
+.faja .mu{color:inherit;opacity:.85}
+.r1{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;margin-bottom:26px;align-items:start}.r1>div{display:grid;gap:16px;min-width:0}
+.dat{display:grid;grid-template-columns:1fr auto;gap:12px 28px;padding:16px 18px}
+.dat dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-content:start}.dat dt{font-weight:700}.dat dd{margin:0}
+.tp{text-align:right}.tp b{display:block;font:800 46px/1 var(--fh);margin:2px 0 4px}
+.pad{padding:14px 18px 16px}
+.esc{position:relative;margin:34px 0 26px;height:14px;border-radius:7px;background:var(--esc)}
+.esc .m{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--tx);box-shadow:0 0 0 2px var(--sf);border-radius:2px}
+.esc .m span{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font-weight:700;font-size:13px;white-space:nowrap}
+.esc .m.izq span{left:0;transform:none}.esc .m.der span{left:auto;right:0;transform:none}
+.esc .t{position:absolute;top:100%;margin-top:3px;transform:translateX(-50%);font-size:12px;color:var(--mu);white-space:nowrap}.esc .t i{font-style:normal}.esc .t::before{content:"";position:absolute;left:50%;top:-17px;height:14px;border-left:2px solid var(--sf)}
 .form{padding:16px 18px;display:grid;gap:12px}.form label,.dl label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mu)}
 .form .in,.form select,.dl .in,.dl select{width:100%;color:var(--tx);font-weight:400;font-size:14px}
-.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cua{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kps{padding:4px 18px 16px;margin-bottom:16px}.kps .kp{border:0;margin-top:8px}.kps .kp b{font-size:30px}
-.blo{position:relative;display:flex;gap:2px;height:22px;margin:30px 0 4px}.blo i{display:block;height:100%;position:relative}
-.blo i:first-child{border-radius:4px 0 0 4px}.blo i:last-of-type{border-radius:0 4px 4px 0}
-.blo .m{position:absolute;top:-7px;bottom:-7px;width:3px;margin-left:-1.5px;background:var(--tx);border-radius:2px}
-.blo .m span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12.5px;font-weight:600;white-space:nowrap}
-.blo .m.izq span{left:0;transform:none}.blo .m.der span{left:auto;right:0;transform:none}
-.ley{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--mu)}.ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.gr{font:600 32px/1.1 var(--fh)}
+details>summary{cursor:pointer;font:600 18px/1.2 var(--fh);padding:13px 18px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th{font-size:12.5px;font-weight:600;color:var(--mu);text-align:right;padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
-td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:right;vertical-align:middle}
+th{font-size:13px;font-weight:600;background:var(--faja);color:var(--fajax);text-align:right;padding:10px 12px;white-space:nowrap}
+td{padding:8px 12px;text-align:right;vertical-align:middle}tbody tr:nth-child(even) td{background:var(--sf2)}
 th:first-child,td:first-child{text-align:left;padding-left:18px}th:last-child,td:last-child{padding-right:18px}
-tfoot td{font-weight:700;border-bottom:0}.hs{display:flex;flex-wrap:wrap;gap:6px 12px}.hs label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mu)}
+tfoot td{font-weight:700;border-top:1px solid var(--ln);font-size:15px}.hs{display:flex;flex-wrap:wrap;gap:6px 12px}.hs label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mu)}
 .hs .in{width:58px;padding:0 6px;min-height:28px;color:var(--tx);text-align:right}
+.av{border-left:4px solid var(--acc);padding:2px 0 2px 12px}.av.ojo{border-color:#EE7D1B}.av.mal{border-color:#DD2A22}
 /* historial */
 .bars{position:relative;height:230px;margin-top:10px}.bars svg{width:100%;height:100%;display:block}
 /* ventana */
@@ -95,9 +104,9 @@ dialog[open]{display:flex;flex-direction:column}
 .cat button{display:flex;gap:10px;align-items:center;text-align:left;padding:9px 11px;border:1px solid var(--ln);border-radius:var(--r);background:var(--sf)}
 .cat button:hover{border-color:var(--acc)}.cat small{display:block;color:var(--mu)}
 @media(min-width:1021px){main{padding-right:84px}}
-@media(max-width:1020px){.top,.rec{grid-template-columns:minmax(0,1fr)}.eq{grid-template-columns:40px 1fr auto 34px}.eq .ctl{grid-column:1/-1;grid-row:2}.eq .v2{display:none}}
-@media(max-width:640px){main{padding:14px 12px 96px}.cinta{padding:8px 12px;flex-wrap:nowrap;overflow-x:auto;gap:14px}.cinta .g{flex:none}.eq{padding:12px}.eq.h1{padding-left:30px}.eq.h2{padding-left:44px}.eq.h1::before{left:12px}.eq.h2::before{left:26px}.g2,.g3{grid-template-columns:1fr}.w{font-size:58px}.eq .seg button{padding:0 9px}.mr{grid-template-columns:1fr 70px 70px 32px}}
-@media print{.cinta,.nop{display:none!important}body{background:#fff}#v-vivo{display:none!important}#v-recibo,#v-hist{display:block!important}main{padding:0;max-width:none}.card{break-inside:avoid}.rec{grid-template-columns:1fr}}
+@media(max-width:1020px){.top,.r1{grid-template-columns:minmax(0,1fr)}.eq{grid-template-columns:40px 1fr auto 34px}.eq .ctl{grid-column:1/-1;grid-row:2}.eq .v2{display:none}}
+@media(max-width:640px){.esc .t i{display:none}.dat{grid-template-columns:1fr}.tp{text-align:left;order:-1}main{padding:14px 12px 96px}.cinta{padding:8px 12px;flex-wrap:nowrap;overflow-x:auto;gap:14px}.cinta .g{flex:none}.eq{padding:12px}.eq.h1{padding-left:30px}.eq.h2{padding-left:44px}.eq.h1::before{left:12px}.eq.h2::before{left:26px}.g2,.g3{grid-template-columns:1fr}.w{font-size:58px}.eq .seg button{padding:0 9px}.mr{grid-template-columns:1fr 70px 70px 32px}}
+@media print{.cinta,.nop{display:none!important}body{background:#fff}#v-vivo{display:none!important}#v-recibo,#v-hist{display:block!important}main{padding:0;max-width:none}.card{break-inside:avoid}.r1{grid-template-columns:1fr}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -114,6 +123,7 @@ dialog[open]{display:flex;flex-direction:column}
       <div><div class="w num"><span id="wT">0</span><small>W</small></div><div class="mu" id="wS"></div></div>
       <svg id="disco" viewBox="0 0 340 42" aria-hidden="true"></svg>
       <div><div class="odo" id="odo" role="img" aria-label="Energía del contador"></div><div class="mu peq" style="margin-top:7px">Una vuelta del disco es 1 Wh. <span id="tS"></span></div></div>
+      <div class="peq" id="cs" hidden></div>
     </div>
     <div class="card graf">
       <div class="cab"><h3>Potencia en el enchufe (W)</h3><span class="mu peq" id="gT"></span></div>
@@ -128,23 +138,21 @@ dialog[open]{display:flex;flex-direction:column}
   <div class="card" id="lista"></div>
 </section>
 <section id="v-recibo" hidden>
-  <div class="sec"><div><h2>Cuánto suma a tu recibo</h2><p class="mu">Según las horas de uso al día de cada equipo. Cámbialas en la tabla.</p></div></div>
-  <div class="rec">
-    <div class="card form" id="tar"></div>
-    <div style="min-width:0">
-      <div class="card kps"><div class="kp num" id="rk"></div><div id="blo"></div></div>
-      <div class="card tw"><table id="rt"></table></div>
-    </div>
-  </div>
+  <div class="r1"><div><div class="card" id="rcard"></div></div><div><div class="card" id="dac"></div><div class="card" id="lec"></div></div></div>
+  <div class="sec"><div><h2>Qué parte es de tus equipos</h2><p class="mu">Según las horas de uso al día. Cámbialas en la tabla para ver cuánto ahorras.</p></div></div>
+  <div class="card kps"><div class="kp num" id="rk"></div></div>
+  <div class="card tw" style="margin-bottom:16px"><table id="rt"></table></div>
+  <details class="card nop" id="tdet"><summary>Ajustar la tarifa a mano</summary><div class="form" id="tar"></div></details>
 </section>
 <section id="v-hist" hidden>
-  <div class="sec" style="margin-top:0"><div><h2>Historial real</h2><p class="mu" id="hs"></p></div><button class="b pel nop" id="hdel">Borrar historial</button></div>
+  <div class="card" id="rhist" style="margin-bottom:26px" hidden><div class="faja"><h3>Consumo de la casa por recibo (kWh)</h3></div><div class="pad"><div class="bars" id="rbars"><svg></svg><div class="tip"></div></div></div><div class="tw"><table id="rht"></table></div></div>
+  <div class="sec" style="margin-top:0"><div><h2>Medido por la app</h2><p class="mu" id="hs"></p></div><button class="b pel nop" id="hdel">Borrar historial</button></div>
   <div class="card" style="padding:16px 18px;margin-bottom:16px"><h3>kWh por día, últimos 30 días</h3><div class="bars" id="bars"><svg></svg><div class="tip"></div></div></div>
   <div class="card tw"><table id="ht"></table></div>
 </section>
 </main>
 <dialog id="dlg"></dialog>
-<input type="file" id="imp" accept=".json,application/json" hidden>
+<input type="file" id="imp" accept=".json,application/json" hidden><input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
 <script>
 'use strict';
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -194,14 +202,20 @@ function normEq(d){
  const r={id:String(d.id||uid()).replace(/[^\w-]/g,''),n:String(d.n||'Equipo').slice(0,80),ic:IC[d.ic]?d.ic:'otro',cant:lim(Math.round(num(d.cant,1)),1,999),modos:mo,modo:0,rep:d.rep==null||d.rep===''?null:lim(num(d.rep),0,1e4),pad:d.pad?String(d.pad):'',ef:lim(num(d.ef,90),10,100),bat:b?{wh:lim(num(b.wh,15),.1,1e5),w:lim(num(b.w,20),.1,1e5),carg:lim(num(b.carg,1),0,24),mant:lim(num(b.mant,.5),0,1000)}:null,conf:['dato','est','med'].includes(d.conf)?d.conf:'est',url:/^https?:\/\//i.test(d.url||'')?String(d.url):'',nota:String(d.nota||'').slice(0,600),est:['on','rep','off'].includes(d.est)?d.est:'on'};
  if(!r.bat&&!r.modos.length)r.modos=[m('Encendido',0)];
  r.modo=lim(Math.round(num(d.modo)),0,Math.max(0,r.modos.length-1));if(r.est==='rep'&&r.rep==null)r.est='off';return r}
+const DAC={'1':250,'1A':300,'1B':400,'1C':850,'1D':1000,'1E':2000,'1F':2500};
+const esF=f=>/^\d{4}-\d\d-\d\d$/.test(f||''),fe=f=>{const[a,b,c]=f.split('-');return new Date(a,b-1,c)},nd=(a,b)=>Math.round((fe(b)-fe(a))/864e5);
+/* Recibo: solo consumo e importes. Nunca nombre, domicilio ni número de servicio. */
+function normRec(x){if(!x||!esF(x.a)||!esF(x.b)||!(num(x.k)>0))return null;const n=k=>Math.max(0,num(x[k]));
+ return{t:TAR[x.t]?x.t:'1',a:x.a,b:x.b,k:n('k'),la:n('la'),lb:n('lb'),k1:n('k1'),k2:n('k2'),k3:n('k3'),p1:n('p1'),p2:n('p2'),p3:n('p3'),iva:lim(num(x.iva,16),0,100),otros:n('otros'),on:String(x.on||'Alumbrado').slice(0,30),total:n('total'),lim:esF(x.lim)?x.lim:'',h:(Array.isArray(x.h)?x.h:[]).filter(y=>y&&esF(y.a)&&esF(y.b)).slice(0,36).map(y=>({a:y.a,b:y.b,k:Math.max(0,num(y.k)),i:Math.max(0,num(y.i))}))}}
 function normCfg(c){c=c||{};const t=c.tar||{};
  const eq=(Array.isArray(c.eq)?c.eq:BASE).map(normEq),v=new Set();eq.forEach(d=>{if(!d.id||v.has(d.id))d.id=uid();v.add(d.id)});
  eq.forEach(d=>{if(!v.has(d.pad)||d.pad===d.id)d.pad=''});
  eq.forEach(d=>{const s=new Set([d.id]);let p=d;while(p&&p.pad){if(s.has(p.pad)){p.pad='';break}s.add(p.pad);p=eq.find(x=>x.id===p.pad)}});
  const T=TAR[t.t]?t.t:'1';
- return{v:1,eq,cerr:!!c.cerr,tar:{t:T,b1:Math.max(0,num(t.b1,TAR[T][0])),b2:Math.max(0,num(t.b2,TAR[T][1])),p1:Math.max(0,num(t.p1,1.148)),p2:Math.max(0,num(t.p2,1.393)),p3:Math.max(0,num(t.p3,4.08)),iva:lim(num(t.iva,16),0,100),casa:Math.max(0,num(t.casa,0)),fijo:!!t.fijo,pf:Math.max(0,num(t.pf,1.5))}}}
+ return{v:2,eq,cerr:!!c.cerr,verde:c.verde!==false,rec:normRec(c.rec),lec:c.lec&&num(c.lec.v)>0?{v:num(c.lec.v),t:num(c.lec.t)}:null,tar:{t:T,b1:Math.max(0,num(t.b1,TAR[T][0])),b2:Math.max(0,num(t.b2,TAR[T][1])),p1:Math.max(0,num(t.p1,1.148)),p2:Math.max(0,num(t.p2,1.393)),p3:Math.max(0,num(t.p3,4.08)),iva:lim(num(t.iva,16),0,100),otros:lim(num(t.otros,0),0,100),tot:Math.max(0,num(t.tot,num(t.casa)*2)),fijo:!!t.fijo,pf:Math.max(0,num(t.pf,1.5))}}}
 const normH=h=>{const o={d:{},n:{},ult:num(h&&h.ult)};if(h&&h.d)for(const f in h.d)if(/^\d{4}-\d\d-\d\d$/.test(f)){o.d[f]={};for(const i in h.d[f])o.d[f][i]=Math.max(0,num(h.d[f][i]))}if(h&&h.n)for(const i in h.n)o.n[i]=String(h.n[i]);return o};
-let S=normCfg(lee(K.c)),H=normH(lee(K.h)),B={};
+let S=normCfg(lee(K.c));
+let H=normH(lee(K.h)),B={};
 (()=>{const b=lee(K.b)||{};S.eq.forEach(d=>{if(d.bat){const p=lim(num(b[d.id],20),0,100);B[d.id]={r:p,s:p}}})})();
 const guardaCfg=()=>pon(K.c,S),porId=id=>S.eq.find(d=>d.id===id);
 /* ================= MODELO ================= */
@@ -218,9 +232,12 @@ function avanza(seg,k,cb){
    if(d.bat&&d.est==='on'&&B[d.id][k]<100&&!cadena(d,true).corte)B[d.id][k]=Math.min(100,B[d.id][k]+potB(d.bat,B[d.id][k])*EB*dt/3600/d.bat.wh*100)});q-=dt}}
 const kwhMes=d=>{const f=cadena(d).f*d.cant*DIAS/1000;if(d.bat)return d.bat.carg*d.bat.wh/EB*f;let h=0,e=0;d.modos.forEach(x=>{h+=x.h;e+=x.h*x.w});return(e+(d.rep||0)*Math.max(0,24-h))*f};
 const repMes=d=>d.bat||d.rep==null?0:d.rep*Math.max(0,24-d.modos.reduce((a,x)=>a+x.h,0))*cadena(d).f*d.cant*DIAS/1000;
-function costoMes(k){const t=S.tar;if(t.fijo)return k*t.pf;const a=Math.min(k,t.b1),b=Math.min(Math.max(0,k-t.b1),t.b2),c=Math.max(0,k-t.b1-t.b2);return(a*t.p1+b*t.p2+c*t.p3)*(1+t.iva/100)}
+function costoMes(k){const t=S.tar;if(t.fijo)return k*t.pf;const a=Math.min(k,t.b1),b=Math.min(Math.max(0,k-t.b1),t.b2),c=Math.max(0,k-t.b1-t.b2);return(a*t.p1+b*t.p2+c*t.p3)*(1+(t.iva+t.otros)/100)}
 const totMes=()=>S.eq.reduce((a,d)=>a+kwhMes(d),0);
-function precio(){const k=Math.max(totMes(),.01);return(costoMes(S.tar.casa+k)-costoMes(S.tar.casa))/k}
+/* Tus equipos ya están dentro del consumo de la casa: su costo son los últimos kWh, los que dejarías de pagar */
+const casaMes=()=>Math.max(S.tar.tot/2,totMes());
+function precio(){const k=Math.max(totMes(),.01),c=Math.max(casaMes(),k);return(costoMes(c)-costoMes(c-k))/k}
+const costoBim=k=>2*costoMes(k/2),energia=k=>costoBim(k)/(1+(S.tar.iva+S.tar.otros)/100);
 /* ================= RELOJ ================= */
 const yo=uid(),hoyK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let vel=1,pausa=false,ses={k:{},t:0},serie=[],PR=precio(),ult=Date.now(),jefe=false,tG=0,tM=0,tJ=0;
@@ -237,7 +254,8 @@ const totW=()=>S.eq.reduce((a,d)=>a+watts(d,'s'),0),sum=o=>Object.values(o||{}).
 /* ================= VISTA EN VIVO ================= */
 const orden=()=>{const r=[],v=(p,n)=>S.eq.filter(d=>d.pad===p).forEach(d=>{r.push([d,n]);v(d.id,n+1)});v('',0);return r};
 const CONF={dato:'Dato del fabricante',est:'Estimado',med:'Medido'};
-function pintaLista(){
+function pintaCasa(){const x=S.rec,e=$('#cs');e.hidden=!x;if(x){const d=nd(x.a,x.b);e.innerHTML='<div class="av">Tu casa promedió <b>'+nf(x.k*1000/d/24,0)+' W</b> día y noche en el último recibo.</div>'}}
+function pintaLista(){pintaCasa();
  $('#lista').innerHTML=orden().map(([d,n])=>`<div class="eq ${n?'h'+Math.min(n,2):''}" data-id="${d.id}"><div class="ic">${ico(d.ic)}</div>
  <div class="n"><b>${esc(d.n)}${d.cant>1?' × '+d.cant:''}</b><span class="eti ${d.conf==='est'?'':'ok'}" title="${esc(d.nota)}">${CONF[d.conf]}</span> <span class="sincor"></span></div>
  <div class="ctl"><div class="seg" role="group" aria-label="Estado">${[['on',d.bat?'Cargando':d.ic==='cargador'?'Enchufado':'Encendido'],['rep','Reposo'],['off','Desconectado']].filter(x=>x[0]!=='rep'||d.rep!=null).map(x=>`<button data-e="${x[0]}" class="${d.est===x[0]?'on':''}" aria-pressed="${d.est===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -278,34 +296,67 @@ function linea(){const z=$('#lz'),W=z.clientWidth,A=z.clientHeight;if(!W)return;
  tp.style.display=ok?'block':'none';$('svg',z).innerHTML=s}
 $('#lz').addEventListener('pointermove',e=>{GX=e.clientX-$('#lz').getBoundingClientRect().left;linea()});$('#lz').addEventListener('pointerleave',()=>{GX=null;linea()});
 /* ================= RECIBO ================= */
-function pintaTar(){const t=S.tar;$('#tar').innerHTML=`<h3>Tu tarifa</h3>
+const FM=(f,o)=>fe(f).toLocaleDateString('es-MX',o||{day:'numeric',month:'short',year:'numeric'}),kw=n=>nf(n,0)+' kWh';
+function escala(k){const t=S.tar,b=t.b1*2,i=(t.b1+t.b2)*2,d=DAC[t.t]*2,mx=Math.max(d*1.2,k*1.1),p=lim(k/mx*100,0,100);
+ return`<div class="esc" role="img" aria-label="${kw(k)} al bimestre"><div class="m ${p<14?'izq':p>84?'der':''}" style="left:${p}%"><span>${kw(k)}</span></div>${[[b,'<i>Básico, </i>'+nf(b,0)],[i,'<i>Intermedio, </i>'+nf(i,0)],[d,'<i>Alto consumo, </i>'+nf(d,0)]].map(x=>`<div class="t" style="left:${x[0]/mx*100}%">${x[1]}</div>`).join('')}</div>`}
+function pintaCard(){const x=S.rec,t=S.tar,bt='<button class="b nop" data-pdf>'+(x?'Cargar otro recibo':'Cargar mi recibo de CFE (PDF)')+'</button>';
+ if(!x){$('#rcard').innerHTML=`<div class="faja"><h3>Tu recibo</h3></div><div class="vacio"><p style="margin-bottom:14px">Con tu recibo la app toma tu tarifa, tus precios y el consumo de la casa. El PDF se lee en este navegador y no se envía a ningún lado; no se guarda tu nombre, domicilio ni número de servicio.</p><button class="b pri" data-pdf>Cargar mi recibo de CFE (PDF)</button></div>${t.tot&&!t.fijo?'<div class="pad">'+escala(t.tot)+'</div>':''}`;return}
+ const d=nd(x.a,x.b),e=x.k1*x.p1+x.k2*x.p2+x.k3*x.p3,iv=e*x.iva/100,to=e+iv+x.otros;
+ $('#rcard').innerHTML=`<div class="faja"><h3>Tu recibo de CFE</h3>${bt}</div><div class="dat"><dl><dt>Periodo</dt><dd>${FM(x.a)} al ${FM(x.b)} (${d} días)</dd><dt>Tarifa</dt><dd>${esc(x.t)}</dd>${x.lb?`<dt>Lecturas</dt><dd class="num">${nf(x.la,0)} a ${nf(x.lb,0)}</dd>`:''}<dt>Por día</dt><dd class="num">${nf(x.k/d,1)} kWh, ${$$$(to/d,2)}</dd>${x.lim?`<dt>Límite de pago</dt><dd>${FM(x.lim)}</dd>`:''}</dl><div class="tp num"><span class="mu">Total a pagar</span><b>${$$$(x.total||to,2)}</b><span class="mu peq">por ${kw(x.k)}</span></div></div>
+ <div class="tw"><table><thead><tr><th>Concepto</th><th>kWh</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${[['Básico',x.k1,x.p1],['Intermedio',x.k2,x.p2],['Excedente',x.k3,x.p3]].map(y=>`<tr><td>${y[0]}</td><td>${nf(y[1],0)}</td><td>${$$$(y[2],3)}</td><td>${$$$(y[1]*y[2],2)}</td></tr>`).join('')}<tr><td>IVA</td><td></td><td>${nf(x.iva,0)} %</td><td>${$$$(iv,2)}</td></tr>${x.otros?`<tr><td>${esc(x.on)}</td><td></td><td>${nf(x.otros/e*100,1)} %</td><td>${$$$(x.otros,2)}</td></tr>`:''}</tbody><tfoot><tr><td>Consumo del periodo</td><td>${nf(x.k,0)}</td><td></td><td>${$$$(to,2)}</td></tr></tfoot></table></div>
+ <div class="pad">${escala(x.k)}<p class="mu peq">A menor consumo, mayor apoyo. Cada kWh extra ahora te cuesta ${$$$(costoMes(x.k/2+1)-costoMes(x.k/2),2)} con impuestos.</p></div>`}
+/* DAC: promedio mensual de los últimos 12 meses facturados */
+const recibos=()=>S.rec?[{a:S.rec.a,b:S.rec.b,k:S.rec.k,i:S.rec.total}].concat(S.rec.h):[];
+function anual(){const l=recibos();let k=0,d=0,n=0;while(n<l.length&&d<350){k+=l[n].k;d+=nd(l[n].a,l[n].b);n++}if(d<350)return null;const L=DAC[S.tar.t];return{prom:k/12,L,k,sig:Math.max(0,L*12-(k-l[n-1].k)),n}}
+function pintaDac(){const c=$('#dac'),a=anual();c.hidden=!a;if(!a)return;const f=a.prom/a.L,cl=f>1?'mal':f>.85?'ojo':'';
+ c.innerHTML=`<div class="faja"><h3>Qué tan cerca estás de la tarifa DAC</h3></div><div class="pad num"><div class="gr">${nf(a.prom,0)} de ${nf(a.L,0)} kWh</div><p class="mu peq">Promedio mensual de tus últimos 12 meses contra el límite de la tarifa ${S.tar.t}.</p><div class="bar" style="height:9px;margin:10px 0 12px"><i style="width:${Math.min(100,f*100)}%;background:${f>1?'#DD2A22':f>.85?'#EE7D1B':'var(--acc)'}"></i></div><div class="av ${cl}">${f>1?`Ya pasas el límite: CFE puede quitarte el subsidio. Para volver, tu próximo recibo debe quedar en ${kw(a.sig)} o menos.`:`Tu próximo recibo puede llegar a <b>${kw(a.sig)}</b> sin pasar el límite. Arriba de eso CFE puede quitarte el subsidio y cobrar todo más caro.`}</div></div>`}
+/* Lectura del medidor: proyecta el recibo en curso */
+function pintaLec(){const c=$('#lec'),x=S.rec;c.hidden=!(x&&x.lb);if(c.hidden)return;const l=S.lec;
+ c.innerHTML=`<div class="faja"><h3>Cómo vas en este bimestre</h3></div><div class="pad"><form style="display:flex;gap:8px;align-items:end;flex-wrap:wrap" id="lf"><label style="flex:1;min-width:150px;display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mu)">Lectura de hoy en tu medidor<input class="in" type="number" min="0" step="1" id="lv" value="${l?l.v:''}" placeholder="Más de ${x.lb}" style="font-size:16px;color:var(--tx);font-weight:400"></label><button class="b pri">Calcular</button></form><div id="lr" style="margin-top:12px"></div></div>`;resLec();
+ $('#lf').onsubmit=e=>{e.preventDefault();const v=num($('#lv').value);if(v<x.lb){toast('Debe ser igual o mayor que la del recibo: '+nf(x.lb,0));return}S.lec={v,t:Date.now()};guardaCfg();pintaLec();$('#lv').focus()}}
+function resLec(){const x=S.rec,l=S.lec,o=$('#lr');if(!l||l.v<x.lb){o.innerHTML=`<p class="mu peq">Tu recibo cerró en ${nf(x.lb,0)} el ${FM(x.b)}. Anota los números del medidor y te digo en cuánto saldrá el siguiente.</p>`;return}
+ const d=(l.t-fe(x.b).getTime())/864e5,D=nd(x.a,x.b),k=l.v-x.lb;if(d<1){o.innerHTML='<p class="mu peq">Vuelve a anotarla cuando haya pasado al menos un día desde el corte.</p>';return}
+ const T=Math.max(D,d),p=k/d*T,a=anual();o.innerHTML=`<div class="kp num" style="border:0;margin:0;padding:0"><div><b>${kw(k)}</b><span>en ${nf(d,0)} días</span></div><div><b>${kw(p)}</b><span>al cierre, a este ritmo</span></div><div><b>${$$$(costoBim(p),0)}</b><span>recibo estimado</span></div></div>${d<10?'<p class="mu peq" style="margin-top:8px">Con pocos días la proyección cambia mucho.</p>':''}${a&&p>a.sig?`<div class="av mal" style="margin-top:10px">A este ritmo pasarías el límite DAC (${kw(a.sig)}).</div>`:''}`}
+function pintaTar(){const t=S.tar,c=(k,n,st)=>`<label>${n}<input class="in" type="number" min="0" step="${st||'0.001'}" data-t="${k}" value="${t[k]}"></label>`;$('#tar').innerHTML=`<div class="cua">
  <label>Cómo calcular<select data-t="fijo"><option value="0"${t.fijo?'':' selected'}>Por bloques de CFE</option><option value="1"${t.fijo?' selected':''}>Precio fijo por kWh</option></select></label>
- ${t.fijo?`<label>Precio por kWh, con impuestos<input class="in" type="number" min="0" step="0.001" data-t="pf" value="${t.pf}"></label>`:`<label>Tarifa doméstica (viene en tu recibo)<select data-t="t">${Object.keys(TAR).map(k=>`<option${k===t.t?' selected':''}>${k}</option>`).join('')}</select></label>
- <label>Lo que ya gasta el resto de la casa, kWh al mes<input class="in" type="number" min="0" step="1" data-t="casa" value="${t.casa}"></label>
- <p class="mu peq">Tu recibo es bimestral: divide sus kWh entre dos y resta estos equipos. Con 0, todo se cobra al precio más barato.</p>
- <div class="tri"><label>Básico<input class="in" type="number" min="0" step="0.001" data-t="p1" value="${t.p1}"></label><label>Intermedio<input class="in" type="number" min="0" step="0.001" data-t="p2" value="${t.p2}"></label><label>Excedente<input class="in" type="number" min="0" step="0.001" data-t="p3" value="${t.p3}"></label></div>
- <div class="tri"><label>kWh básico<input class="in" type="number" min="0" data-t="b1" value="${t.b1}"></label><label>kWh interm.<input class="in" type="number" min="0" data-t="b2" value="${t.b2}"></label><label>IVA %<input class="in" type="number" min="0" data-t="iva" value="${t.iva}"></label></div>
- <p class="mu peq">Precios de diciembre de 2026 sin IVA, fuera de verano. CFE los ajusta cada mes. No incluye alumbrado público, cargo mínimo ni tarifa DAC.</p>`}`}
-function pintaRec(){PR=precio();const t=S.tar,k=totMes(),c=costoMes(t.casa+k)-costoMes(t.casa),rp=S.eq.reduce((a,d)=>a+repMes(d),0);
- $('#rk').innerHTML=[[$$$(c,2),'Al mes'],[$$$(c*2,2),'Por recibo bimestral'],[$$$(c*12,0),'Al año'],[nf(k,1),'kWh al mes'],[$$$(PR,2),'Precio medio por kWh'],[$$$(rp*PR,2),'Solo por reposo, al mes']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
- if(t.fijo)$('#blo').innerHTML='';else{const tot=t.casa+k,mx=Math.max(tot*1.1,(t.b1+t.b2)*1.4,1),q=[[t.b1,22,'Básico'],[t.b2,48,'Intermedio'],[mx-t.b1-t.b2,100,'Excedente']],p=tot/mx*100;
-  $('#blo').innerHTML=`<div class="blo">${q.map(x=>`<i style="flex:${x[0]} 0 0;background:color-mix(in srgb,var(--acc) ${x[1]}%,var(--sf))"></i>`).join('')}<div class="m ${p<15?'izq':p>85?'der':''}" style="left:${p}%"><span>${t.casa?'Casa y equipos':'Tus equipos'}: ${nf(tot,0)} kWh al mes</span></div></div><div class="ley" style="margin-top:12px">${q.map((x,i)=>`<span><i style="background:color-mix(in srgb,var(--acc) ${x[1]}%,var(--sf))"></i>${x[2]}: ${i===0?'hasta '+nf(t.b1,0):i===1?'hasta '+nf(t.b1+t.b2,0):'más de '+nf(t.b1+t.b2,0)} kWh a ${$$$([t.p1,t.p2,t.p3][i]*(1+t.iva/100),2)} con IVA</span>`).join('')}</div>`}
+ ${t.fijo?c('pf','Precio por kWh, con impuestos'):`<label>Tarifa<select data-t="t">${Object.keys(TAR).map(k=>`<option${k===t.t?' selected':''}>${k}</option>`).join('')}</select></label>${c('tot','Consumo de la casa por recibo, kWh','1')}${c('p1','Precio básico')}${c('p2','Precio intermedio')}${c('p3','Precio excedente')}${c('b1','Básico, kWh al mes','1')}${c('b2','Intermedio, kWh al mes','1')}${c('iva','IVA, %','0.1')}${c('otros','Alumbrado (SIIM o DAP), % de la energía','0.1')}`}</div>
+ ${t.fijo?'':'<p class="mu peq">Precios sin IVA, fuera de temporada de verano. CFE los ajusta cada mes; al cargar un recibo se actualizan solos.</p>'}`}
+function pintaRec(){PR=precio();pintaCard();pintaDac();if(!$('#lec').contains(document.activeElement))pintaLec();
+ const t=S.tar,k=totMes(),c=k*PR,rp=S.eq.reduce((a,d)=>a+repMes(d),0),bi=t.tot,pc=bi&&!t.fijo?Math.min(100,k*2/bi*100):0;
+ $('#rk').innerHTML=[[$$$(c*2,2),'Por recibo bimestral'],[nf(k*2,1)+' kWh','Por recibo bimestral'],...(pc?[[nf(pc,0)+' %','Del consumo de la casa']]:[]),[$$$(c*12,0),'Al año'],[$$$(PR,2),'Lo que cuesta cada kWh'],[$$$(rp*PR*2,2),'Solo por reposo, al bimestre']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const f=S.eq.map(d=>[d,kwhMes(d)]).sort((a,b)=>b[1]-a[1]),foc=document.activeElement,fk=foc&&foc.dataset&&foc.dataset.h;
- if(!fk||!$('#rt tbody'))$('#rt').innerHTML='<thead><tr><th>Equipo</th><th style="text-align:left">Horas al día en cada modo</th><th>kWh al mes</th><th>Al mes</th><th>Bimestre</th><th>Al año</th></tr></thead><tbody>'+f.map(([d])=>`<tr data-id="${d.id}"><td><b>${esc(d.n)}${d.cant>1?' × '+d.cant:''}</b></td><td><div class="hs">${d.bat?`<label>Cargas al día<input class="in" type="number" min="0" max="24" step="0.1" data-h="${d.id}|b" value="${d.bat.carg}"></label>`:d.modos.map((x,i)=>`<label>${esc(x.n)}<input class="in" type="number" min="0" max="24" step="0.5" data-h="${d.id}|${i}" value="${x.h}"></label>`).join('')}</div></td><td class="a"></td><td class="b1"></td><td class="c"></td><td class="d"></td></tr>`).join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td class="a"></td><td class="b1"></td><td class="c"></td><td class="d"></td></tr></tfoot>';
- const pf=(r,k)=>{if(!r)return;pt($('.a',r),nf(k,k<10?2:1));pt($('.b1',r),$$$(k*PR,2));pt($('.c',r),$$$(k*PR*2,2));pt($('.d',r),$$$(k*PR*12,2))};f.forEach(([d,k])=>pf($('#rt tr[data-id="'+d.id+'"]'),k));pf($('#rt tfoot tr'),k)}
+ if(!fk||!$('#rt tbody'))$('#rt').innerHTML='<thead><tr><th>Equipo</th><th style="text-align:left">Horas al día en cada modo</th><th>kWh al mes</th><th>Al mes</th><th>Bimestre</th><th>Al año</th></tr></thead><tbody>'+f.map(([d])=>`<tr data-id="${d.id}"><td><b>${esc(d.n)}${d.cant>1?' × '+d.cant:''}</b></td><td><div class="hs">${d.bat?`<label>Cargas al día<input class="in" type="number" min="0" max="24" step="0.1" data-h="${d.id}|b" value="${d.bat.carg}"></label>`:d.modos.map((x,i)=>`<label>${esc(x.n)}<input class="in" type="number" min="0" max="24" step="0.5" data-h="${d.id}|${i}" value="${x.h}"></label>`).join('')}</div></td><td class="a"></td><td class="b1"></td><td class="c"></td><td class="d"></td></tr>`).join('')+(pc&&bi>k*2?'<tr id="rst"><td><b>Resto de la casa</b></td><td style="text-align:left" class="mu">Refrigerador, focos y todo lo que falta agregar</td><td class="a"></td><td class="b1"></td><td class="c"></td><td class="d"></td></tr>':'')+'</tbody><tfoot><tr><td>'+(pc?'Total de la casa':'Total')+'</td><td></td><td class="a"></td><td class="b1"></td><td class="c"></td><td class="d"></td></tr></tfoot>';
+ const pf=(r,k,m)=>{if(!r)return;pt($('.a',r),nf(k,k<10?2:1));pt($('.b1',r),$$$(m,2));pt($('.c',r),$$$(m*2,2));pt($('.d',r),$$$(m*12,2))};f.forEach(([d,k])=>pf($('#rt tr[data-id="'+d.id+'"]'),k,k*PR));
+ const cm=t.fijo?k:casaMes(),ct=costoMes(cm);pf($('#rst'),Math.max(0,cm-k),Math.max(0,ct-c));pf($('#rt tfoot tr'),pc?cm:k,pc?ct:c)}
 $('#tar').addEventListener('change',e=>{const k=e.target.dataset.t;if(!k)return;const v=e.target.value;if(k==='t'){S.tar.t=v;[S.tar.b1,S.tar.b2]=TAR[v]}else if(k==='fijo')S.tar.fijo=v==='1';else S.tar[k]=Math.max(0,num(v));guardaCfg();if(k==='t'||k==='fijo')pintaTar();pintaRec()});
+$('#rcard').addEventListener('click',e=>{if(e.target.closest('[data-pdf]'))$('#pdf').click()});
+/* ---------- Leer el PDF en el navegador ---------- */
+const BASE_LIB=location.protocol==='file:'?'https://victors0198.github.io/Apps/consumo/lib/':new URL('lib/',location.href).href;
+let lib=null;const cargaLib=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src=BASE_LIB+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=BASE_LIB+'pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{lib=null;s.remove();no(new Error('red'))};document.head.appendChild(s)}));
+const MES={ENE:1,FEB:2,MAR:3,ABR:4,MAY:5,JUN:6,JUL:7,AGO:8,SEP:9,OCT:10,NOV:11,DIC:12};
+const fR=s=>{const q=/(\d{1,2})\s+([A-Z]{3})\s+(\d{2,4})/i.exec(s||'');return q&&MES[q[2].toUpperCase()]?(q[3].length<4?'20':'')+q[3]+'-'+String(MES[q[2].toUpperCase()]).padStart(2,'0')+'-'+q[1].padStart(2,'0'):''};
+function interpreta(T){const N=s=>s==null?0:num(String(s).replace(/,/g,'')),b=re=>re.exec(T)||[],F='(\\d{1,2}\\s+[A-Z]{3}\\s+\\d{2,4})',Q='\\s+([\\d.,]+)\\s+([\\d.,]+)\\s+([\\d.,]+)';
+ const c1=b(new RegExp('B[áa]sico'+Q,'i')),c2=b(new RegExp('Intermedio'+Q,'i')),c3=b(new RegExp('Excedente'+Q,'i')),per=b(new RegExp('PERIODO\\s+FACTURADO\\s*:?\\s*'+F+'\\s*-\\s*'+F,'i')),le=b(/Energ[íi]a\s*\(kWh\)\s*([\d,]+)\s+([\d,]+)\s+([\d,]+)/i),ot=b(/(SIIM|DAP|Alumbrado P[úu]blico)\s+([\d,]+\.\d\d)/),ta=b(/TARIFA\s*:?\s*0?(1[A-F]?)(?![\d])/),tt=b(/^.*\bTotal\s+([\d,]+\.\d\d)/m);
+ const r={t:ta[1]||'1',a:fR(per[1]),b:fR(per[2]),k1:N(c1[1]),k2:N(c2[1]),k3:N(c3[1]),p1:N(c1[2]),p2:N(c2[2]),p3:N(c3[2]),la:N(le[2]),lb:N(le[1]),k:N(le[3])||N(c1[1])+N(c2[1])+N(c3[1]),iva:N(b(/IVA\s+(\d+)\s*%/)[1])||16,otros:N(ot[2]),on:ot[1]?(ot[1]==='SIIM'?'Alumbrado (SIIM)':ot[1]==='DAP'?'Alumbrado (DAP)':ot[1]):'',total:N(tt[1]),lim:fR(b(/L[ÍI]MITE DE PAGO\s*:?\s*(\d{1,2}\s+[A-Z]{3}\s+\d{2,4})/i)[1]),h:[]};
+ const H=new RegExp('del\\s+'+F+'\\s+al\\s+'+F+'\\s+([\\d,]+)\\s+\\$\\s*([\\d,.]+)','gi');let q;while(q=H.exec(T))r.h.push({a:fR(q[1]),b:fR(q[2]),k:N(q[3]),i:N(q[4])});
+ return r.p1&&r.a&&r.b?normRec(r):null}
+async function leePDF(f){const L=await cargaLib(),doc=await L.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let T='';
+ for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent(),it=c.items.filter(x=>x.str.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y),R=[];it.forEach(o=>{const l=R[R.length-1];if(l&&Math.abs(l.y-o.y)<3)l.o.push(o);else R.push({y:o.y,o:[o]})});T+=R.map(l=>l.o.sort((a,b)=>a.x-b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ')).join('\n')+'\n'}return interpreta(T)}
+function aplicaRec(x){x=normRec(x);if(!x)return false;const v=S.rec;if(v&&v.b<x.b&&!x.h.length)x.h=recibos();if(v&&v.b!==x.b)S.lec=null;S.rec=x;const e=x.k1*x.p1+x.k2*x.p2+x.k3*x.p3,t=S.tar;t.fijo=false;if(t.t!==x.t||!v)[t.b1,t.b2]=TAR[x.t];t.t=x.t;['p1','p2','p3'].forEach(p=>{if(x[p])t[p]=x[p]});t.iva=x.iva;t.otros=e?+(x.otros/e*100).toFixed(2):0;t.tot=x.k;return true}
+$('#pdf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Leyendo el recibo…');leePDF(f).then(x=>{if(!x||!aplicaRec(x)){toast('No reconocí ese PDF: usa «Ajustar la tarifa a mano»');$('#tdet').open=true;return}cambio();toast('Recibo cargado: '+kw(x.k))}).catch(er=>toast(er.message==='red'?'No se pudo cargar el lector de PDF: revisa tu internet':'No se pudo abrir ese PDF'))};
 $('#rt').addEventListener('input',e=>{const h=e.target.dataset.h;if(!h)return;const[id,i]=h.split('|'),d=porId(id);if(!d)return;let v=lim(num(e.target.value),0,24);if(i==='b')d.bat.carg=v;else{const o=d.modos.reduce((a,x,j)=>a+(j===+i?0:x.h),0);if(v+o>24){v=Math.max(0,24-o);e.target.value=v;toast('Los modos no pueden sumar más de 24 horas')}d.modos[i].h=v}guardaCfg();pintaRec()});
 /* ================= HISTORIAL ================= */
 function dias30(){const r=[],h=new Date();for(let i=29;i>=0;i--){const d=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i);r.push([d,hoyK(d)])}return r}
-let BD=[];
-function pintaHist(){PR=precio();$('#hs').textContent='Suma solo tiempo real, nunca el simulado. '+(S.cerr?'También cuenta con la página cerrada, según el último estado de cada equipo.':'Cuenta mientras la página está abierta; puedes cambiarlo en Ajustes, Esta app.');
- const z=$('#bars'),W=z.clientWidth,A=230;if(W){BD=dias30().map(([d,k])=>({d,v:sum(H.d[k])}));const mx=tope(Math.max(...BD.map(x=>x.v),.001)),L=48,Y=8,Z=24,p=(W-L-4)/30,bw=Math.min(24,p-2),y=v=>Y+(A-Y-Z)*(1-v/mx);let s='';
-  [0,.5,1].forEach(f=>{const v=mx*f;s+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mu)">${v.toLocaleString('es-MX',{maximumSignificantDigits:3})}</text>`});
-  BD.forEach((b,i)=>{b.x=L+p*(i+.5);b.y=y(b.v);const h=y(0)-b.y,r=Math.min(4,h,bw/2),x=b.x-bw/2;if(h>0)s+=`<path d="M${x} ${y(0)}v${-(h-r)}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}v${h-r}z" fill="var(--acc)"/>`;if((29-i)%7===0)s+=`<text x="${i===29?W-4:b.x}" y="${A-6}" text-anchor="${i===29?'end':'middle'}" font-size="12" fill="var(--mu)">${i===29?'Hoy':b.d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</text>`});$('svg',z).innerHTML=s;z._p=p;z._L=L}
+function barras(z,D,maxB){const W=z.clientWidth,A=230;if(!W)return;const mx=tope(Math.max(...D.map(x=>x.v),.001)),L=48,Y=8,Z=24,p=(W-L-4)/D.length,bw=Math.min(maxB||24,p-Math.max(2,p*.2)),y=v=>Y+(A-Y-Z)*(1-v/mx);let s='';
+ [0,.5,1].forEach(f=>{const v=mx*f;s+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mu)">${v.toLocaleString('es-MX',{maximumSignificantDigits:3})}</text>`});
+ D.forEach((b,i)=>{b.x=L+p*(i+.5);b.y=y(b.v);const h=y(0)-b.y,r=Math.min(4,h,bw/2),x=b.x-bw/2;if(h>0)s+=`<path d="M${x} ${y(0)}v${-(h-r)}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}v${h-r}z" fill="var(--acc)"/>`;if(b.e){const f=i===D.length-1&&p<40;s+=`<text x="${f?W-4:b.x}" y="${A-6}" text-anchor="${f?'end':'middle'}" font-size="12" fill="var(--mu)">${b.e}</text>`}});$('svg',z).innerHTML=s;z._d=D;z._p=p;z._L=L}
+function pintaHist(){PR=precio();$('#hs').textContent='Lo que gastaron tus equipos en tiempo real, nunca el simulado. '+(S.cerr?'También cuenta con la página cerrada, según el último estado de cada equipo.':'Cuenta mientras la página está abierta; puedes cambiarlo en Ajustes, Esta app.');
+ barras($('#bars'),dias30().map(([d,k],i)=>{const v=sum(H.d[k]);return{v,e:(29-i)%7===0?(i===29?'Hoy':d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})):'',t:d.toLocaleDateString('es-MX',{day:'numeric',month:'long'})+': '+fK(v)+' kWh, '+$$$(v*PR)}}));
+ const rr=recibos();$('#rhist').hidden=!rr.length;if(rr.length){const pocas=$('#rbars').clientWidth<560;barras($('#rbars'),rr.slice().reverse().map((x,i,l)=>({v:x.k,e:pocas&&(l.length-1-i)%3?'':fe(x.b).toLocaleDateString('es-MX',{month:'short'}).replace('.','')+' '+x.b.slice(2,4),t:FM(x.a)+' al '+FM(x.b)+': '+kw(x.k)+', '+$$$(x.i,0)})),40);
+  $('#rht').innerHTML='<thead><tr><th>Periodo</th><th>kWh</th><th>kWh por día</th><th>Importe</th><th>Costo medio por kWh</th></tr></thead><tbody>'+rr.map(x=>`<tr><td>${FM(x.a)} al ${FM(x.b)}</td><td>${nf(x.k,0)}</td><td>${nf(x.k/nd(x.a,x.b),1)}</td><td>${$$$(x.i,2)}</td><td>${$$$(x.k?x.i/x.k:0,2)}</td></tr>`).join('')+'</tbody>'}
  const fs=Object.keys(H.d).filter(f=>sum(H.d[f])>0).sort().reverse(),T=fs.reduce((a,f)=>a+sum(H.d[f]),0);
  $('#ht').innerHTML='<thead><tr><th>Día</th><th style="text-align:left">Equipo que más gastó</th><th>kWh</th><th>Costo al precio actual</th></tr></thead><tbody>'+(fs.map(f=>{const o=H.d[f],i=Object.keys(o).sort((a,b)=>o[b]-o[a])[0],q=sum(o),[a,b,c]=f.split('-');return`<tr><td>${new Date(a,b-1,c).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</td><td style="text-align:left">${esc((porId(i)||{}).n||H.n[i]||'Equipo eliminado')} (${nf(o[i]/q*100,0)} %)</td><td>${nf(q,3)}</td><td>${$$$(q*PR)}</td></tr>`}).join('')||'<tr><td colspan="4" class="mu">Aún no hay consumo registrado.</td></tr>')+(fs.length?`</tbody><tfoot><tr><td>Total</td><td></td><td>${nf(T,3)}</td><td>${$$$(T*PR)}</td></tr></tfoot>`:'</tbody>')}
-$('#bars').addEventListener('pointermove',e=>{const z=$('#bars'),i=Math.floor((e.clientX-z.getBoundingClientRect().left-z._L)/z._p),b=BD[i],t=$('.tip',z);if(!b){t.style.display='none';return}t.textContent=b.d.toLocaleDateString('es-MX',{day:'numeric',month:'long'})+': '+fK(b.v)+' kWh, '+$$$(b.v*PR);t.style.left=lim(b.x,100,z.clientWidth-100)+'px';t.style.top=Math.max(30,b.y-8)+'px';t.style.display='block'});
-$('#bars').addEventListener('pointerleave',()=>$('#bars .tip').style.display='none');
+['#bars','#rbars'].forEach(q=>{const z=$(q),t=$('.tip',z);z.addEventListener('pointermove',e=>{const b=z._d&&z._d[Math.floor((e.clientX-z.getBoundingClientRect().left-z._L)/z._p)];if(!b){t.style.display='none';return}t.textContent=b.t;t.style.display='block';const w=t.offsetWidth/2+4;t.style.left=lim(b.x,w,z.clientWidth-w)+'px';t.style.top=Math.max(30,b.y-8)+'px'});z.addEventListener('pointerleave',()=>t.style.display='none')});
 $('#hdel').onclick=()=>{if(confirm('¿Borrar todo el historial real? No se puede deshacer.')){H=normH(null);jefe=true;guardaH();pintaHist()}};
 /* ================= VENTANAS ================= */
 const dlg=$('#dlg'),cierra=()=>dlg.close();
@@ -339,7 +390,7 @@ function editor(d,nuevo,vacio){const no=hijos(d.id);
  if(!dlg.open)dlg.showModal();$('.dl',dlg).scrollTop=0;if(nuevo)$('#fn').focus()}
 dlg.addEventListener('click',e=>{if(e.target.closest('[data-cx]'))cierra()});
 /* ================= EVENTOS ================= */
-function cambio(nosave){S.eq.forEach(d=>{if(d.bat&&!B[d.id])B[d.id]={r:20,s:20}});PR=precio();if(!nosave)guardaCfg();pintaLista();if(vista==='recibo'){pintaTar();pintaRec()}if(vista==='hist')pintaHist()}
+function cambio(nosave){try{window.MI_APP&&window.dispatchEvent(new StorageEvent('storage',{key:'mi-ui-tema'}))}catch(e){}S.eq.forEach(d=>{if(d.bat&&!B[d.id])B[d.id]={r:20,s:20}});PR=precio();if(!nosave)guardaCfg();pintaLista();if(vista==='recibo'){pintaTar();pintaRec()}if(vista==='hist')pintaHist()}
 let vista='vivo';
 function ver(v){vista=v;['vivo','recibo','hist'].forEach(x=>$('#v-'+x).hidden=x!==v);$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#cinta').hidden=v!=='vivo';if(v==='recibo'){pintaTar();pintaRec()}else if(v==='hist')pintaHist();else{PR=precio();vivo();linea()}scrollTo(0,0)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)ver(b.dataset.v)});
@@ -361,6 +412,7 @@ addEventListener('pagehide',()=>{tic();guardaH();const l=lee(K.l);if(l&&l.id===y
 const respaldo=()=>({app:'consumo',v:1,fecha:new Date().toISOString(),cfg:S,hist:H});
 $('#imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||d.app!=='consumo'||!d.cfg)throw 0;if(!confirm('¿Reemplazar tus equipos, tarifa e historial con este respaldo?'))return;S=normCfg(d.cfg);H=normH(d.hist);B={};jefe=true;cambio();guardaH();toast('Respaldo restaurado')}).catch(()=>toast('Ese archivo no es un respaldo de esta app'))};
 /* Arranque */
+if(!S.rec&&window.RECIBO_INI&&aplicaRec(window.RECIBO_INI)){PR=precio();guardaCfg()}
 lidera(Date.now());tJ=Date.now();if(jefe&&S.cerr&&H.ult&&H.ult<ult)sumaReal(Math.max(H.ult,ult-7*864e5),ult);for(const i in B)B[i].s=B[i].r;
 pintaLista();setVel(1);let tv=0;
 (function cuadro(t){tic();if(vista==='vivo'){const k=sum(ses.k);odo(k);disco(k);if(t-tv>90){tv=t;vivo()}}requestAnimationFrame(cuadro)})(0);
@@ -428,12 +480,14 @@ window.MI_APP={
   {t:'Restaurar respaldo…',s:'Reemplaza lo que tienes',i:'upload',f:function(){document.getElementById('imp').click()}}
  ],
  ajustes:[
+  ['Cargar recibo de CFE (PDF)…',function(){document.getElementById('pdf').click()},'upload'],
+  ['Color: verde recibo o el de tu tema',function(){S.verde=!S.verde;cambio();MI_UI.toast(S.verde?'Verde recibo':'Color de acento de tu tema')},'palette'],
   ['Contar con la página cerrada: activar o quitar',function(){S.cerr=!S.cerr;guardaCfg();if(vista==='hist')pintaHist();MI_UI.toast(S.cerr?'Activado: al volver suma el tiempo que estuvo cerrada':'Desactivado: solo cuenta con la página abierta')},'history'],
   ['Restaurar respaldo…',function(){document.getElementById('imp').click()},'upload'],
   ['Volver a los equipos iniciales',function(){if(confirm('¿Reemplazar tu lista de equipos por la inicial? La tarifa y el historial se conservan.')){S.eq=normCfg({}).eq;cambio();MI_UI.toast('Lista inicial restaurada')}},'refresh']
  ],
  css:'.cinta{top:var(--mi-top)!important}#mi-nb{left:auto!important;right:16px}.mi-ov.mi-notas{justify-content:flex-end!important;padding:0 16px 76px 0!important}.mi-ov.mi-notas .mi-win{transform-origin:100% 100%!important}#nav button{appearance:none}@media print{#mi-side{display:none!important}html:not(.mi-lat-off) body{padding-left:0!important}}'+MI_C.phoneCss,
- temaApp:MI_C.tema({vars:{'--bg':'bg','--sf':'sf','--sf2':'sf2','--ln':'ln','--tx':'tx','--mu':'mu','--acc':'acc','--accx':'acctx'}}),
+ temaApp:function(T,k,d){if(S.verde){k=Object.assign({},k,{acc:d?'#35C38A':'#00804F',acctx:d?'#0C1F17':'#FFFFFF'});var e=document.documentElement.style;e.setProperty('--mi-acc',k.acc);e.setProperty('--mi-acctx',k.acctx)}MI_C.tema({vars:{'--bg':'bg','--sf':'sf','--sf2':'sf2','--ln':'ln','--tx':'tx','--mu':'mu','--acc':'acc','--accx':'acctx'}})(T,k,d)},
  temaNativo:function(){}
 };
 (function(a){if(!a.nombreEl&&!a.keepSub){a.sub=a.nombre;a.css=(a.css||"")+MI_C.soloNombreCss}if(a.lateral){a.slots=Object.assign({},a.slots,{panel:1});a.panel={toggle:MI_C.togLat};a.css=(a.css||"")+MI_C.latCss;var l=a.listo;a.listo=function(k){MI_C.lateral(a.lateral);if(l)l(k)}}})(window.MI_APP);</script>
