@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-tone="azul">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo · Gimnasio en casa</title>
+<style>
+:root{--r:12px}
+html[data-theme=dark]{--bg:#0f1218;--card:#181c25;--bd:#2a3040;--tx:#e8ebf2;--mu:#8d96a8;--in:#11151c}
+html[data-theme=light]{--bg:#f2f4f8;--card:#fff;--bd:#d9dee8;--tx:#1a1f2b;--mu:#667085;--in:#f7f8fb}
+html[data-tone=azul]{--ac:#4c8dff}html[data-tone=naranja]{--ac:#ff8a3d}html[data-tone=verde]{--ac:#2fbf71}html[data-tone=rojo]{--ac:#e5484d}html[data-tone=morado]{--ac:#9b6bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
+header h1{font-size:15px;margin:0 auto 0 4px;white-space:nowrap}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+nav.rib{display:flex;gap:4px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd);padding:6px 10px;position:sticky;top:49px;z-index:19}
+nav.rib button{background:none;border:0;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;color:var(--mu)}
+nav.rib button.on{background:var(--ac);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:12px 10px 90px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.bar input,.bar select{background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
+.bar input[type=search]{flex:1;min-width:160px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);margin-right:4px}
+.tag.t1{color:#2fbf71;border-color:#2fbf71}.tag.t2{color:#e0a800;border-color:#e0a800}.tag.t3{color:#e5484d;border-color:#e5484d}
+.it h3{margin:0 0 2px;font-size:14px}
+.it .pr{font-size:18px;font-weight:700;margin:4px 0}
+.it .nt{color:var(--mu);font-size:12px;margin:4px 0}
+.it.s-comprar{border-color:#2fbf71;box-shadow:0 0 0 1px #2fbf71 inset}
+.it.s-descartar{opacity:.45}
+.it.s-quiza{border-color:#e0a800}
+.sbt{display:flex;gap:4px;margin-top:6px}
+.sbt button{flex:1;padding:5px 2px;font-size:12px}
+.sbt button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:12px}
+.num{text-align:right;white-space:nowrap}
+h2{margin:6px 0 10px;font-size:17px}
+.warn{background:var(--in);border-left:3px solid #e0a800;padding:8px 10px;border-radius:6px;margin:8px 0;color:var(--mu)}
+a{color:var(--ac)}
+#nb{position:fixed;right:14px;bottom:14px;z-index:30;width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:20px;cursor:pointer;box-shadow:0 4px 14px #0006}
+#np{position:fixed;right:14px;bottom:72px;z-index:30;width:min(340px,92vw);display:none}
+#np textarea{width:100%;min-height:150px;background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:8px;resize:vertical}
+#sum{position:fixed;left:10px;bottom:14px;z-index:25;background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:8px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="back" href="../" title="Volver al repositorio de apps">← Apps</a>
+  <h1>🏋️ Gimnasio en casa · Catálogo</h1>
+  <button class="btn" id="tg" title="Tema claro/oscuro">🌙</button>
+</header>
+<nav class="rib" id="rib"></nav>
+<main id="m"></main>
+<div id="sum"></div>
+<button id="nb" title="Notas">📝</button>
+<div id="np" class="card"><b>Notas de la app</b><textarea id="nt" placeholder="Cambios que quiero en esta app, ideas, dudas…"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="ncp">Copiar</button><button class="btn" id="ncl">Borrar</button></div></div>
+
+<script>
+const FECHA="25-dic-2026";
+const ST={get(k,d){try{const v=localStorage.getItem('gc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gc_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* tier: 1 económico/genérico, 2 intermedio de marca, 3 profesional/comercial. p = precio MXN visto (null = no mostrado en la fuente) */
+const ITEMS=[
+// MANCUERNAS
+{id:'m1',c:'Mancuernas',n:'Mancuernas hexagonales 5 kg (par)',b:'Genérica ML',t:1,p:749,kg:10,f:'Mercado Libre',nt:'Pesas chicas: solo valen la pena en paquete o para hombros/laterales.'},
+{id:'m2',c:'Mancuernas',n:'Mancuerna hexagonal 30 lb / 13.6 kg (pieza)',b:'High End Fitness',t:1,p:1075,kg:13.6,f:'Mercado Libre',nt:'Precio por una pieza; para el par son ≈ $2,150.'},
+{id:'m3',c:'Mancuernas',n:'Par mancuernas 30 lb (13.6 kg c/u) caucho',b:'ML',t:1,p:2599,kg:27.2,f:'Mercado Libre',nt:'Par completo.'},
+{id:'m4',c:'Mancuernas',n:'Set 5 pares 15–35 lb (6.8–15.9 kg)',b:'Kevin Bro',t:1,p:12690,kg:113,f:'Mercado Libre',nt:'Incluye pesos chicos que quizá no necesitas. Se paga con pesos que no usarías.'},
+{id:'m5',c:'Mancuernas',n:'Kit ajustable 40 kg (16 discos + barras)',b:'Altera',t:1,p:1600,kg:40,f:'Mercado Libre (oferta 52 %)',nt:'La opción más barata por kilo y cubre desde ligero hasta pesado. Total 40 kg para repartir entre 2 mancuernas (≈20 kg c/u).'},
+{id:'m6',c:'Mancuernas',n:'Mancuerna ajustable 24 kg (pieza)',b:'Infinité IF-MA24K',t:2,p:3469,kg:24,f:'Bodega Aurrera',nt:'Cambio rápido con selector. Confirma si el precio es por una o por el par.'},
+{id:'m7',c:'Mancuernas',n:'SelectTech 552 (5–52.5 lb c/u)',b:'Bowflex',t:2,p:null,kg:48,f:'Bowflex US: USD 429',nt:'Máximo 24 kg por mancuerna. Precio en MXN no visto; en EE. UU. USD 429 el par.'},
+{id:'m8',c:'Mancuernas',n:'Mancuernas ajustables hasta 55 lb con soporte',b:'Echelon (Costco)',t:2,p:null,kg:50,f:'Costco México',nt:'Precio no visible en la ficha consultada.'},
+// DISCOS Y BARRAS
+{id:'d1',c:'Discos y barras',n:'Barra olímpica 20 kg 2.2 m',b:'X-Rush',t:1,p:1349,f:'Liverpool',nt:'Entrada económica. Revisa capacidad y baleros.'},
+{id:'d2',c:'Discos y barras',n:'Barra olímpica entrenamiento',b:'Infinité',t:2,p:1999,f:'Liverpool'},
+{id:'d3',c:'Discos y barras',n:'Barra olímpica 20 kg, bujes de bronce, 272 kg',b:'Centurfit',t:2,p:null,f:'Walmart',nt:'Precio no visible en la ficha.'},
+{id:'d4',c:'Discos y barras',n:'Par discos olímpicos 15 kg pintados',b:'Ivanko',t:2,p:1689,kg:30,f:'Mercado Libre'},
+{id:'d5',c:'Discos y barras',n:'Par discos olímpicos 20 kg pintados',b:'Ivanko',t:2,p:2329,kg:40,f:'Mercado Libre',nt:'≈ $58/kg. Hierro, bueno para ir sumando.'},
+{id:'d6',c:'Discos y barras',n:'Set 4 discos de 10 kg',b:'Ivanko',t:2,p:2169,kg:40,f:'Mercado Libre'},
+{id:'d7',c:'Discos y barras',n:'Par discos bumper 15 lb',b:'Centurfit',t:2,p:1629,kg:13.6,f:'Mercado Libre',nt:'Bumper: caro por kilo; solo si vas a soltar la barra.'},
+{id:'d8',c:'Discos y barras',n:'Barra + 14 discos hierro (≈136 kg)',b:'Weider (Costco)',t:2,p:null,kg:136,f:'Costco México',nt:'Juego completo. Precio no visible en la ficha.'},
+{id:'d9',c:'Discos y barras',n:'Par discos 2.5 kg caucho',b:'Wod Pro',t:1,p:399,kg:5,f:'Mercado Libre',nt:'Discos fraccionales: útiles para progresar de poco en poco.'},
+// BANCOS
+{id:'b1',c:'Bancos',n:'Banco multiposición plegable',b:'Bywell',t:1,p:1689,f:'Mercado Libre'},
+{id:'b2',c:'Bancos',n:'Banco ajustable 10 posiciones, 320 kg',b:'Sportísimo',t:1,p:2150,f:'Mercado Libre'},
+{id:'b3',c:'Bancos',n:'Banco Bullseye con respaldo ajustable',b:'Altera',t:1,p:2499,f:'Liverpool'},
+{id:'b4',c:'Bancos',n:'Banco BFFID10R plano/inclinado/declinado',b:'Body-Solid',t:2,p:3499,f:'Liverpool',nt:'Marca con reputación; mejor estabilidad que los genéricos.'},
+{id:'b5',c:'Bancos',n:'Banco con inclinación ajustable',b:'Sunny Health',t:2,p:3213,f:'Sears'},
+// RACKS
+{id:'r1',c:'Racks y Smith',n:'Half rack Eco',b:'Nordic Power',t:1,p:4750,f:'Mercado Libre'},
+{id:'r2',c:'Racks y Smith',n:'Power rack Apex-10',b:'Droplet',t:1,p:5362,f:'Mercado Libre'},
+{id:'r3',c:'Racks y Smith',n:'Power rack de pared plegable',b:'Metazhi',t:1,p:6159,f:'Mercado Libre',nt:'Ahorra espacio. Verifica anclaje a muro.'},
+{id:'r4',c:'Racks y Smith',n:'Squat rack tipo jaula',b:'Altera',t:1,p:9257,f:'Mercado Libre'},
+{id:'r5',c:'Racks y Smith',n:'Multiestación con Smith, poleas y prensa',b:'Centurfit',t:1,p:17459,f:'Mercado Libre',nt:'Todo en uno económico; calidad variable. Verifica opiniones.'},
+{id:'r6',c:'Racks y Smith',n:'Jaula Smith multifuncional',b:'Bywell',t:1,p:25447,f:'Mercado Libre'},
+// POLEAS / MULTIGIM
+{id:'p1',c:'Poleas y multigym',n:'Estación multifuncional con poleas',b:'Endeavor',t:1,p:3419,f:'Mercado Libre',nt:'Muy básica; ejercicios limitados.'},
+{id:'p2',c:'Poleas y multigym',n:'Gym multifuncional con 100 lb integradas',b:'Altera',t:1,p:12599,f:'Liverpool'},
+{id:'p3',c:'Poleas y multigym',n:'Estación de gimnasio',b:'Force USA',t:2,p:19999,f:'Liverpool',nt:'En oferta (lista $31,999).'},
+{id:'p4',c:'Poleas y multigym',n:'Estación de gimnasio',b:'Body-Solid',t:2,p:18429,f:'Liverpool',nt:'En oferta (lista $33,179).'},
+{id:'p5',c:'Poleas y multigym',n:'Multigym BS-GCBT380',b:'Body-Solid',t:2,p:28769,f:'Liverpool'},
+{id:'p6',c:'Poleas y multigym',n:'Multigym acero IF-HG201',b:'Infinité',t:2,p:34349,f:'Liverpool'},
+{id:'p7',c:'Poleas y multigym',n:'Polea dual / Functional Trainer IF-DP',b:'Infinité',t:2,p:39999,f:'Liverpool',nt:'La más cercana a una polea de gimnasio comercial.'},
+{id:'p8',c:'Poleas y multigym',n:'Gimnasio multifuncional MWM-986 (67.5 kg)',b:'Marcy (Costco)',t:2,p:null,f:'Costco México'},
+// PIERNA
+{id:'l1',c:'Piernas',n:'Prensa de piernas 45°',b:'Genérica ML',t:1,p:18700,f:'Mercado Libre'},
+{id:'l2',c:'Piernas',n:'Prensa 45° profesional',b:'Genérica ML',t:1,p:24900,f:'Mercado Libre'},
+{id:'l3',c:'Piernas',n:'Prensa compacta 45°',b:'Distribuidora Ariz',t:1,p:28900,f:'Mercado Libre'},
+{id:'l4',c:'Piernas',n:'Prensa de pierna + sentadilla hack 45°',b:'Distribuidora Ariz',t:2,p:51900,f:'Mercado Libre'},
+{id:'l5',c:'Piernas',n:'Compact Standing Leg Press / Hack Squat F-CLP-V3',b:'Force USA',t:2,p:null,f:'Liverpool',nt:'Precio no visible en la ficha.'},
+{id:'l6',c:'Piernas',n:'Estación Hip Thrust',b:'Tayga',t:1,p:null,f:'Walmart',nt:'Capacidad 180 kg banco, 300 kg discos. Precio no visto.'},
+// PESAS RUSAS
+{id:'k1',c:'Pesas rusas',n:'Kettlebell 12 kg',b:'Tayga',t:1,p:635,kg:12,f:'Mercado Libre'},
+{id:'k2',c:'Pesas rusas',n:'Set 3 kettlebells 10/15/20 lb',b:'HEAD (Costco)',t:2,p:null,kg:20,f:'Costco México'},
+// MÁQUINAS DE PESO INTEGRADO
+{id:'s1',c:'Máquinas de pila',n:'Pec Fly + Rear Delt peso integrado',b:'Distribuidora Ariz',t:3,p:46990,f:'Mercado Libre',nt:'Tipo gimnasio comercial.'},
+{id:'s2',c:'Máquinas de pila',n:'Curl acostado peso integrado',b:'Distribuidora Ariz',t:3,p:38299,f:'Mercado Libre'},
+{id:'s3',c:'Máquinas de pila',n:'Polea alta + remo 110 kg',b:'Distribuidora Ariz',t:3,p:54900,f:'Mercado Libre'},
+{id:'s4',c:'Máquinas de pila',n:'Abducción/Aducción cadera',b:'Genérica ML',t:3,p:19999,f:'Mercado Libre'}
+];
+const CATS=[...new Set(ITEMS.map(i=>i.c))];
+const TIER={1:'Económico',2:'Intermedio',3:'Comercial'};
+
+const SMART=[
+{m:'Life Fitness / Hammer Strength',nv:'Alta (fuente de la propia Life Fitness)',nt:'Comunicado de Life Fitness del 20-may-2019: equiparía 450 gimnasios Smart Fit en la región (incluye México). No especifica líneas.',u:'https://www.prnewswire.com/news-releases/life-fitness-y-smart-fit-celebran-asociacion-para-equipar-450-gimnasios-en-tres-anos-893353967.html'},
+{m:'Matrix Fitness',nv:'Baja–media',nt:'Un artículo comparativo de Brasil lo menciona junto a Life Fitness; es página de afiliados sin respaldo oficial.',u:'https://melhoresparacomprar.com.br/qual-a-marca-dos-equipamentos-da-smart-fit'},
+{m:'Technogym',nv:'Media',nt:'La Wikipedia en portugués dice que Smart Fit tiene "parcerias" con Technogym y Movement.',u:'https://pt.wikipedia.org/wiki/Smart_Fit'},
+{m:'Movement (Brasil)',nv:'Media',nt:'Marca brasileña; mismo origen que el punto anterior. Puede ser más común en Brasil que en México.',u:'https://pt.wikipedia.org/wiki/Smart_Fit'}
+];
+const MARCAS=[
+{m:'Life Fitness / Hammer Strength',tier:3,t:'Comercial premium. Lo que se ve en Smart Fit. Sin precio público; solo por distribuidor (Sport Fitness en México).',ok:'No es realista para casa salvo usado.'},
+{m:'Matrix (Johnson Health Tech)',tier:3,t:'Comercial. Tiene filial en México y línea "Go Series" para presupuestos menores.',ok:'Pide cotización; puede acercarse a lo posible.'},
+{m:'Technogym / Precor',tier:3,t:'Comercial premium. Precor tiene hip thrust y pila para gimnasios.',ok:'Muy caro para casa.'},
+{m:'Body-Solid',tier:2,t:'Marca de gama media-alta para casa y comercial ligero. Presente en Liverpool.',ok:'Buena relación calidad/precio.'},
+{m:'Force USA',tier:2,t:'Racks y multigyms robustos; en Liverpool vía Gymsport.',ok:'Opción seria si el presupuesto sube.'},
+{m:'Infinité',tier:2,t:'Marca de Liverpool; barras, discos, multigym y poleas.',ok:'Intermedio; buen punto de partida.'},
+{m:'Marcy / Sunny / NordicTrack / Centr',tier:2,t:'Marcas de consumo, vendidas en Costco y Liverpool.',ok:'Para uso ligero.'},
+{m:'Altera, Tayga, Bywell, Centurfit, Droplet, X-Rush',tier:1,t:'Genéricas o marcas de retail. Precios bajos; la calidad varía y conviene leer reseñas.',ok:'Entrada económica.'},
+{m:'Rogue / Rep / Titan',tier:2,t:'Marcas de EE. UU. muy buenas para halterofilia; importar sale caro en envío.',ok:'Solo si compras en EE. UU.'}
+];
+
+let S={tab:'Catálogo',cat:'Todas',tier:0,q:'',ord:'cat',vis:'todos'};
+let EST=ST.get('est',{});     // id -> comprar|quiza|descartar
+let CFG=ST.get('cfg',{theme:'dark',tone:'azul'});
+let KGMIN=ST.get('kgmin',10);
+
+const $=s=>document.querySelector(s);
+const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('es-MX');
+function apply(){document.documentElement.dataset.theme=CFG.theme;document.documentElement.dataset.tone=CFG.tone;$('#tg').textContent=CFG.theme==='dark'?'☀️':'🌙'}
+function saveCfg(){ST.set('cfg',CFG);apply()}
+
+const TABS=['Catálogo','Mi lista','Mancuernas','Smart Fit y marcas','Dónde comprar','Configuración'];
+function rib(){$('#rib').innerHTML=TABS.map(t=>`<button class="${S.tab===t?'on':''}" data-t="${t}">${t}</button>`).join('')}
+$('#rib').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;render()}};
+
+function itemCard(i){
+ const e=EST[i.id]||'';
+ return `<div class="card it s-${e}"><span class="tag t${i.t}">${TIER[i.t]}</span><span class="tag">${i.c}</span>
+ <h3>${i.n}</h3><div class="nt">${i.b}</div><div class="pr">${money(i.p)}</div>
+ ${i.kg&&i.p?`<div class="nt">≈ ${money(i.p/i.kg)}/kg</div>`:''}
+ ${i.nt?`<div class="nt">${i.nt}</div>`:''}<div class="nt">Fuente: ${i.f} · visto ${FECHA}</div>
+ <div class="sbt">${[['comprar','✔ Comprar'],['quiza','? Quizá'],['descartar','✖ Descartar']].map(([k,l])=>`<button class="btn ${e===k?'on':''}" data-id="${i.id}" data-k="${k}">${l}</button>`).join('')}</div></div>`;
+}
+function list(){
+ let a=ITEMS.filter(i=>(S.cat==='Todas'||i.c===S.cat)&&(!S.tier||i.t===+S.tier)&&(S.vis==='todos'||(S.vis==='sin'?!EST[i.id]:EST[i.id]!=='descartar'))&&(i.n+i.b+i.c).toLowerCase().includes(S.q.toLowerCase()));
+ if(S.ord==='asc')a.sort((x,y)=>(x.p??1e9)-(y.p??1e9));if(S.ord==='desc')a.sort((x,y)=>(y.p??-1)-(x.p??-1));
+ return a;
+}
+function vCatalogo(){
+ const a=list();
+ return `<div class="warn">Precios de lista vistos el ${FECHA} en tiendas de México (Mercado Libre, Liverpool, Costco, Walmart, Sears). Cambian seguido: confirma antes de pagar. "—" = la ficha consultada no mostraba precio.</div>
+ <div class="bar"><input type="search" id="q" placeholder="Buscar…" value="${S.q}">
+ <select id="fc"><option>Todas</option>${CATS.map(c=>`<option ${S.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <select id="ft"><option value="0">Toda gama</option>${[1,2,3].map(t=>`<option value="${t}" ${S.tier==t?'selected':''}>${TIER[t]}</option>`).join('')}</select>
+ <select id="fo"><option value="cat">Orden: categoría</option><option value="asc" ${S.ord==='asc'?'selected':''}>Precio ↑</option><option value="desc" ${S.ord==='desc'?'selected':''}>Precio ↓</option></select>
+ <select id="fv"><option value="todos">Ver todos</option><option value="sin" ${S.vis==='sin'?'selected':''}>Sin decidir</option><option value="nodesc" ${S.vis==='nodesc'?'selected':''}>Ocultar descartados</option></select></div>
+ <div class="grid">${a.map(itemCard).join('')||'<p>Sin resultados.</p>'}</div>`;
+}
+function vLista(){
+ const sel=ITEMS.filter(i=>EST[i.id]==='comprar'),q=ITEMS.filter(i=>EST[i.id]==='quiza'),d=ITEMS.filter(i=>EST[i.id]==='descartar');
+ const tot=a=>a.reduce((s,i)=>s+(i.p||0),0),sin=a=>a.filter(i=>i.p==null).length;
+ const tb=(t,a)=>`<h2>${t} (${a.length})</h2>${a.length?`<div class="card"><table><tr><th>Artículo</th><th>Marca</th><th class="num">Precio</th></tr>${a.map(i=>`<tr><td>${i.n}</td><td>${i.b}</td><td class="num">${money(i.p)}</td></tr>`).join('')}<tr><th>Total</th><th></th><th class="num">${money(tot(a))}</th></tr></table>${sin(a)?`<div class="nt">${sin(a)} sin precio visto; no incluidos en el total.</div>`:''}</div>`:'<p class="nt">Nada aún.</p>'}`;
+ return tb('Comprar',sel)+tb('Quizá',q)+tb('Descartados',d)+`<div class="row" style="margin-top:12px"><button class="btn" id="exp">Exportar lista (CSV)</button><button class="btn" id="rst">Reiniciar decisiones</button></div>`;
+}
+function vMancuernas(){
+ const m=ITEMS.filter(i=>i.c==='Mancuernas'&&i.p&&i.kg);
+ const ok=m.filter(i=>i.kg>=KGMIN),no=m.filter(i=>i.kg<KGMIN);
+ return `<h2>Mancuernas: ¿bloque, pares o ajustable?</h2>
+ <div class="card"><div class="row">Peso mínimo que me interesa: <input type="number" id="kg" value="${KGMIN}" min="0" style="width:70px;background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:6px"> kg por mancuerna</div>
+ <p class="nt">Por debajo de ese peso, descarta pares sueltos o comprar sets que los incluyan. Sirve para decidir qué pares conviene comprar y cuáles te sobran.</p></div>
+ <h2>Descartar por peso (< ${KGMIN} kg totales del producto)</h2>${no.length?`<div class="card"><table>${no.map(i=>`<tr><td>${i.n}</td><td class="num">${money(i.p)}</td><td class="num">${money(i.p/i.kg)}/kg</td></tr>`).join('')}</table></div>`:'<p class="nt">Ninguno.</p>'}
+ <h2>Se quedan</h2><div class="card"><table><tr><th>Producto</th><th class="num">Precio</th><th class="num">Por kg</th></tr>${ok.sort((a,b)=>a.p/a.kg-b.p/b.kg).map(i=>`<tr><td>${i.n}<div class="nt">${i.b}</div></td><td class="num">${money(i.p)}</td><td class="num">${money(i.p/i.kg)}</td></tr>`).join('')}</table></div>
+ <div class="warn">Regla práctica de lo visto: el kit ajustable de 40 kg (≈$40/kg) y los discos Ivanko (≈$58/kg) salen mucho más baratos por kilo que mancuernas fijas de 30 lb (≈$95–$79/kg). Los sets de varios pares (como el de $12,690) pagan por pesos chicos. Las ajustables de selector (Bowflex/Infinité) son cómodas pero el kilo sale más caro.</div>`;
+}
+function vSmart(){
+ return `<h2>¿Qué usa Smart Fit?</h2><div class="warn">No encontré una lista oficial de Smart Fit México. Lo siguiente es lo mejor que hay y la confianza de cada fuente.</div>
+ <div class="grid">${SMART.map(s=>`<div class="card"><h3>${s.m}</h3><div class="nt">Confianza: ${s.nv}</div><p>${s.nt}</p><a href="${s.u}" target="_blank" rel="noopener">Fuente</a></div>`).join('')}</div>
+ <h2>Marcas por gama</h2><div class="grid">${MARCAS.map(b=>`<div class="card"><span class="tag t${b.tier}">${TIER[b.tier]}</span><h3>${b.m}</h3><p>${b.t}</p><div class="nt"><b>Para ti:</b> ${b.ok}</div></div>`).join('')}</div>`;
+}
+function vDonde(){
+ const d=[['Mercado Libre','Más variedad y precios más bajos; vendedores como Distribuidora Ariz, Droplet, Tayga, Altera. Lee reseñas y envío.','https://listado.mercadolibre.com.mx/home-gym'],['Liverpool','Body-Solid, Force USA, Infinité, Altera. Garantía de tienda y meses sin intereses.','https://www.liverpool.com.mx/tienda/estaciones-de-gimnasio/catst41431291'],['Costco México','Marcy, Echelon, Centr, Weider, HEAD. Devolución fácil.','https://www.costco.com.mx/Deportes/Aparatos-de-Ejercicio/Estaciones-de-Gimnasio'],['Walmart / Sears','Mancuernas, bancos, Tayga.','https://www.walmart.com.mx/deportes/entrenamiento-y-fitness/mancuernas-pesas-y-barras'],['Matrix México','Cotización directa para línea Go Series.','https://www.mediotiempo.com/mas-deportes/matrix-amplia-portafolio-fuerza-go-series']];
+ return `<h2>Dónde comprar</h2><div class="grid">${d.map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p><a href="${x[2]}" target="_blank" rel="noopener">Abrir</a></div>`).join('')}</div>
+ <div class="warn">Pendiente de tu lado: espacio disponible, altura de techo, tipo de piso y presupuesto total. Con eso reduzco la lista.</div>`;
+}
+function vCfg(){
+ return `<h2>Configuración</h2><div class="card"><div class="row"><label>Tema <select id="cth"><option value="dark" ${CFG.theme==='dark'?'selected':''}>Oscuro</option><option value="light" ${CFG.theme==='light'?'selected':''}>Claro</option></select></label>
+ <label>Color <select id="cto">${['azul','naranja','verde','rojo','morado'].map(t=>`<option ${CFG.tone===t?'selected':''}>${t}</option>`).join('')}</select></label></div></div>`;
+}
+function render(){
+ rib();
+ $('#m').innerHTML={'Catálogo':vCatalogo,'Mi lista':vLista,'Mancuernas':vMancuernas,'Smart Fit y marcas':vSmart,'Dónde comprar':vDonde,'Configuración':vCfg}[S.tab]();
+ const sel=ITEMS.filter(i=>EST[i.id]==='comprar');
+ $('#sum').innerHTML=`Comprar: <b>${sel.length}</b> · <b>${money(sel.reduce((s,i)=>s+(i.p||0),0))}</b>`;
+ wire();
+}
+function wire(){
+ const g=id=>document.getElementById(id);
+ if(g('q'))g('q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const q=g('q');q.focus();q.setSelectionRange(p,p)};
+ if(g('fc'))g('fc').onchange=e=>{S.cat=e.target.value;render()};
+ if(g('ft'))g('ft').onchange=e=>{S.tier=e.target.value;render()};
+ if(g('fo'))g('fo').onchange=e=>{S.ord=e.target.value;render()};
+ if(g('fv'))g('fv').onchange=e=>{S.vis=e.target.value;render()};
+ if(g('kg'))g('kg').onchange=e=>{KGMIN=+e.target.value||0;ST.set('kgmin',KGMIN);render()};
+ if(g('cth'))g('cth').onchange=e=>{CFG.theme=e.target.value;saveCfg();render()};
+ if(g('cto'))g('cto').onchange=e=>{CFG.tone=e.target.value;saveCfg();render()};
+ if(g('rst'))g('rst').onclick=()=>{if(confirm('¿Borrar todas tus decisiones?')){EST={};ST.set('est',EST);render()}};
+ if(g('exp'))g('exp').onclick=()=>{const r=[['Estado','Categoría','Artículo','Marca','Precio MXN','Fuente']];ITEMS.filter(i=>EST[i.id]).forEach(i=>r.push([EST[i.id],i.c,i.n,i.b,i.p??'',i.f]));const csv=r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='lista_gimnasio.csv';a.click()};
+}
+$('#m').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const {id,k}=b.dataset;EST[id]=EST[id]===k?'':k;if(!EST[id])delete EST[id];ST.set('est',EST);const y=scrollY;render();scrollTo(0,y)});
+$('#tg').onclick=()=>{CFG.theme=CFG.theme==='dark'?'light':'dark';saveCfg();render()};
+$('#nb').onclick=()=>{const p=$('#np');p.style.display=p.style.display==='block'?'none':'block'};
+$('#nt').value=ST.get('notas','');$('#nt').oninput=e=>ST.set('notas',e.target.value);
+$('#ncp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('#nt').value);
+$('#ncl').onclick=()=>{if(confirm('¿Borrar notas?')){$('#nt').value='';ST.set('notas','')}};
+apply();render();
+</script>
+</body>
+</html>
