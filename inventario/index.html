@@ -388,6 +388,7 @@ body.desk .toast{bottom:28px}
 :root[data-theme="dark"] .pl-z{--pzs:22%; --pzl:24%}
 
 .thumb.ic{object-fit:contain; padding:6px; background:var(--surface2)}
+.thumb.fp{object-fit:cover; background:#fff}
 .thumb.big{width:72px; height:72px; border-radius:10px}
 .thumb.big.ic{padding:10px}
 
@@ -1943,7 +1944,7 @@ function iconoDe(r){
   const n = sinAcentos(r.nombre); for (const [rx, c] of ICON_RULES) if (rx.test(n)) return c;
   return ICON_FB[r.tipo] || "1f4e6";
 }
-const thumbHTML = (r, cls = "thumb") => { const f = (r.fotos || []).find(x => x.data); return f ? `<img class="${cls}" src="${f.data}" alt="">` : `<img class="${cls} ic" src="img/${iconoDe(r)}.svg" alt="" loading="lazy">`; };
+const thumbHTML = (r, cls = "thumb") => { const f = (r.fotos || []).find(x => x.data); return f ? `<img class="${cls}" src="${f.data}" alt="">` : r.foto ? `<img class="${cls} fp" src="${r.foto}" alt="" loading="lazy">` : `<img class="${cls} ic" src="img/${iconoDe(r)}.svg" alt="" loading="lazy">`; };
 const liveZ = () => S.zonas.filter(z => !z.deleted).sort((a,b) => (a.orden ?? 0) - (b.orden ?? 0));
 const liveR = () => S.reqs.filter(r => !r.deleted);
 const zonaById = id => S.zonas.find(z => z.id === id && !z.deleted);
@@ -2015,6 +2016,33 @@ function applyPreciosCasa(){
     r.updatedAt = now;
   }
   S.settings.preciosCasa1 = true; touchSettings(); persist();
+  return n;
+}
+
+/* Ajustes de precios y fotos (dic 2026) */
+const CASA_EXTRA1 = {
+  nuevos: [
+    {id:"rq-lavado-090", zonaId:"z-lavado", nombre:"Pinzas de metal para ropa", categoria:"Lavado", tipo:"Consumible", necesaria:40, existente:0, unidad:"pza", precio:4.01, marca:"FJCTER acero inoxidable, paquete de 40 ($160.37)", fuente:"https://www.amazon.com.mx/FJCTER-inoxidable-multiusos-lavander%C3%ADa-intervensi%C3%B3n/dp/B081GF2SSD", foto:"img/fotos/pinzas-metal.jpg", notas:"Precio por pieza. Otras opciones: Amazon 40 pzas $164 ($4.10 c/u); Domary 20 pzas $92 ($4.60 c/u); la de 20 pzas a $157 sale a $7.85 c/u."},
+    {id:"rq-oficina-090", zonaId:"z-oficina", nombre:"Engrapadora metálica", categoria:"Oficina", tipo:"Mueble o equipo", necesaria:1, existente:0, unidad:"pza", precio:67, marca:"Nextep NE metálica ergonómica", fuente:"https://www.amazon.com.mx/", foto:"img/fotos/engrapadora.jpg", notas:"La más barata encontrada. Si quieres más durable: Pilot EM-425 (25 hojas) $144 en Cyberpuerta."},
+    {id:"rq-oficina-091", zonaId:"z-oficina", nombre:"Sujetadocumentos medianos 32 mm", categoria:"Papelería", tipo:"Consumible", necesaria:1, existente:0, unidad:"caja", precio:43, marca:"Acco P2463, caja de 12 ($3.58 c/u)", fuente:"https://www.cyberpuerta.mx/Home-Office/Articulos-de-Oficina/Papeleria/Sujecion/Sujetadores/Acco-Sujetadocumentos-Mediano-P2463-32mm-Caja-con-12-Piezas-Negro.html", foto:"img/fotos/sujetadocumentos.jpg", notas:"Envío de Cyberpuerta $133 si compras solo esto; conviene juntarlo con otras cosas. ULINE sale mucho más caro."}
+  ],
+  cambios: {
+    "rq-hprincipal-030": {precio:179, marca:"Practiksa armable 10 niveles con funda", fuente:"https://www.bodegaaurrera.com.mx/", foto:"img/fotos/zapatera.jpg", notas:"La más barata encontrada ($179 en Bodega Aurrera). Siguiente: Stay Elit 27 pares $289."},
+    "rq-oficina-030": {nombre:"Clips jumbo 50 mm", unidad:"caja", precio:26, marca:"MAE CSJ, caja de 100 ($0.26 c/u)", fuente:"https://intercompras.com/p/clip-mae-csj-clip-estandar-tamano-jumbo-mm-material-niquel-acero-230623", foto:"img/fotos/clips-jumbo.jpg", notas:"Intercompras cobra $99 de envío en compras chicas. Paquete de 10 cajas $323 ($0.32 c/u). Baco jumbo caja de 100 $85.90 en Mercado Libre con envío gratis."}
+  }
+};
+function applyCasaExtra1(){
+  if (S.settings.casaExtra1) return 0;
+  const now = nowISO(); const ids = new Set(S.reqs.map(r => r.id)); let n = 0;
+  for (const r of CASA_EXTRA1.nuevos) if (!ids.has(r.id)){ const x = {kind:"req", ...structuredClone(r), link:r.fuente, precioEst:true, createdAt:now, updatedAt:now}; S.reqs.push(x); syncReqLater(x); n++; }
+  for (const [id, c] of Object.entries(CASA_EXTRA1.cambios)){
+    const r = S.reqs.find(x => x.id === id && !x.deleted); if (!r) continue;
+    r.foto = c.foto; r.fuente = c.fuente; if (!r.link) r.link = c.fuente;
+    if (!r.editado){ Object.assign(r, c); r.precioEst = true; }
+    else if (!r.notas) r.notas = c.notas;
+    r.updatedAt = now; syncReqLater(r); n++;
+  }
+  S.settings.casaExtra1 = true; touchSettings(); persist();
   return n;
 }
 
@@ -2527,6 +2555,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#notes
   const nc = applyCasaSeed();
   applyPlanoCasa();
   applyPreciosCasa();
+  applyCasaExtra1();
   try { const m = localStorage.getItem("casa-modo"); if (m) S.casa.modo = m; const o = localStorage.getItem("casa-orden"); if (o) S.casa.orden = o; } catch(e){}
   notasCount();
   applyLayout(); setView(VIEWS.some(v => v[0] === S.settings.inicio) ? S.settings.inicio : "inicio");
