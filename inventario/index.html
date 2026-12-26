@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Abierto como archivo local: las imágenes se cargan desde GitHub Pages */ if (location.protocol === "file:") document.write('<base href="https://victors0198.github.io/Apps/inventario/">');</script>
+<script>/* Abierto como archivo local: las imágenes se cargan desde GitHub Pages */ if (location.protocol === "file:") document.write('<base href="https://victors0198.github.io/Apps/inventario/">'); document.documentElement.classList.add("auth-pending");</script>
+<style>html.auth-pending body > *:not(.lockov){visibility:hidden !important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi cuarto · Inventario</title>
@@ -791,7 +792,7 @@ async function pullAll(full){
 function loginScreen(msg){
   return new Promise(res => {
     const ov = document.createElement("div");
-    ov.style.cssText = "position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px";
+    ov.className = "lockov"; ov.style.cssText = "position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px";
     ov.innerHTML = `<form class="panel" style="width:min(380px,100%);display:grid;gap:12px">
       <div class="brand" style="color:var(--ink)"><span class="tagmini">CTO</span>Mi cuarto</div>
       <p class="muted small" style="margin:0">Entra con tu cuenta para sincronizar tu inventario y tus fotos entre el celular y la computadora.</p>
@@ -799,28 +800,32 @@ function loginScreen(msg){
       <label class="f">Correo<input type="text" inputmode="email" id="lgE" autocomplete="username" required></label>
       <label class="f">Contraseña<input type="password" id="lgP" autocomplete="current-password" required style="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:42px"></label>
       <button class="btn primary" type="submit" id="lgB">Entrar</button>
-      <button class="btn ghost" type="button" id="lgL">Usar sin cuenta (solo en este dispositivo)</button></form>`;
+      <p class="small muted" style="margin:0">Esta app solo funciona con tu cuenta: tus datos viven en la nube.</p></form>`;
     document.body.appendChild(ov);
     setTimeout(() => $("#lgE").focus(), 50);
-    $("#lgL").onclick = () => { ov.remove(); res(null); };
     $("form", ov).onsubmit = async e => {
       e.preventDefault(); const b = $("#lgB"); b.disabled = true; b.textContent = "Entrando…";
       const { data, error } = await cloud.sb.auth.signInWithPassword({ email: $("#lgE").value.trim().toLowerCase(), password: $("#lgP").value });
+      if (error && /fetch|network|load failed/i.test(error.message || "")){ b.disabled = false; b.textContent = "Entrar"; $("#lgMsg").textContent = "No se pudo conectar con la nube. Revisa tu internet o que tu proyecto de Supabase esté activo, y vuelve a intentar."; return; }
       if (error){ b.disabled = false; b.textContent = "Entrar"; $("#lgMsg").textContent = /invalid/i.test(error.message) ? "Correo o contraseña incorrectos" : /confirm/i.test(error.message) ? "La cuenta no está confirmada; márcala como confirmada en Supabase" : "No se pudo entrar: " + error.message; return; }
       ov.remove(); res(data.session);
     };
   });
 }
 async function initCloud(){
-  if (!window.supabase || !window.supabase.createClient){ setCloud("off", "Sin conexión: solo en este dispositivo"); return; }
+  if (!window.supabase || !window.supabase.createClient){
+    const ov = document.createElement("div"); ov.className = "lockov";
+    ov.style.cssText = "position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px";
+    ov.innerHTML = `<div class="panel" style="width:min(380px,100%);display:grid;gap:12px"><b>No hay conexión con la nube</b><p class="muted small" style="margin:0">Esta app solo funciona con tu cuenta en línea. Revisa tu internet y vuelve a intentar.</p><button class="btn primary" type="button" onclick="location.reload()">Reintentar</button></div>`;
+    document.body.appendChild(ov); return;
+  }
   cloud.sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "inventario-cuarto-auth" } });
   let { data: { session } } = await cloud.sb.auth.getSession();
   if (!session){
-    if (localStorage.getItem("inventario-solo-local") === "1"){ cloud.sb = null; setCloud("off"); return; }
     session = await loginScreen();
-    if (!session){ try { localStorage.setItem("inventario-solo-local", "1"); } catch(e){} cloud.sb = null; setCloud("off"); render(); return; }
   }
   try { localStorage.removeItem("inventario-solo-local"); } catch(e){}
+  document.documentElement.classList.remove("auth-pending");
   cloud.uid = session.user.id; cloud.email = session.user.email || ""; cloud.col = true;
   setCloud("busy", "Revisando la nube…");
   try { await pullAll(true); if (!cloud.pending) setCloud("on"); }
@@ -1905,7 +1910,7 @@ function renderAjustes(){
     <div class="panel"><h2>Respaldo</h2>
       <p class="small muted" style="margin-top:0">Tus datos y fotos también se guardan en este navegador para que funcione sin internet. Exporta un respaldo completo de vez en cuando y guárdalo en Drive. Último respaldo: <b>${lr}</b>.</p>
       <div class="row"><button class="btn primary" id="eJson">Respaldo completo (con fotos)</button><button class="btn" id="eJsonNo">Sin fotos</button><button class="btn" id="eXlsx">Excel</button><button class="btn" id="eCsv">CSV</button></div>
-      <p class="small muted">${cloud.col ? `Sincronizado con tu cuenta <b>${esc(cloud.email)}</b>: tus objetos, compras y fotos se guardan en la nube y aparecen en tu celular y tu computadora.` : "Estás usando la app sin cuenta: todo se queda solo en este dispositivo."}</p><div class="row">${cloud.col ? '<button class="btn" id="cOut">Cerrar sesión</button>' : '<button class="btn" id="cIn">Entrar con mi cuenta</button>'}</div>
+      <p class="small muted">${cloud.col ? `Sincronizado con tu cuenta <b>${esc(cloud.email)}</b>: tus objetos, compras y fotos se guardan en la nube y aparecen en tu celular y tu computadora.` : "Conectando con tu cuenta…"}</p><div class="row">${cloud.col ? '<button class="btn" id="cOut">Cerrar sesión</button>' : '<button class="btn" id="cIn">Entrar con mi cuenta</button>'}</div>
     </div>
     <div class="panel"><h2>Importar</h2>
       <p class="small muted" style="margin-top:0">Acepta un respaldo de esta app, tu archivo de <b>Cobranzas</b> (.json, toma tus pedidos de Amazon, Mercado Libre y Temu) o un Excel/CSV con encabezados como Nombre, Precio y Fecha de compra.</p>
