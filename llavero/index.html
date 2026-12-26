@@ -435,14 +435,14 @@
     <h2 class="secttitle"><span data-ic="filetext"></span> PDF para llevar <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Descarga un documento PDF ordenado con todas tus cuentas y sus datos. Sirve para revisar la información sin tener la app a la mano (por ejemplo, de vacaciones) y como respaldo en papel o archivo.">?</i></h2>
     <p class="sub" style="margin:0 0 10px;">Se <b>descarga un archivo PDF</b> con todo: una ficha por cuenta con <b>todos sus campos</b> (también los vacíos y la fecha de cada campo), índice con páginas, historial de modificaciones, catálogos y notas.</p>
     <div class="pdfopts">
-      <label class="checkline"><input type="checkbox" id="pdfSens"> Incluir contraseñas, códigos de recuperación, PIN y respuestas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Si lo desactivas, esos datos aparecen como «(oculto)». Si lo activas, el PDF los muestra en texto simple y cualquiera que lo abra podrá leerlos: guárdalo en un lugar seguro y bórralo cuando ya no lo necesites.">?</i></label>
+      <label class="checkline"><input type="checkbox" id="pdfSens" checked> Incluir contraseñas, códigos de recuperación, PIN y respuestas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Si lo desactivas, esos datos aparecen como «(oculto)». Si lo activas, el PDF los muestra en texto simple y cualquiera que lo abra podrá leerlos: guárdalo en un lugar seguro y bórralo cuando ya no lo necesites.">?</i></label>
       <label class="checkline"><input type="checkbox" id="pdfGroup" checked> Agrupar por categoría <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Ordena las cuentas por categoría y, dentro de cada una, por nombre. Desactívalo para una lista alfabética sola.">?</i></label>
       <label class="checkline"><input type="checkbox" id="pdfActive"> Solo cuentas activas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Omite las cuentas INACTIVAS, PENDIENTES o ELIMINADAS. Para un respaldo completo déjalo desactivado.">?</i></label>
     </div>
     <div class="actions" style="margin-top:12px;">
       <button class="btn-primary" id="btnExportPDF"><span data-ic="download"></span> Descargar PDF</button><i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Genera el PDF y lo descarga directamente, sin pasar por el cuadro de impresión.">?</i>
     </div>
-    <div class="sub" style="margin:8px 0 0;">El PDF no está cifrado. Para un respaldo protegido usa el botón «Cifrado» de arriba.</div>
+    <div class="sub" id="pdfWarn" style="margin:8px 0 0;">El PDF no está cifrado. Para un respaldo protegido usa el botón «Cifrado» de arriba.</div>
   </div>
   <div class="panel">
     <h2 class="secttitle"><span data-ic="cloud"></span> Supabase (copia cifrada) <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Sube una copia cifrada con tu clave maestra (AES-256) a tu Supabase personal. Supabase solo guarda texto cifrado: sin la clave nadie puede leerla. Usa internet solo cuando pulsas estos botones; el resto de la app funciona sin conexión. Se conserva también la copia anterior.">?</i></h2>
@@ -1803,7 +1803,6 @@ async function pdfAssemble(streams, title){
 async function exportPDF(){
   if(!rows.length){ alert("No hay cuentas para exportar."); return; }
   const o = {sens: $("pdfSens").checked, group: $("pdfGroup").checked, onlyActive: $("pdfActive").checked};
-  if(o.sens && !confirm("El PDF incluirá contraseñas y códigos en texto simple. Cualquiera que lo abra podrá leerlos.\n\n¿Continuar?")) return;
   const btn = $("btnExportPDF"); btn.disabled = true;
   try{
     const streams = pdfBuild(o), fname = slug(appName()) + "_cuentas_" + todayLocal() + (o.sens ? "_con_contrasenas" : "") + ".pdf";
@@ -1814,6 +1813,8 @@ async function exportPDF(){
   btn.disabled = false;
 }
 $("btnExportPDF").addEventListener("click", exportPDF);
+const pdfWarnUpd = () => { $("pdfWarn").innerHTML = $("pdfSens").checked ? "<b>El PDF saldrá con las contraseñas y códigos en texto simple</b> y sin cifrar: guárdalo en un lugar seguro. Para un respaldo protegido usa el botón «Cifrado» de arriba." : "Las contraseñas y códigos saldrán como «(oculto)». Activa la casilla de arriba si los quieres en el PDF."; };
+$("pdfSens").addEventListener("change", pdfWarnUpd); pdfWarnUpd();
 $("btnExportCSV").addEventListener("click", () => downloadBlob("\uFEFF" + toCSV(), slug(appName()) + "_cuentas_" + todayLocal() + ".csv", "text/csv;charset=utf-8;"));
 function backupPayload(){ return {rows, DB, mejoras:notes, historial:hist}; }
 $("btnExportJSON").addEventListener("click", () => {
