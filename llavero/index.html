@@ -432,15 +432,15 @@
     </div>
   </div>
   <div class="panel" id="pdfPanel">
-    <h2 class="secttitle"><span data-ic="filetext"></span> PDF para llevar <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Genera un documento ordenado con todas tus cuentas y sus datos, listo para guardar como PDF. Sirve para revisar la información sin tener la app a la mano (por ejemplo, de vacaciones) y como respaldo en papel o archivo.">?</i></h2>
-    <p class="sub" style="margin:0 0 10px;">Una ficha por cuenta, agrupadas por categoría, con índice al inicio. Se abre el cuadro de impresión: elige <b>Guardar como PDF</b>.</p>
+    <h2 class="secttitle"><span data-ic="filetext"></span> PDF para llevar <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Descarga un documento PDF ordenado con todas tus cuentas y sus datos. Sirve para revisar la información sin tener la app a la mano (por ejemplo, de vacaciones) y como respaldo en papel o archivo.">?</i></h2>
+    <p class="sub" style="margin:0 0 10px;">Se <b>descarga un archivo PDF</b> con todo: una ficha por cuenta con <b>todos sus campos</b> (también los vacíos y la fecha de cada campo), índice con páginas, historial de modificaciones, catálogos y notas.</p>
     <div class="pdfopts">
       <label class="checkline"><input type="checkbox" id="pdfSens"> Incluir contraseñas, códigos de recuperación, PIN y respuestas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Si lo desactivas, esos datos aparecen como «(oculto)». Si lo activas, el PDF los muestra en texto simple y cualquiera que lo abra podrá leerlos: guárdalo en un lugar seguro y bórralo cuando ya no lo necesites.">?</i></label>
       <label class="checkline"><input type="checkbox" id="pdfGroup" checked> Agrupar por categoría <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Ordena las cuentas por categoría y, dentro de cada una, por nombre. Desactívalo para una lista alfabética sola.">?</i></label>
       <label class="checkline"><input type="checkbox" id="pdfActive"> Solo cuentas activas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Omite las cuentas INACTIVAS, PENDIENTES o ELIMINADAS. Para un respaldo completo déjalo desactivado.">?</i></label>
     </div>
     <div class="actions" style="margin-top:12px;">
-      <button class="btn-primary" id="btnExportPDF"><span data-ic="download"></span> Generar PDF</button><i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Abre el cuadro de impresión con el documento ya armado. En «Destino» elige «Guardar como PDF».">?</i>
+      <button class="btn-primary" id="btnExportPDF"><span data-ic="download"></span> Descargar PDF</button><i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Genera el PDF y lo descarga directamente, sin pasar por el cuadro de impresión.">?</i>
     </div>
     <div class="sub" style="margin:8px 0 0;">El PDF no está cifrado. Para un respaldo protegido usa el botón «Cifrado» de arriba.</div>
   </div>
@@ -1606,76 +1606,212 @@ function downloadBlob(content, filename, type){
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
-/* ---------- PDF para llevar ---------- */
-function buildPdfHtml(o){
-  const mask = !o.sens, today = todayLocal(), M = computeMetrics();
+/* ---------- PDF para llevar (se genera y descarga directo, sin librerías) ---------- */
+const PDFC = {W:595.28, H:841.89, mx:40, top:46, bot:52};
+const PDF_CP = {0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+function pdfSan(str){ let o = ""; for(const ch of String(str == null ? "" : str)){ const c = ch.codePointAt(0); o += (c === 9 ? " " : (c < 32 && c !== 10) ? "" : (c > 255 && PDF_CP[c] === undefined) ? "?" : ch); } return o; }
+function pdfHex(str){ let h = ""; for(const ch of str){ let c = ch.codePointAt(0); if(PDF_CP[c] !== undefined) c = PDF_CP[c]; h += c.toString(16).padStart(2, "0"); } return h.toUpperCase(); }
+let _pdfCtx = null, _pdfFont = "";
+function pdfTw(str, font, size){
+  if(font === "F3") return str.length * 0.6 * size;
+  if(!_pdfCtx) _pdfCtx = document.createElement("canvas").getContext("2d");
+  const f = (font === "F2" ? "bold " : "") + "100px Arial, Helvetica, 'Liberation Sans', sans-serif";
+  if(f !== _pdfFont){ _pdfCtx.font = f; _pdfFont = f; }
+  return _pdfCtx.measureText(str).width * size / 100;
+}
+function pdfWrap(str, font, size, maxW){
+  const out = [];
+  pdfSan(str).split("\n").forEach(para => {
+    let line = "";
+    para.split(" ").forEach(word => {
+      const t = line ? line + " " + word : word;
+      if(pdfTw(t, font, size) <= maxW){ line = t; return; }
+      if(line){ out.push(line); line = ""; }
+      let w = word;
+      while(pdfTw(w, font, size) > maxW && w.length > 1){ let n = w.length; while(n > 1 && pdfTw(w.slice(0, n), font, size) > maxW) n--; out.push(w.slice(0, n)); w = w.slice(n); }
+      line = w;
+    });
+    out.push(line);
+  });
+  return out;
+}
+const pdfRgb = h => [1,3,5].map(i => (parseInt(h.slice(i, i+2), 16) / 255).toFixed(3)).join(" ");
+let P = {pages:[], ops:null, y:0};
+const pNew = () => { P.ops = []; P.pages.push(P.ops); P.y = PDFC.top; };
+const pEnsure = h => { if(P.y + h > PDFC.H - PDFC.bot){ pNew(); return true; } return false; };
+function pText(x, base, str, font, size, col, align){
+  str = pdfSan(str); if(!str) return;
+  if(align === "r") x -= pdfTw(str, font, size);
+  P.ops.push(`BT /${font} ${size} Tf ${pdfRgb(col || "#111111")} rg ${x.toFixed(2)} ${(PDFC.H - base).toFixed(2)} Td <${pdfHex(str)}> Tj ET`);
+}
+function pRect(x, top, w, h, fill, stroke, lw){
+  const r = `${x.toFixed(2)} ${(PDFC.H - top - h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re`;
+  if(fill) P.ops.push(`${pdfRgb(fill)} rg ${r} f`);
+  if(stroke) P.ops.push(`${pdfRgb(stroke)} RG ${lw || 0.6} w ${r} S`);
+}
+function pLine(x1, y1, x2, y2, col, lw){ P.ops.push(`${pdfRgb(col || "#cccccc")} RG ${lw || 0.5} w ${x1.toFixed(2)} ${(PDFC.H - y1).toFixed(2)} m ${x2.toFixed(2)} ${(PDFC.H - y2).toFixed(2)} l S`); }
+function pHeading(txt, size, col, rule){
+  pEnsure(size + 40); P.y += size; pText(PDFC.mx, P.y, txt, "F2", size, col || "#1f3f9e");
+  if(rule) pLine(PDFC.mx, P.y + 4, PDFC.W - PDFC.mx, P.y + 4, "#2563eb", 1.2);
+  P.y += 10;
+}
+
+function pdfDrawCard(r, o, M){
+  const mx = PDFC.mx, cw = PDFC.W - 2 * mx, pad = 8, gap = 14, colw = (cw - 2 * pad - gap) / 2, limit = PDFC.H - PDFC.bot;
+  const mask = !o.sens, skip = new Set(["categoria", "app", "estado"]);
+  const wide = new Set(["usuarios", "preguntaseg", "notas", "tarjeta", "recoverykey", "correorecuperacion"]);
+  const mono = new Set(["password", "recoverykey", "pin", "pintrans", "codigoaut"]);
+  const items = FIELDS.filter(f => !skip.has(f.key)).map(f => {
+    const v = r[f.key]; let t = String(fieldDisplay(f, v === undefined ? defaultValue(f) : v, mask) || "").trim();
+    if(mask) t = t.replace(/•{4,}/g, "(oculto)");
+    const fd = fieldDate(r, f.key), lab = f.label + (fd && fd !== r.fecha ? "  ·  modificado " + fd : "");
+    const font = mono.has(f.key) ? "F3" : "F1", sz = font === "F3" ? 8.6 : 9.2, w = wide.has(f.key);
+    const lines = pdfWrap(t || "—", font, sz, w ? cw - 2 * pad : colw);
+    return {lab, lines, font, sz, w, h: 9 + lines.length * 11 + 3};
+  });
+  const rowsL = []; let pend = null;
+  items.forEach(it => { if(it.w){ if(pend){ rowsL.push([pend]); pend = null; } rowsL.push([it]); } else if(pend){ rowsL.push([pend, it]); pend = null; } else pend = it; });
+  if(pend) rowsL.push([pend]);
+  const is = M.issueMap[r.id] || [];
+  const warn = is.length ? pdfWrap("Atención: " + is.map(x => x.t).join(" · "), "F1", 8.5, cw - 2 * pad - 10) : [];
+  const warnH = warn.length ? warn.length * 10 + 6 : 0;
+  const firstH = rowsL.length ? Math.max(...rowsL[0].map(i => i.h)) : 0;
+  pEnsure(pad + 20 + warnH + firstH + 24);
+  let segTop = P.y, y = P.y + pad;
+  const head = cont => {
+    y += 12; pText(mx + pad, y, (r.app || "(sin nombre)") + (cont ? "  (continúa)" : ""), "F2", 11.5, "#111111");
+    if(r.estado && !cont){ const w = pdfTw(r.estado, "F1", 7.5) + 10, col = r.estado === "ACTIVA" ? "#12805c" : "#777777"; pRect(PDFC.W - mx - pad - w, y - 9, w, 12, null, col, 0.7); pText(PDFC.W - mx - pad - w / 2 - pdfTw(r.estado, "F1", 7.5) / 2, y, r.estado, "F1", 7.5, col); }
+    y += 6;
+  };
+  head(false);
+  if(warn.length){ pRect(mx + pad, y, cw - 2 * pad, warnH, "#fff4d6"); pRect(mx + pad, y, 2.5, warnH, "#d99a00"); warn.forEach((l, i) => pText(mx + pad + 8, y + 9 + i * 10, l, "F1", 8.5, "#5a4300")); y += warnH + 4; }
+  const closeSeg = () => pRect(mx, segTop, cw, y - segTop + pad, null, "#d5d9e0", 0.8);
+  rowsL.forEach(row => {
+    const h = Math.max(...row.map(i => i.h));
+    if(y + h + 16 > limit){ closeSeg(); pNew(); segTop = P.y; y = P.y + pad; head(true); }
+    row.forEach((it, ci) => {
+      const x = mx + pad + (it.w ? 0 : ci * (colw + gap));
+      pText(x, y + 7, it.lab.toUpperCase(), "F1", 6.6, "#6b7280");
+      it.lines.forEach((l, li) => pText(x, y + 17.5 + li * 11, l, it.font, it.sz, l === "—" ? "#999999" : "#111111"));
+    });
+    pLine(mx + pad, y + h - 1, PDFC.W - mx - pad, y + h - 1, "#e6e9ee", 0.4);
+    y += h;
+  });
+  y += 4; pText(mx + pad, y + 6, "Última modificación: " + (r.fecha || "sin fecha") + (r.lote ? "  ·  lote " + r.lote : ""), "F1", 7.2, "#777777"); y += 8;
+  closeSeg(); P.y = y + pad + 8;
+}
+
+function pdfBuild(o){
+  const today = todayLocal(), M = computeMetrics(), name = appName(), mx = PDFC.mx, cw = PDFC.W - 2 * mx;
   const catIdx = c => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 999 : i; };
   const catName = c => (c || "").replace(/^\d+_/, "") || "Sin categoría";
   const cmp = (a, b) => String(a || "").localeCompare(String(b || ""), "es", {sensitivity:"base"});
   const list = rows.filter(r => !o.onlyActive || r.estado === "ACTIVA")
     .sort((a, b) => (o.group ? (catIdx(a.categoria) - catIdx(b.categoria)) || cmp(a.categoria, b.categoria) : 0) || cmp(a.app, b.app));
-  const skip = new Set(["categoria", "app", "estado"]);
-  const wide = new Set(["usuarios", "preguntaseg", "notas", "tarjeta", "recoverykey", "correorecuperacion"]);
-  const val = (f, r) => { const v = r[f.key]; let t = fieldDisplay(f, v === undefined ? defaultValue(f) : v, mask); t = String(t == null ? "" : t).trim(); return mask ? t.replace(/•{4,}/g, "(oculto)") : t; };
-  const card = r => {
-    const items = FIELDS.filter(f => !skip.has(f.key)).map(f => ({f, t: val(f, r)})).filter(x => x.t && x.t !== "—" && x.t !== "No indicado");
-    const is = M.issueMap[r.id] || [];
-    return `<section class="acc"><header><h3>${esc(r.app || "(sin nombre)")}</h3>${o.group ? "" : `<span class="pill">${esc(catName(r.categoria))}</span>`}${r.estado ? `<span class="pill st-${esc((r.estado||"").toLowerCase())}">${esc(r.estado)}</span>` : ""}</header>
-      ${is.length ? `<div class="warn">Atención: ${esc(is.map(x => x.t).join(" · "))}</div>` : ""}
-      <div class="kv">${items.map(({f, t}) => `<div class="${wide.has(f.key) ? "w" : ""}"><span class="l">${esc(f.label)}</span><span class="v${["password","recoverykey","pin","pintrans","codigoaut"].includes(f.key) ? " mono" : ""}">${esc(t)}</span></div>`).join("")}</div>
-      <footer>Última modificación: ${esc(r.fecha || "sin fecha")}</footer></section>`;
-  };
-  let body = "", idx = "", lastCat = null;
+  // ---- parte A: cuentas, historial, catálogos y notas ----
+  P = {pages:[], ops:null, y:0}; pNew();
+  const start = {}, extra = []; let last = null;
   list.forEach(r => {
     const c = catName(r.categoria);
-    if(o.group && c !== lastCat){ body += `<h2 class="cat">${esc(c)}</h2>`; idx += `<tr class="ic"><td colspan="3">${esc(c)}</td></tr>`; lastCat = c; }
-    body += card(r);
-    idx += `<tr><td>${esc(r.app || "(sin nombre)")}</td><td>${esc(r.correo && !RESERVED.includes(r.correo) ? r.correo : "")}</td><td>${esc(r.estado || "")}</td></tr>`;
+    if(o.group && c !== last){ pHeading(c, 13, "#1f3f9e", true); last = c; }
+    pEnsure(80); start[r.id] = P.pages.length; pdfDrawCard(r, o, M);
   });
-  const pct = M.total ? Math.round(100 * M.con / M.total) : 0;
-  const name = appName();
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(slug(name))}_${today}</title><style>
-  @page{size:A4; margin:14mm 12mm 16mm; @bottom-left{content:"${esc(name)} · ${today}"; font:8pt sans-serif; color:#777;} @bottom-right{content:counter(page) " / " counter(pages); font:8pt sans-serif; color:#777;}}
-  *{box-sizing:border-box;} html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
-  body{font:10pt/1.35 "Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#111; margin:0;}
-  h1{font-size:22pt; margin:0 0 2pt;} .sub{color:#555; margin:0 0 10pt;}
-  .stats{display:flex; gap:8pt; margin:10pt 0;} .stats div{flex:1; border:1px solid #d5d9e0; border-radius:6pt; padding:6pt 8pt;} .stats b{display:block; font-size:15pt;} .stats span{font-size:8pt; color:#555;}
-  .danger{border:1px solid #d92d3f; background:#fdecee; color:#8a1a27; border-radius:6pt; padding:6pt 9pt; margin:8pt 0; font-size:9pt;}
-  .ok{border:1px solid #cfd5df; background:#f4f6f9; color:#444; border-radius:6pt; padding:6pt 9pt; margin:8pt 0; font-size:9pt;}
-  h2.idx{font-size:12pt; margin:14pt 0 4pt;} table.idx{width:100%; border-collapse:collapse; font-size:9pt;} table.idx td{padding:2.5pt 5pt; border-bottom:1px solid #eceff3;}
-  table.idx tr.ic td{background:#eef2fb; font-weight:700; color:#1f3f9e; border-bottom:0;}
-  .list{break-before:page;}
-  h2.cat{font-size:13pt; color:#1f3f9e; border-bottom:2px solid #2563eb; padding-bottom:2pt; margin:14pt 0 7pt; break-after:avoid;}
-  .acc{border:1px solid #d5d9e0; border-radius:7pt; padding:7pt 10pt 6pt; margin:0 0 7pt; break-inside:avoid;}
-  .acc header{display:flex; align-items:center; gap:6pt; margin-bottom:4pt;} .acc h3{font-size:11.5pt; margin:0; flex:1;}
-  .pill{font-size:7.5pt; border:1px solid #c7ccd6; border-radius:9pt; padding:0 6pt; color:#444;} .pill.st-activa{border-color:#12805c; color:#12805c;} .pill.st-eliminada,.pill.st-inactiva{border-color:#999; color:#777;}
-  .warn{font-size:8.5pt; background:#fff4d6; border-left:3px solid #d99a00; padding:2pt 6pt; margin-bottom:4pt;}
-  .kv{display:grid; grid-template-columns:1fr 1fr; gap:2pt 14pt;} .kv>div{display:flex; flex-direction:column; padding:1.5pt 0; border-bottom:1px dotted #e1e4ea; min-width:0;} .kv>div.w{grid-column:1 / -1;}
-  .l{font-size:6.8pt; letter-spacing:.04em; color:#6b7280; text-transform:uppercase;} .v{font-size:9.3pt; white-space:pre-wrap; overflow-wrap:anywhere;} .mono{font-family:Consolas,"Courier New",monospace;}
-  .acc footer{margin-top:3pt; font-size:7.5pt; color:#777;}
-  </style></head><body>
-  <h1>${esc(name)}</h1><p class="sub">Documento generado el ${today} · ${list.length} cuenta${list.length === 1 ? "" : "s"}${o.onlyActive ? " activas" : ""}</p>
-  <div class="stats"><div><b>${M.total}</b><span>cuentas en total</span></div><div><b>${pct}%</b><span>con verificación en dos pasos</span></div><div><b>${M.dupAccounts}</b><span>con contraseña repetida</span></div><div><b>${M.attention}</b><span>requieren atención</span></div></div>
-  ${o.sens ? '<div class="danger"><b>Este documento contiene contraseñas y códigos en texto simple.</b> Guárdalo en un lugar seguro, no lo compartas y bórralo cuando ya no lo necesites.</div>' : '<div class="ok">Las contraseñas, códigos de recuperación, PIN y respuestas de seguridad aparecen como «(oculto)» en este documento.</div>'}
-  <h2 class="idx">Índice</h2><table class="idx">${idx}</table>
-  <div class="list">${body}</div></body></html>`;
+  const sec = (title, fn) => { pNew(); extra.push({title, page:P.pages.length}); pHeading(title, 15, "#1f3f9e", true); fn(); };
+  const ids = new Set(list.map(r => r.id));
+  const evs = hist.filter(e => ids.has(e.id)).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  sec("Historial de modificaciones", () => {
+    if(!evs.length){ pText(mx, P.y + 10, "Sin movimientos registrados.", "F1", 9, "#777777"); return; }
+    evs.forEach(e => { pEnsure(14); pText(mx, P.y + 9, e.fecha || "", "F1", 8.5, "#555555"); const w1 = pdfWrap(e.app || "(sin nombre)", "F2", 8.5, 170)[0]; pText(mx + 62, P.y + 9, w1, "F2", 8.5); pText(mx + 240, P.y + 9, pdfWrap(e.tipo || "", "F1", 8.5, cw - 240)[0], "F1", 8.5, "#333333"); pLine(mx, P.y + 12, PDFC.W - mx, P.y + 12, "#eceff3", 0.4); P.y += 13; });
+  });
+  sec("Catálogos (bases de datos)", () => {
+    DB_META.forEach(m => {
+      const vals = (DB[m.k] || []);
+      const lines = pdfWrap(vals.length ? vals.join(", ") : "—", "F1", 9, cw);
+      pEnsure(24 + Math.min(lines.length, 3) * 11); P.y += 12; pText(mx, P.y, m.title + "  (" + vals.length + ")", "F2", 10, "#111111"); P.y += 3;
+      lines.forEach(l => { pEnsure(12); P.y += 11; pText(mx, P.y, l, "F1", 9, "#333333"); }); P.y += 8;
+    });
+  });
+  sec("Notas de mejoras de la app", () => {
+    if(!notes.length){ pText(mx, P.y + 10, "Sin notas.", "F1", 9, "#777777"); return; }
+    notes.slice().reverse().forEach(n => { const ls = pdfWrap((n.done ? "[hecha] " : "[pendiente] ") + (n.text || "") + (n.date ? "   (" + n.date + ")" : ""), "F1", 9, cw - 10); pEnsure(ls.length * 11 + 6); ls.forEach(l => { P.y += 11; pText(mx + 6, P.y, l, "F1", 9, n.done ? "#777777" : "#111111"); }); P.y += 5; });
+  });
+  const A = P.pages;
+  // ---- parte B: portada e índice ----
+  const front = off => {
+    P = {pages:[], ops:null, y:0}; pNew();
+    pText(mx, P.y + 22, name, "F2", 24, "#111111"); P.y += 30;
+    pText(mx, P.y + 8, "Documento generado el " + today + "  ·  " + list.length + " cuenta" + (list.length === 1 ? "" : "s") + (o.onlyActive ? " activas" : ""), "F1", 10, "#555555"); P.y += 24;
+    const pct = M.total ? Math.round(100 * M.con / M.total) : 0, bw = (cw - 3 * 8) / 4;
+    [[M.total, "cuentas en total"], [pct + "%", "con verificación en dos pasos"], [M.dupAccounts, "con contraseña repetida"], [M.attention, "requieren atención"]].forEach((b, i) => {
+      const x = mx + i * (bw + 8); pRect(x, P.y, bw, 42, null, "#d5d9e0", 0.8); pText(x + 8, P.y + 20, String(b[0]), "F2", 16, "#111111"); pText(x + 8, P.y + 34, b[1], "F1", 7.4, "#555555");
+    });
+    P.y += 54;
+    const msg = o.sens ? "Este documento contiene contraseñas y códigos en texto simple. Guárdalo en un lugar seguro, no lo compartas y bórralo cuando ya no lo necesites." : "Las contraseñas, códigos de recuperación, PIN y respuestas de seguridad aparecen como «(oculto)» en este documento.";
+    const ml = pdfWrap(msg, "F1", 8.8, cw - 16), mh = ml.length * 11 + 8;
+    pRect(mx, P.y, cw, mh, o.sens ? "#fdecee" : "#f4f6f9", o.sens ? "#d92d3f" : "#cfd5df", 0.8);
+    ml.forEach((l, i) => pText(mx + 8, P.y + 12 + i * 11, l, "F1", 8.8, o.sens ? "#8a1a27" : "#444444")); P.y += mh + 14;
+    pText(mx, P.y + 12, "Índice", "F2", 13, "#111111"); P.y += 20;
+    const pg = n => String(n + off).padStart(2, "0");
+    let lastC = null;
+    const rowFn = (a, b, c, d, hdr) => {
+      if(pEnsure(15)) { /* nueva página de índice */ }
+      if(hdr){ pRect(mx, P.y, cw, 13, "#eef2fb"); pText(mx + 6, P.y + 9.5, a, "F2", 8.8, "#1f3f9e"); }
+      else { pText(mx + 6, P.y + 9.5, pdfWrap(a, "F1", 9, 200)[0], "F1", 9); pText(mx + 215, P.y + 9.5, pdfWrap(b, "F1", 8.6, 170)[0], "F1", 8.6, "#444444"); pText(mx + 395, P.y + 9.5, c, "F1", 8, "#555555"); pText(PDFC.W - mx - 4, P.y + 9.5, d, "F1", 8.6, "#555555", "r"); pLine(mx, P.y + 13, PDFC.W - mx, P.y + 13, "#eceff3", 0.4); }
+      P.y += 14;
+    };
+    list.forEach(r => { const c = catName(r.categoria); if(o.group && c !== lastC){ rowFn(c, "", "", "", true); lastC = c; } rowFn(r.app || "(sin nombre)", r.correo && !RESERVED.includes(r.correo) ? r.correo : "", r.estado || "", pg(start[r.id])); });
+    P.y += 6; extra.forEach(e => rowFn(e.title, "", "", pg(e.page), true));
+    return P.pages;
+  };
+  const nFront = front(0).length, F = front(nFront);
+  const pages = F.concat(A), total = pages.length;
+  pages.forEach((ops, i) => { P.ops = ops; pLine(mx, PDFC.H - 36, PDFC.W - mx, PDFC.H - 36, "#dddddd", 0.5); pText(mx, PDFC.H - 24, name + "  ·  " + today, "F1", 7.5, "#777777"); pText(PDFC.W - mx, PDFC.H - 24, (i + 1) + " / " + total, "F1", 7.5, "#777777", "r"); });
+  return pages.map(ops => ops.join("\n"));
 }
-function exportPDF(){
+async function pdfDeflate(str){
+  const cs = new CompressionStream("deflate"), w = cs.writable.getWriter();
+  w.write(new TextEncoder().encode(str)); w.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+async function pdfAssemble(streams, title){
+  const enc = new TextEncoder(), chunks = [], offs = []; let pos = 0, canZ = typeof CompressionStream !== "undefined";
+  const put = x => { const b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); pos += b.length; };
+  const n = streams.length, kids = streams.map((_, i) => (7 + 2 * i) + " 0 R").join(" ");
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
+    `<< /Title <${pdfHex(pdfSan(title))}> /Creator <${pdfHex(pdfSan(appName()))}> >>`
+  ];
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const wr = (num, body) => { offs[num] = pos; put(num + " 0 obj\n" + body + "\nendobj\n"); };
+  objs.forEach((b, i) => wr(i + 1, b));
+  for(let i = 0; i < n; i++){
+    wr(7 + 2 * i, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDFC.W} ${PDFC.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${8 + 2 * i} 0 R >>`);
+    const raw = streams[i], data = canZ ? await pdfDeflate(raw) : enc.encode(raw);
+    offs[8 + 2 * i] = pos;
+    put(`${8 + 2 * i} 0 obj\n<< /Length ${data.length}${canZ ? " /Filter /FlateDecode" : ""} >>\nstream\n`); put(data); put("\nendstream\nendobj\n");
+  }
+  const total = 7 + 2 * n, xref = pos;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i = 1; i < total; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  put(x + `trailer\n<< /Size ${total} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, {type:"application/pdf"});
+}
+async function exportPDF(){
   if(!rows.length){ alert("No hay cuentas para exportar."); return; }
   const o = {sens: $("pdfSens").checked, group: $("pdfGroup").checked, onlyActive: $("pdfActive").checked};
   if(o.sens && !confirm("El PDF incluirá contraseñas y códigos en texto simple. Cualquiera que lo abra podrá leerlos.\n\n¿Continuar?")) return;
-  const html = buildPdfHtml(o), fr = document.createElement("iframe"), prev = document.title;
-  fr.setAttribute("aria-hidden", "true"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
-  const done = () => { document.title = prev; setTimeout(() => fr.remove(), 500); };
-  fr.onload = () => {
-    try{
-      document.title = slug(appName()) + "_" + todayLocal();
-      fr.contentWindow.addEventListener("afterprint", done);
-      fr.contentWindow.focus(); fr.contentWindow.print();
-    } catch(e){ done(); alert("No pude abrir la impresión en este navegador. Prueba en Chrome o Edge."); }
-  };
-  document.body.appendChild(fr); fr.srcdoc = html;
-  showToast("En el cuadro de impresión elige «Guardar como PDF» como destino.");
+  const btn = $("btnExportPDF"); btn.disabled = true;
+  try{
+    const streams = pdfBuild(o), fname = slug(appName()) + "_cuentas_" + todayLocal() + (o.sens ? "_con_contrasenas" : "") + ".pdf";
+    const blob = await pdfAssemble(streams, appName() + " · " + todayLocal());
+    downloadBlob(blob, fname, "application/pdf");
+    showToast("PDF descargado: " + fname + " (" + streams.length + " páginas).");
+  } catch(e){ console.error(e); alert("No pude generar el PDF: " + (e && e.message || e)); }
+  btn.disabled = false;
 }
 $("btnExportPDF").addEventListener("click", exportPDF);
 $("btnExportCSV").addEventListener("click", () => downloadBlob("\uFEFF" + toCSV(), slug(appName()) + "_cuentas_" + todayLocal() + ".csv", "text/csv;charset=utf-8;"));
@@ -2017,7 +2153,7 @@ function renderIO(){
     `<li><b>${rows.length} cuenta${rows.length === 1 ? "" : "s"}</b> con todos sus campos: contraseñas, códigos de respaldo, PIN y fechas</li>
      <li><b>Catálogos</b> (${cat} registro${cat === 1 ? "" : "s"}): correos, usuarios, teléfonos, passkeys, apps 2FA y tarjetas</li>
      <li><b>Historial</b> de modificaciones (${hist.length}) y <b>notas de mejoras</b> (${notes.length})</li>
-     <li><b>PDF para llevar</b>: ficha ordenada de cada cuenta (más abajo)</li>
+     <li><b>PDF para llevar</b>: todas las cuentas con todos sus datos, historial y catálogos (más abajo)</li>
      <li>Solo el <b>cifrado</b> protege tus datos. JSON, Excel y CSV quedan en texto simple; el CSV lleva únicamente las cuentas</li>`;
   $("ioImpList").innerHTML =
     `<li>Antes de aplicar, te muestra <b>cuántas cuentas y valores de catálogo</b> trae</li>
