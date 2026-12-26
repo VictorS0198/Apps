@@ -291,6 +291,7 @@
   .rvidle{color:var(--muted); font-weight:400; font-size:11px;}
   .field.idle .rvbtn{background:transparent; color:var(--muted); border-color:var(--border);}
   .sect h3 .info{margin-left:6px; vertical-align:middle;}
+  .pdfopts{display:flex; flex-direction:column; gap:6px;}
 </style>
 </head>
 <body>
@@ -430,6 +431,19 @@
       <input type="file" id="importCSVInput" accept=".csv,.txt,.tsv" style="display:none;">
     </div>
   </div>
+  <div class="panel" id="pdfPanel">
+    <h2 class="secttitle"><span data-ic="filetext"></span> PDF para llevar <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Genera un documento ordenado con todas tus cuentas y sus datos, listo para guardar como PDF. Sirve para revisar la información sin tener la app a la mano (por ejemplo, de vacaciones) y como respaldo en papel o archivo.">?</i></h2>
+    <p class="sub" style="margin:0 0 10px;">Una ficha por cuenta, agrupadas por categoría, con índice al inicio. Se abre el cuadro de impresión: elige <b>Guardar como PDF</b>.</p>
+    <div class="pdfopts">
+      <label class="checkline"><input type="checkbox" id="pdfSens"> Incluir contraseñas, códigos de recuperación, PIN y respuestas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Si lo desactivas, esos datos aparecen como «(oculto)». Si lo activas, el PDF los muestra en texto simple y cualquiera que lo abra podrá leerlos: guárdalo en un lugar seguro y bórralo cuando ya no lo necesites.">?</i></label>
+      <label class="checkline"><input type="checkbox" id="pdfGroup" checked> Agrupar por categoría <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Ordena las cuentas por categoría y, dentro de cada una, por nombre. Desactívalo para una lista alfabética sola.">?</i></label>
+      <label class="checkline"><input type="checkbox" id="pdfActive"> Solo cuentas activas <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Omite las cuentas INACTIVAS, PENDIENTES o ELIMINADAS. Para un respaldo completo déjalo desactivado.">?</i></label>
+    </div>
+    <div class="actions" style="margin-top:12px;">
+      <button class="btn-primary" id="btnExportPDF"><span data-ic="download"></span> Generar PDF</button><i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Abre el cuadro de impresión con el documento ya armado. En «Destino» elige «Guardar como PDF».">?</i>
+    </div>
+    <div class="sub" style="margin:8px 0 0;">El PDF no está cifrado. Para un respaldo protegido usa el botón «Cifrado» de arriba.</div>
+  </div>
   <div class="panel">
     <h2 class="secttitle"><span data-ic="cloud"></span> Supabase (copia cifrada) <i class="info" tabindex="0" role="button" aria-label="Ayuda" data-tip="Sube una copia cifrada con tu clave maestra (AES-256) a tu Supabase personal. Supabase solo guarda texto cifrado: sin la clave nadie puede leerla. Usa internet solo cuando pulsas estos botones; el resto de la app funciona sin conexión. Se conserva también la copia anterior.">?</i></h2>
     <div class="actions" style="margin-top:0;">
@@ -497,7 +511,7 @@
 </div>
 
 <script>
-const APP_VERSION = "21";
+const APP_VERSION = "22";
 /* ---------- iconos (SVG de línea, estilo Lucide) ---------- */
 const IC = {
   copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
@@ -521,6 +535,7 @@ const IC = {
   card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
   eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
   note:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/>',
+  filetext:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/>',
   up:'<path d="m18 15-6-6-6 6"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
   clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -1590,6 +1605,79 @@ function downloadBlob(content, filename, type){
   const a = document.createElement("a"); a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
+
+/* ---------- PDF para llevar ---------- */
+function buildPdfHtml(o){
+  const mask = !o.sens, today = todayLocal(), M = computeMetrics();
+  const catIdx = c => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 999 : i; };
+  const catName = c => (c || "").replace(/^\d+_/, "") || "Sin categoría";
+  const cmp = (a, b) => String(a || "").localeCompare(String(b || ""), "es", {sensitivity:"base"});
+  const list = rows.filter(r => !o.onlyActive || r.estado === "ACTIVA")
+    .sort((a, b) => (o.group ? (catIdx(a.categoria) - catIdx(b.categoria)) || cmp(a.categoria, b.categoria) : 0) || cmp(a.app, b.app));
+  const skip = new Set(["categoria", "app", "estado"]);
+  const wide = new Set(["usuarios", "preguntaseg", "notas", "tarjeta", "recoverykey", "correorecuperacion"]);
+  const val = (f, r) => { const v = r[f.key]; let t = fieldDisplay(f, v === undefined ? defaultValue(f) : v, mask); t = String(t == null ? "" : t).trim(); return mask ? t.replace(/•{4,}/g, "(oculto)") : t; };
+  const card = r => {
+    const items = FIELDS.filter(f => !skip.has(f.key)).map(f => ({f, t: val(f, r)})).filter(x => x.t && x.t !== "—" && x.t !== "No indicado");
+    const is = M.issueMap[r.id] || [];
+    return `<section class="acc"><header><h3>${esc(r.app || "(sin nombre)")}</h3>${o.group ? "" : `<span class="pill">${esc(catName(r.categoria))}</span>`}${r.estado ? `<span class="pill st-${esc((r.estado||"").toLowerCase())}">${esc(r.estado)}</span>` : ""}</header>
+      ${is.length ? `<div class="warn">Atención: ${esc(is.map(x => x.t).join(" · "))}</div>` : ""}
+      <div class="kv">${items.map(({f, t}) => `<div class="${wide.has(f.key) ? "w" : ""}"><span class="l">${esc(f.label)}</span><span class="v${["password","recoverykey","pin","pintrans","codigoaut"].includes(f.key) ? " mono" : ""}">${esc(t)}</span></div>`).join("")}</div>
+      <footer>Última modificación: ${esc(r.fecha || "sin fecha")}</footer></section>`;
+  };
+  let body = "", idx = "", lastCat = null;
+  list.forEach(r => {
+    const c = catName(r.categoria);
+    if(o.group && c !== lastCat){ body += `<h2 class="cat">${esc(c)}</h2>`; idx += `<tr class="ic"><td colspan="3">${esc(c)}</td></tr>`; lastCat = c; }
+    body += card(r);
+    idx += `<tr><td>${esc(r.app || "(sin nombre)")}</td><td>${esc(r.correo && !RESERVED.includes(r.correo) ? r.correo : "")}</td><td>${esc(r.estado || "")}</td></tr>`;
+  });
+  const pct = M.total ? Math.round(100 * M.con / M.total) : 0;
+  const name = appName();
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(slug(name))}_${today}</title><style>
+  @page{size:A4; margin:14mm 12mm 16mm; @bottom-left{content:"${esc(name)} · ${today}"; font:8pt sans-serif; color:#777;} @bottom-right{content:counter(page) " / " counter(pages); font:8pt sans-serif; color:#777;}}
+  *{box-sizing:border-box;} html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  body{font:10pt/1.35 "Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#111; margin:0;}
+  h1{font-size:22pt; margin:0 0 2pt;} .sub{color:#555; margin:0 0 10pt;}
+  .stats{display:flex; gap:8pt; margin:10pt 0;} .stats div{flex:1; border:1px solid #d5d9e0; border-radius:6pt; padding:6pt 8pt;} .stats b{display:block; font-size:15pt;} .stats span{font-size:8pt; color:#555;}
+  .danger{border:1px solid #d92d3f; background:#fdecee; color:#8a1a27; border-radius:6pt; padding:6pt 9pt; margin:8pt 0; font-size:9pt;}
+  .ok{border:1px solid #cfd5df; background:#f4f6f9; color:#444; border-radius:6pt; padding:6pt 9pt; margin:8pt 0; font-size:9pt;}
+  h2.idx{font-size:12pt; margin:14pt 0 4pt;} table.idx{width:100%; border-collapse:collapse; font-size:9pt;} table.idx td{padding:2.5pt 5pt; border-bottom:1px solid #eceff3;}
+  table.idx tr.ic td{background:#eef2fb; font-weight:700; color:#1f3f9e; border-bottom:0;}
+  .list{break-before:page;}
+  h2.cat{font-size:13pt; color:#1f3f9e; border-bottom:2px solid #2563eb; padding-bottom:2pt; margin:14pt 0 7pt; break-after:avoid;}
+  .acc{border:1px solid #d5d9e0; border-radius:7pt; padding:7pt 10pt 6pt; margin:0 0 7pt; break-inside:avoid;}
+  .acc header{display:flex; align-items:center; gap:6pt; margin-bottom:4pt;} .acc h3{font-size:11.5pt; margin:0; flex:1;}
+  .pill{font-size:7.5pt; border:1px solid #c7ccd6; border-radius:9pt; padding:0 6pt; color:#444;} .pill.st-activa{border-color:#12805c; color:#12805c;} .pill.st-eliminada,.pill.st-inactiva{border-color:#999; color:#777;}
+  .warn{font-size:8.5pt; background:#fff4d6; border-left:3px solid #d99a00; padding:2pt 6pt; margin-bottom:4pt;}
+  .kv{display:grid; grid-template-columns:1fr 1fr; gap:2pt 14pt;} .kv>div{display:flex; flex-direction:column; padding:1.5pt 0; border-bottom:1px dotted #e1e4ea; min-width:0;} .kv>div.w{grid-column:1 / -1;}
+  .l{font-size:6.8pt; letter-spacing:.04em; color:#6b7280; text-transform:uppercase;} .v{font-size:9.3pt; white-space:pre-wrap; overflow-wrap:anywhere;} .mono{font-family:Consolas,"Courier New",monospace;}
+  .acc footer{margin-top:3pt; font-size:7.5pt; color:#777;}
+  </style></head><body>
+  <h1>${esc(name)}</h1><p class="sub">Documento generado el ${today} · ${list.length} cuenta${list.length === 1 ? "" : "s"}${o.onlyActive ? " activas" : ""}</p>
+  <div class="stats"><div><b>${M.total}</b><span>cuentas en total</span></div><div><b>${pct}%</b><span>con verificación en dos pasos</span></div><div><b>${M.dupAccounts}</b><span>con contraseña repetida</span></div><div><b>${M.attention}</b><span>requieren atención</span></div></div>
+  ${o.sens ? '<div class="danger"><b>Este documento contiene contraseñas y códigos en texto simple.</b> Guárdalo en un lugar seguro, no lo compartas y bórralo cuando ya no lo necesites.</div>' : '<div class="ok">Las contraseñas, códigos de recuperación, PIN y respuestas de seguridad aparecen como «(oculto)» en este documento.</div>'}
+  <h2 class="idx">Índice</h2><table class="idx">${idx}</table>
+  <div class="list">${body}</div></body></html>`;
+}
+function exportPDF(){
+  if(!rows.length){ alert("No hay cuentas para exportar."); return; }
+  const o = {sens: $("pdfSens").checked, group: $("pdfGroup").checked, onlyActive: $("pdfActive").checked};
+  if(o.sens && !confirm("El PDF incluirá contraseñas y códigos en texto simple. Cualquiera que lo abra podrá leerlos.\n\n¿Continuar?")) return;
+  const html = buildPdfHtml(o), fr = document.createElement("iframe"), prev = document.title;
+  fr.setAttribute("aria-hidden", "true"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
+  const done = () => { document.title = prev; setTimeout(() => fr.remove(), 500); };
+  fr.onload = () => {
+    try{
+      document.title = slug(appName()) + "_" + todayLocal();
+      fr.contentWindow.addEventListener("afterprint", done);
+      fr.contentWindow.focus(); fr.contentWindow.print();
+    } catch(e){ done(); alert("No pude abrir la impresión en este navegador. Prueba en Chrome o Edge."); }
+  };
+  document.body.appendChild(fr); fr.srcdoc = html;
+  showToast("En el cuadro de impresión elige «Guardar como PDF» como destino.");
+}
+$("btnExportPDF").addEventListener("click", exportPDF);
 $("btnExportCSV").addEventListener("click", () => downloadBlob("\uFEFF" + toCSV(), slug(appName()) + "_cuentas_" + todayLocal() + ".csv", "text/csv;charset=utf-8;"));
 function backupPayload(){ return {rows, DB, mejoras:notes, historial:hist}; }
 $("btnExportJSON").addEventListener("click", () => {
@@ -1929,6 +2017,7 @@ function renderIO(){
     `<li><b>${rows.length} cuenta${rows.length === 1 ? "" : "s"}</b> con todos sus campos: contraseñas, códigos de respaldo, PIN y fechas</li>
      <li><b>Catálogos</b> (${cat} registro${cat === 1 ? "" : "s"}): correos, usuarios, teléfonos, passkeys, apps 2FA y tarjetas</li>
      <li><b>Historial</b> de modificaciones (${hist.length}) y <b>notas de mejoras</b> (${notes.length})</li>
+     <li><b>PDF para llevar</b>: ficha ordenada de cada cuenta (más abajo)</li>
      <li>Solo el <b>cifrado</b> protege tus datos. JSON, Excel y CSV quedan en texto simple; el CSV lleva únicamente las cuentas</li>`;
   $("ioImpList").innerHTML =
     `<li>Antes de aplicar, te muestra <b>cuántas cuentas y valores de catálogo</b> trae</li>
