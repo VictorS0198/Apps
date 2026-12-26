@@ -194,6 +194,12 @@ textarea{min-height:80px; resize:vertical}
 .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden; display:flex; flex-direction:column; cursor:pointer; text-align:left; padding:0; min-width:0}
 .card .ph{aspect-ratio:4/3; max-width:100%; background:var(--surface2); position:relative; display:flex; align-items:center; justify-content:center; color:var(--ink3); font-weight:800; font-size:34px; font-stretch:115%}
 .card .ph img{width:100%; height:100%; object-fit:cover; position:absolute; inset:0}
+.card .ph img.ref{object-fit:contain; background:#fff; padding:8%}
+.card .ph img.ref.ic{padding:22%; background:var(--surface2)}
+.refl{position:absolute; right:8px; bottom:8px; font-size:10.5px; font-weight:650; color:var(--ink3); background:var(--surface); border-radius:20px; padding:1px 7px; font-stretch:100%}
+.refbox{position:relative; background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); height:200px; overflow:hidden; display:flex; align-items:center; justify-content:center}
+.refbox img.ref{max-width:100%; max-height:100%; object-fit:contain}
+.refbox img.ref.ic{width:90px; height:90px}
 .card .ph .tag{position:absolute; left:10px; top:10px}
 .card .ph .badge.star{position:absolute; right:10px; top:10px}
 .card .bd{padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; min-width:0}
@@ -1153,10 +1159,38 @@ function drawList(){
     box.innerHTML = sum + `<div class="tablewrap"><table class="t"><thead><tr><th>Código</th><th>Objeto</th><th>Categoría</th><th>Marca / modelo</th><th>Serie</th><th>Zona</th><th>Compra</th><th>Antigüedad</th><th class="r">Precio</th><th class="r">Valor actual</th><th>Estado</th></tr></thead><tbody>${arr.map(i => `<tr data-action="open" data-id="${i.id}"><td><span class="tag">${esc(i.code)}</span></td><td><b>${esc(i.nombre)}</b> ${isAlto(i) ? '<span class="badge star">★</span>' : ""}${porVerificar(i) ? ' <span class="badge info">verificar</span>' : ""}</td><td>${esc(i.categoria||"")}</td><td>${esc([i.marca,i.modelo].filter(Boolean).join(" "))}</td><td>${esc(i.serie||"")}</td><td>${esc(i.zona||"")}</td><td class="num">${fmtDate(i.fechaCompra)}</td><td>${ageText(i.fechaCompra)}</td><td class="r num">${money(i.precio)}</td><td class="r num">${money(valorActual(i))}</td><td>${esc(i.estado||"Activo")}</td></tr>`).join("")}</tbody></table></div>`;
   } else box.innerHTML = sum + `<div class="cards">${arr.map(cardHTML).join("")}</div>`;
 }
+/* Imagen de referencia para objetos sin foto propia */
+const OBJ_REF = [
+  [/power bank|bateria/, "img/1f50b.svg"], [/ledger/, "img/1f4bb.svg"],
+  [/galaxy tab|ipad|tablet/, "img/1f4f1.svg"], [/funda para galaxy tab/, "img/1f4f1.svg"],
+  [/celular|galaxy|iphone|smartphone|telefono/, "img/f/electronicos-celular.jpg"],
+  [/lente|optica/, "img/f/accesorios-lentes.jpg"], [/tenis|sneaker/, "img/f/ropa-sneakers-1.jpg"],
+  [/mochila/, "img/f/accesorios-mochilas.jpg"], [/mouse/, "img/f/electronicos-mouse-inalambrico.jpg"],
+  [/proyector/, "img/f/electronicos-projector.jpg"], [/fire tv|television|pantalla/, "img/f/electronicos-tv-60-pulgadas.jpg"],
+  [/micro ?sd|memoria/, "img/f/electronicos-micro-sd.jpg"], [/cargador/, "img/f/electronicos-cargador-lg.jpg"],
+  [/power bank|bateria/, "img/1f50b.svg"], [/lego/, "img/f/juguetes-lego-city.jpg"],
+  [/tira.*led|luz led/, "img/f/electronicos-cables-con-luz.jpg"], [/foco/, "img/f/electronicos-foco-led.jpg"],
+  [/skate|patineta|driftboard/, "img/f/juguetes-xlider-patineta.jpg"], [/disco duro|carcasa para disco/, "img/f/electronicos-disco-duro.jpg"],
+  [/hub|dock|dex/, "img/f/electronicos-dex-samsumg.jpg"], [/capturadora|hdmi/, "img/f/electronicos-hdmi-cable.jpg"],
+  [/lapices de colores|colores/, "img/f/oficina-colores.jpg"], [/bocina/, "img/1f50a.svg"], [/audifono/, "img/f/electronicos-audifonos-bluetooth.jpg"],
+  [/laptop/, "img/f/electronicos-laptop.jpg"], [/reloj/, "img/f/electronicos-relog-de-mano.jpg"], [/cartera|billetera/, "img/f/accesorios-billetera.jpg"],
+  [/ledger/, "img/1f4bb.svg"], [/prensa|herramienta/, "img/1f527.svg"], [/por identificar/, "img/1f6cd.svg"]
+];
+function refFotoObjeto(i){
+  const r = i.reqId && S.reqs.find(x => x.id === i.reqId && !x.deleted);
+  if (r && r.foto) return r.foto;
+  const n = sinAcentos(i.nombre + " " + (i.modelo || ""));
+  for (const [rx, u] of OBJ_REF) if (rx.test(n)) return u;
+  const nn = sinAcentos(i.nombre);
+  const m = S.reqs.filter(x => !x.deleted && x.foto && sinAcentos(x.nombre).length > 3 && (nn.includes(sinAcentos(x.nombre)) || sinAcentos(x.nombre).includes(nn))).sort((a, b) => b.nombre.length - a.nombre.length)[0];
+  if (m) return m.foto;
+  const c = iconoDe({nombre: i.nombre, tipo: ""}); return c && c !== "1f4e6" ? `img/${c}.svg` : null;
+}
+const refImgHTML = (i, cls = "ref") => { const u = refFotoObjeto(i); return u ? `<img class="${cls}${u.endsWith(".svg") ? " ic" : ""}" src="${u}" alt="" loading="lazy"><span class="refl">Referencia</span>` : ""; };
 function cardHTML(i){
   const f = fotoPrincipal(i); const g = garantia(i); const est = i.estado || "Activo";
   return `<button class="card" data-action="open" data-id="${i.id}">
-    <div class="ph">${f ? `<img src="${f.data}" alt="" loading="lazy">` : esc((i.nombre||"?").slice(0,2).toUpperCase())}<span class="tag">${esc(i.code)}</span>${isAlto(i) ? '<span class="badge star">★ Alto valor</span>' : ""}</div>
+    <div class="ph">${f ? `<img src="${f.data}" alt="" loading="lazy">` : refImgHTML(i) || esc((i.nombre||"?").slice(0,2).toUpperCase())}<span class="tag">${esc(i.code)}</span>${isAlto(i) ? '<span class="badge star">★ Alto valor</span>' : ""}</div>
     <div class="bd"><span class="nm">${esc(i.nombre)}</span><span class="mm">${esc([i.marca, i.modelo].filter(Boolean).join(" ") || i.categoria || "")}${i.areaId ? " · " + esc(zonaNombre(i.areaId)) : ""}${i.zona ? " · " + esc(i.zona) : ""}</span>
     <div class="pr"><b class="num">${money(i.precio)}</b><span class="small muted num">hoy ${moneyShort(valorActual(i))}</span></div>
     <div class="bdg">${porVerificar(i) ? '<span class="badge info">Por verificar</span>' : ""}${i.fechaCompra ? `<span class="badge">${ageText(i.fechaCompra)}</span>` : ""}${g ? `<span class="badge ${g.cls}">${g.txt}</span>` : ""}${est !== "Activo" ? `<span class="badge bad">${esc(est)}</span>` : ""}${!f ? '<span class="badge warn">Sin foto</span>' : ""}${i.asegurado ? '<span class="badge ok">Asegurado</span>' : ""}</div></div>
@@ -1341,7 +1375,7 @@ function openDetail(id){
   <header>${closeBtn}<h2><span class="tag">${esc(i.code)}</span> ${esc(i.nombre)}</h2></header>
   <div class="body">
     ${porVerificar(i) ? `<div class="verify"><span>Este objeto se importó de tus compras. Confirma que es tuyo y sigue en tu cuarto.</span><button class="btn sm dark" id="dVer">Ya lo verifiqué</button></div>` : ""}
-    ${fotos.length ? `<div class="gallery">${fotos.map(f => `<img src="${f.data}" alt="${esc(f.tipo)}" title="${esc(f.tipo)}" data-zoom>`).join("")}</div>` : `<div class="panel empty" style="padding:18px"><b>Sin fotos</b>Edita el objeto para agregar foto, número de serie y ticket.</div>`}
+    ${fotos.length ? `<div class="gallery">${fotos.map(f => `<img src="${f.data}" alt="${esc(f.tipo)}" title="${esc(f.tipo)}" data-zoom>`).join("")}</div>` : refFotoObjeto(i) ? `<div class="refbox">${refImgHTML(i)}</div>` : `<div class="panel empty" style="padding:18px"><b>Sin fotos</b>Edita el objeto para agregar foto, número de serie y ticket.</div>`}
     <div class="detail-head" style="margin-top:12px">
       <div class="row">${isAlto(i) ? '<span class="badge star">★ Alto valor</span>' : ""}<span class="badge">${esc(i.estado || "Activo")}</span>${g ? `<span class="badge ${g.cls}">${g.txt}</span>` : ""}${i.asegurado ? '<span class="badge ok">Asegurado</span>' : ""}</div>
       <div class="vals"><div><b class="num">${money(i.precio)}</b><span>pagado</span></div><div><b class="num">${money(valorActual(i))}</b><span>valor hoy${i.valorActualManual != null ? " (manual)" : ""}</span></div></div>
